@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- In-context art check for chapters 2 and 3: one 400x240 game screen (25x15 tiles) from a hand-written layout,
+     drawn with the real tiles, props, hero, enemies and boss.
+     tools/room_ch23.html?ch=2          room (default z=2, f=0 animation frame)
+     tools/room_ch23.html?ch=3&f=1&z=3  other frame / zoom
+     tools/room_ch23.html?ch=2&mode=tiles   every tile as a 3x3 repeat (checks seams); animated tiles show their other frames beside
+     tools/room_ch23.html?ch=2&mode=arena   the boss arena layout
+     tools/room_ch23.html?ch=2&mode=sprite&only=tanglecrown&cols=5   every frame of the named sprites on the base floor
+     &bare=1 drops the page margin (for clean 800x480 captures)
+     node tools/shot.mjs /tmp/r.png --page tools/room_ch23.html --query "?ch=2&bare=1" --w 800 --h 480 --port 8241 -->
+<html><head><meta charset="utf-8"><title>EMBERWAKE room check</title>
+<style>body{margin:8px;background:#2b2b33;color:#e8e8e8;font:11px monospace}canvas{image-rendering:pixelated;display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const ch = q.get('ch') || '2', F = +(q.get('f') || 0), Z = +(q.get('z') || 2), mode = q.get('mode') || 'room';
+const { PAL } = await import('../src/art/palette.js');
+const art = await import('../src/art/ch' + ch + '.js?t=' + Date.now());
+const hero = (await import('../src/art/hero.js')).SPRITES;
+const ALL = { ...art.SPRITES, ...hero }, T = art.TILES['ch' + ch];
+
+const ROOMS = {
+  '2': { rows: [
+    'GIGGGGIGGGGGGGGIGGGIGGGGG',
+    'WIWbWWIWkWWDDWWIlWWIWbWkW',
+    '..,....:::::::.....o...hh',
+    '.tttt..:..,..:..,......hX',
+    '.tttt..:.....:......ss..W',
+    '..s....:::::::.....,....:',
+    '...,.......:.......,....:',
+    'mmmmmm.....:....hh.......',
+    'wwwwwwww...:...hhhh...,..',
+    'wwwwwwww...:....hh....o..',
+    'wwwwwwww.,.:::::::::.....',
+    'mmmmmmmm...........:..s..',
+    '...........,.......:.....',
+    'XXXXXXXXXX....o....:XXXXX',
+    'XXXXXXXXXX.........:XXXXX' ],
+    props: [['c2_lemon_tree', 15, 4], ['c2_lemon_tree', 22, 3], ['c2_kelp', 8, 9], ['c2_kelp', 1, 7], ['c2_planter', 3, 6], ['c2_pot', 17, 3], ['c2_pot', 6, 3],
+      ['c2_chalk_notes', 9, 2], ['c2_bell', 21, 10], ['c2_trellis', 15, 12], ['c2_can', 5, 5], ['c2_lemons', 16, 5], ['c2_pane', 12, 13], ['c2_bench', 3, 13], ['c2_seedpod', 22, 13]],
+    actors: [['hero', 'idle_down', 12, 4], ['thornurchin', 'move', 9, 6], ['kelp_creeper', 'move', 14, 9], ['spitlily', 'move', 20, 6], ['thornurchin', 'tell', 5, 3],
+      ['hero', 'idle_right', 4, 12], ['spitlily', 'tell', 23, 7], ['kelp_creeper', 'tell', 10, 12], ['thornurchin', 'atk', 18, 8], ['kelp_creeper', 'atk', 7, 13], ['spitlily', 'atk', 1, 4]] },
+  '2arena': { rows: [
+    'XIGGGIGGGGIGGGIGGGIGGGGIX',
+    'XIWbWIWWkWIWWWIWlWIWbWWIX',
+    'Xh.....,...........,...hX',
+    'X...:::::::::::::::::...X',
+    'X...:......,........:...X',
+    'X.,.:...............:.s.X',
+    'X...:....s..........:...X',
+    'X...:...............:...X',
+    'X...:..........,....:...X',
+    'X.s.:...............:.,.X',
+    'X...:.....,.........:...X',
+    'X...:::::::::::::::::...X',
+    'Xh......,......s.......hX',
+    'XXXXXXXXXXX:::XXXXXXXXXXX',
+    'XXXXXXXXXXXDDDXXXXXXXXXXX' ],
+    props: [['c2_dome_window', 12, 1], ['c2_bell', 12, 3], ['c2_pane', 6, 9], ['c2_pane', 18, 6], ['c2_seedpod', 16, 11], ['c2_lemon_tree', 2, 4], ['c2_lemon_tree', 22, 4]],
+    actors: [['tanglecrown', 'idle', 12, 9], ['hero', 'idle_up', 12, 12], ['thornurchin', 'move', 7, 6]] },
+  '3': { rows: [
+    'WWWWWWWeWlWWWWWeWsWWWWWlW',
+    'WWsWcWWeWlWDDWWeWsWWcWWlW',
+    '..,....:::::::.....o...hh',
+    '.pppp..:..,..:..,......hX',
+    '.pppp..:.....:......bb..W',
+    '..o....:::::::.....,bb..:',
+    '...,.......:.......,....:',
+    'mmmmmm.....:....hh.......',
+    'wwwwwwww...:...hhhh...,..',
+    'wwwwwwww...:....hh....o..',
+    'wwwwwwww.,.:::::::::.....',
+    'mmmmmmmm...........:..p..',
+    '...........,.......:.....',
+    'XXXXXXXXXX....o....:XXXXX',
+    'XXXXXXXXXX.........:XXXXX' ],
+    props: [['c3_scale', 15, 4], ['c3_scale', 22, 4], ['c3_lamp', 8, 9], ['c3_ladder', 1, 2], ['c3_desk', 3, 6], ['c3_book_stack', 17, 3], ['c3_book_stack', 6, 3],
+      ['c3_tenders_roll', 9, 3], ['c3_bell', 21, 10], ['c3_high_desk', 15, 12], ['c3_inkwell', 5, 5], ['c3_paper_pile', 16, 5], ['c3_stamp', 12, 13], ['c3_book_stack', 22, 13], ['c3_paper_pile', 3, 13]],
+    actors: [['hero', 'idle_down', 12, 4], ['blotling', 'move', 9, 6], ['blotling', 'move', 10, 7], ['blotling', 'tell', 8, 7], ['quillback', 'move', 14, 9], ['waxward', 'move', 20, 6], ['blotling', 'atk', 5, 3],
+      ['hero', 'idle_right', 4, 12], ['waxward', 'tell', 23, 7], ['quillback', 'tell', 10, 12], ['quillback', 'atk', 18, 8], ['waxward', 'atk', 7, 13], ['blotling', 'hurt', 1, 4]] },
+  '3arena': { rows: [
+    'XeWWWeWWWlWeWWeWsWeWWWWeX',
+    'XeWsWeWcWlWeWWeWsWeWcWWeX',
+    'Xh.....,...........,...hX',
+    'X...:::::::::::::::::...X',
+    'X...:......,........:...X',
+    'X.,.:....bbbbbbb....:.o.X',
+    'X...:....bbbbbbb....:...X',
+    'X...:....bbbbbbb....:...X',
+    'X...:....bbbbbbb....:...X',
+    'X.o.:....bbbbbbb....:.,.X',
+    'X...:.....,.........:...X',
+    'X...:::::::::::::::::...X',
+    'Xh......,......p.......hX',
+    'XXXXXXXXXXX:::XXXXXXXXXXX',
+    'XXXXXXXXXXXDDDXXXXXXXXXXX' ],
+    props: [['c3_high_desk', 12, 3], ['c3_bell', 19, 4], ['c3_stamp', 6, 9], ['c3_scale', 3, 4], ['c3_scale', 21, 11], ['c3_lamp', 8, 3], ['c3_lamp', 16, 3]],
+    actors: [['foolscap', 'idle', 12, 8], ['hero', 'idle_up', 12, 12], ['blotling', 'move', 7, 6], ['blotling', 'move', 17, 10]] },
+};
+function bake(grid){ const h=grid.length,w=grid[0].length,c=document.createElement('canvas'); c.width=w;c.height=h; const x=c.getContext('2d');
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const col=PAL[grid[j][i]]; if(col===undefined){x.fillStyle='#f0f';x.fillRect(i,j,1,1);} else if(col){x.fillStyle=col;x.fillRect(i,j,1,1);} } return c; }
+function resolve(f){ if(Array.isArray(f)) return f; const g=resolve(f.base).map(r=>r.split('')); for(const [x,y,frag] of (f.patch||[])) for(let i=0;i<frag.length;i++) g[y][x+i]=frag[i]; return g.map(r=>r.join('')); }
+if (q.get('bare')) document.body.style.margin = '0';
+const cv = document.getElementById('cv'), buf = document.createElement('canvas'), b = buf.getContext('2d');
+const tileFrame = (t, f) => { const fr = [t.grid, ...(t.anim || [])]; return fr[f % fr.length]; };
+if (mode === 'tiles') {
+  const ids = Object.keys(T), per = 6, cw = 16 * 3 + 40, chh = 16 * 3 + 6;
+  buf.width = per * cw + 4; buf.height = Math.ceil(ids.length / per) * chh + 4; b.fillStyle = '#2b2b33'; b.fillRect(0, 0, buf.width, buf.height);
+  ids.forEach((id, n) => { const t = T[id], ox = 4 + (n % per) * cw, oy = 4 + Math.floor(n / per) * chh, g = bake(t.grid);
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) b.drawImage(g, ox + i * 16, oy + j * 16);
+    (t.anim || []).forEach((a, k) => b.drawImage(bake(a), ox + 50 + (k % 2) * 17, oy + (k >> 1) * 17)); });
+} else if (mode === 'sprite') {
+  // every frame of the named sprites (only=a,b) in rows on the base floor
+  const names = (q.get('only') || '').split(',').filter(Boolean), items = [];
+  for (const n of names.length ? names : Object.keys(art.SPRITES)) { const sp = ALL[n]; if (!sp) continue; for (const [an, a] of Object.entries(sp.anims)) a.frames.forEach((f, i) => items.push({ sp, g: resolve(f) })); }
+  const maxW = +(q.get('cols') || 6) * (items[0].sp.w + 2) + 2; let x = 2, y = 2, rowH = 0; const pos = [];
+  for (const it of items) { if (x + it.sp.w + 2 > maxW) { x = 2; y += rowH + 2; rowH = 0; } pos.push([x, y]); x += it.sp.w + 2; rowH = Math.max(rowH, it.sp.h); }
+  buf.width = maxW; buf.height = y + rowH + 2; const fl = bake(T['.'].grid);
+  for (let j = 0; j < buf.height; j += 16) for (let i = 0; i < buf.width; i += 16) b.drawImage(fl, i, j);
+  items.forEach((it, k) => b.drawImage(bake(it.g), pos[k][0], pos[k][1]));
+} else {
+  const R = ROOMS[mode === 'arena' ? ch + 'arena' : ch], W = R.rows[0].length, H = R.rows.length;
+  buf.width = W * 16; buf.height = H * 16; b.fillStyle = PAL['0']; b.fillRect(0, 0, buf.width, buf.height);
+  R.rows.forEach((row, ty) => [...row].forEach((c, tx) => { const t = T[c]; if (!t) { b.fillStyle = '#f0f'; b.fillRect(tx * 16, ty * 16, 16, 16); return; }
+    b.drawImage(bake(tileFrame(t, F)), tx * 16, ty * 16);
+    // the engine's shore shadow: liquid directly below a non-liquid tile gets a dark top edge
+    if (c === 'w' && ty > 0 && R.rows[ty - 1][tx] !== 'w') { b.fillStyle = 'rgba(10,8,25,0.38)'; b.fillRect(tx * 16, ty * 16, 16, 3); } }));
+  const list = [];
+  for (const [n, tx, ty, an] of R.props) if (ALL[n]) list.push({ n, an: an || 'idle', x: tx * 16 + 8, y: ty * 16 + 16, prop: true });
+  for (const [n, an, tx, ty] of R.actors) if (ALL[n]) list.push({ n, an, x: tx * 16 + 8, y: ty * 16 + 14 });
+  list.sort((p, s) => p.y - s.y);
+  for (const e of list) { const sp = ALL[e.n], a = sp.anims[e.an] || Object.values(sp.anims)[0], g = resolve(a.frames[F % a.frames.length]);
+    if (!e.prop) { const r = e.n === 'hero' ? 7 : sp.w >= 48 ? 20 : sp.w <= 16 ? 5 : 8; b.fillStyle = 'rgba(26,21,40,0.3)'; b.beginPath(); b.ellipse(e.x, e.y + 1, r, Math.max(2, r * 0.32), 0, 0, 7); b.fill(); }
+    b.drawImage(bake(g), e.x - sp.ax, e.y - sp.ay); }
+}
+cv.width = buf.width * Z; cv.height = buf.height * Z; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(buf, 0, 0, cv.width, cv.height);
+window.__roomReady = true;
+</script></body></html>

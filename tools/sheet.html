@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Art preview sheet.
+     tools/sheet.html?mods=hero,fx,npcs,ui   (module names under src/art/)
+     optional: &only=a,b  (sprite name contains any)   &anim=a,b (anim name contains any)
+               &z=4 (zoom)   &pal=1 (show palette swatches)   &cols=N (frames per strip before wrap)
+     Renders every anim frame of every exported sprite table (SPRITES, PORTRAITS, and TILES grids)
+     on a mid-tone checker, a light ground, a dark ground, and at 1x on green. -->
+<html><head><meta charset="utf-8"><title>EMBERWAKE art sheet</title>
+<style>
+  body{margin:8px;background:#2b2b33;color:#e8e8e8;font:11px/1.2 monospace}
+  h2{margin:10px 0 4px;font-size:13px;color:#ffd866}
+  .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+  .blk{background:#1e1e25;padding:4px;border:1px solid #444}
+  .blk b{display:block;margin-bottom:3px;color:#9fe}
+  canvas{display:block;image-rendering:pixelated;margin-bottom:2px}
+  .sw{display:inline-block;width:52px;height:34px;margin:1px;font-size:10px;text-align:center;line-height:34px;text-shadow:0 0 2px #000,0 0 2px #000}
+</style></head><body>
+<div id="out"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const mods = (q.get('mods')||'hero').split(',').filter(Boolean);
+const only = q.get('only'), animF = q.get('anim');
+const Z = +(q.get('z')||4), showPal = q.get('pal');
+const out = document.getElementById('out');
+const { PAL } = await import('../src/art/palette.js');
+
+// resolve a frame: grid (array of strings) or { base, patch:[[x,y,"frag"],...] } (fragment overwrites literally)
+function resolve(f){
+  if (Array.isArray(f)) return f;
+  const g = resolve(f.base).map(r=>r.split(''));
+  for (const [x,y,frag] of (f.patch||[])) for (let i=0;i<frag.length;i++) g[y][x+i]=frag[i];
+  return g.map(r=>r.join(''));
+}
+function bake(grid){
+  const h=grid.length, w=grid[0].length, c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d');
+  for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const k=grid[j][i]; const col=PAL[k];
+    if(col===undefined){ x.fillStyle='#f0f'; x.fillRect(i,j,1,1); continue; }   // unknown key shows magenta
+    if(col){ x.fillStyle=col; x.fillRect(i,j,1,1); } }
+  return c;
+}
+function strip(frames,w,h,z,bg){
+  const per = +(q.get('cols')||frames.length), rows = Math.ceil(frames.length/per), pad=z>1?1:2;
+  const c=document.createElement('canvas'); c.width=Math.min(per,frames.length)*(w*z+pad)+pad; c.height=rows*(h*z+pad)+pad;
+  const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+  if(bg==='checker'){ const s=z*4; for(let j=0;j<c.height;j+=s) for(let i=0;i<c.width;i+=s){ x.fillStyle=((i/s+j/s)&1)?'#7d8590':'#6b727c'; x.fillRect(i,j,s,s);} }
+  else { x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); }
+  frames.forEach((f,n)=>{ x.drawImage(f,0,0,w,h,pad+(n%per)*(w*z+pad),pad+Math.floor(n/per)*(h*z+pad),w*z,h*z); });
+  return c;
+}
+function block(title, grids, w, h){
+  const d=document.createElement('div'); d.className='blk';
+  d.innerHTML='<b>'+title+'</b>';
+  const baked = grids.map(bake);
+  for (const bg of ['checker', PAL.V, PAL.U]) d.appendChild(strip(baked,w,h,Z,bg));
+  d.appendChild(strip(baked,w,h,1,PAL.K));
+  return d;
+}
+if (showPal){
+  const h=document.createElement('h2'); h.textContent='palette'; out.appendChild(h);
+  const d=document.createElement('div');
+  for (const [k,v] of Object.entries(PAL)) if(v){ const s=document.createElement('span'); s.className='sw'; s.style.background=v; s.textContent=k+' '+v; d.appendChild(s); }
+  out.appendChild(d);
+}
+for (const m of mods){
+  let mod; try { mod = await import('../src/art/'+m+'.js'); } catch(e){ out.insertAdjacentHTML('beforeend','<h2 style="color:#f66">'+m+': '+e.message+'</h2>'); console.error(e); continue; }
+  for (const [expName, table] of Object.entries(mod)){
+    if (expName==='TILES'){
+      for (const [set,tiles] of Object.entries(table)){
+        const h2=document.createElement('h2'); h2.textContent=m+' / TILES.'+set; out.appendChild(h2);
+        const wrap=document.createElement('div'); wrap.className='wrap'; out.appendChild(wrap);
+        for (const [id,t] of Object.entries(tiles)) wrap.appendChild(block("'"+id+"'"+(t.solid?' solid':''), [t.grid, ...(t.anim||[])], 16, 16));
+      }
+      continue;
+    }
+    if (!table || typeof table!=='object') continue;
+    // one flowing container per export table; each block is titled sprite.anim
+    const h2=document.createElement('h2'); h2.textContent=m+' / '+expName; out.appendChild(h2);
+    const wrap=document.createElement('div'); wrap.className='wrap'; out.appendChild(wrap);
+    for (const [name, sp] of Object.entries(table)){
+      if (!sp || !sp.anims) continue;
+      if (only && !only.split(',').some(o=>name.includes(o))) continue;
+      for (const [an, a] of Object.entries(sp.anims)){
+        if (animF && !animF.split(',').some(o=>an.includes(o))) continue;
+        wrap.appendChild(block(name+'.'+an+' '+sp.w+'x'+sp.h+' x'+a.frames.length+' '+(a.ms||0)+'ms', a.frames.map(resolve), sp.w, sp.h));
+      }
+    }
+  }
+}
+window.__sheetReady = true;
+</script></body></html>

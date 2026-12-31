@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- In-context art check for chapters 4 and 5: one 25x15-tile room (= one 400x240 game screen) drawn at 2x from the REAL art modules
+     (src/art/ch4.js, ch5.js, hero.js) using the hand-written layouts in tools/room_ch45_layout.js.
+     tools/room_ch45.html?ch=4        (or ch=5)   &f=N  start frame   &z=2 zoom   &still=1 do not animate   &grid=1 show the tile grid
+     Screenshot: node tools/shot.mjs /tmp/room.png --page tools/room_ch45.html --query "?ch=4&still=1" --w 800 --h 480 --port 8251 -->
+<html><head><meta charset="utf-8"><title>EMBERWAKE ch4/ch5 room check</title>
+<style>html,body{margin:0;background:#1a1528}canvas{display:block;image-rendering:pixelated}</style></head><body>
+<canvas id="cv"></canvas>
+<script type="module">
+import { PAL } from '../src/art/palette.js';
+import { SPRITES as HERO } from '../src/art/hero.js';
+import { ROOMS } from './room_ch45_layout.js';
+const q = new URLSearchParams(location.search), ch = 'ch' + (q.get('ch') || '4'), Z = +(q.get('z') || 2), still = q.get('still');
+const mod = await import('../src/art/' + ch + '.js');
+const T = mod.TILES[ch], ALL = { ...mod.SPRITES, ...HERO }, R = ROOMS[ch];
+const Wt = R.rows[0].length, Ht = R.rows.length, W = Wt * 16, H = Ht * 16;
+const cv = document.getElementById('cv'); cv.width = W; cv.height = H; cv.style.width = W * Z + 'px'; cv.style.height = H * Z + 'px';
+const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+const resolve = f => { if (Array.isArray(f)) return f; const a = resolve(f.base).map(r => r.split('')); for (const [x, y, s] of (f.patch || [])) for (let i = 0; i < s.length; i++) a[y][x + i] = s[i]; return a.map(r => r.join('')); };
+const cache = new Map();
+function bake(grid, flip) { const key = grid; let e = cache.get(key); if (!e) cache.set(key, e = {}); if (e[flip ? 'f' : 'n']) return e[flip ? 'f' : 'n'];
+  const h = grid.length, w = grid[0].length, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const col = PAL[grid[j][flip ? w - 1 - i : i]]; if (col === undefined) { x.fillStyle = '#f0f'; x.fillRect(i, j, 1, 1); } else if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } }
+  return e[flip ? 'f' : 'n'] = c; }
+const list = [];
+for (const [n, tx, ty, an] of R.props) if (ALL[n]) list.push({ sp: ALL[n], an: an || 'idle', x: tx * 16 + 8, y: ty * 16 + 16, prop: true }); else console.error('missing prop ' + n);
+for (const [n, an, tx, ty, flip] of R.actors) if (ALL[n]) list.push({ sp: ALL[n], n, an, x: tx * 16 + 8, y: ty * 16 + 14, flip }); else console.error('missing actor ' + n);
+list.sort((a, b) => a.y - b.y);
+function draw(t) {
+  g.fillStyle = PAL['0']; g.fillRect(0, 0, W, H);
+  R.rows.forEach((row, ty) => [...row].forEach((c, tx) => { const tl = T[c]; if (!tl) { if (c !== ' ') { g.fillStyle = '#f0f'; g.fillRect(tx * 16, ty * 16, 16, 16); } return; }
+    const fr = [tl.grid, ...(tl.anim || [])]; g.drawImage(bake(fr[Math.floor(t / (tl.ms || 400)) % fr.length]), tx * 16, ty * 16); }));
+  R.rows.forEach((row, ty) => [...row].forEach((c, tx) => { if (c === 'w' && ty > 0 && R.rows[ty - 1][tx] !== 'w') { g.fillStyle = 'rgba(15,53,64,0.55)'; g.fillRect(tx * 16, ty * 16, 16, 2); g.fillStyle = 'rgba(15,53,64,0.28)'; g.fillRect(tx * 16, ty * 16 + 2, 16, 2); } }));
+  if (q.get('grid')) { g.fillStyle = 'rgba(255,255,255,0.12)'; for (let x = 0; x < W; x += 16) g.fillRect(x, 0, 1, H); for (let y = 0; y < H; y += 16) g.fillRect(0, y, W, 1); }
+  for (const e of list) { const a = e.sp.anims[e.an] || Object.values(e.sp.anims)[0], fr = resolve(a.frames[Math.floor(t / (a.ms || 300)) % a.frames.length]);
+    if (!e.prop && e.an !== 'shadow') { const r = e.n === 'hero' ? 6 : e.sp.w >= 48 ? 20 : e.sp.w <= 16 ? 5 : 7; g.globalAlpha = 0.32; g.fillStyle = PAL['0']; g.beginPath(); g.ellipse(e.x, e.y, r, r >= 20 ? 5 : 2, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (e.an === 'shadow') g.globalAlpha = 0.45;
+    g.drawImage(bake(fr, e.flip), e.x - (e.flip ? e.sp.w - e.sp.ax : e.sp.ax), e.y - e.sp.ay); g.globalAlpha = 1; }
+}
+const t0 = +(q.get('f') || 0) * 150; draw(t0);
+if (!still) { const s = performance.now(); (function loop() { draw(t0 + performance.now() - s); requestAnimationFrame(loop); })(); }
+window.__roomReady = true;
+</script></body></html>

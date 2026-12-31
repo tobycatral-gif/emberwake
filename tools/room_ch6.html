@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Chapter 6 (The Undertide) in-context sample room: 25x15 tiles (400x240, one game screen) drawn at 2x with the real tiles, props,
+     hero, enemies and boss from src/art/ch6.js.
+     tools/room_ch6.html            fully lit
+     tools/room_ch6.html?dark=1     with the engine's darkness (same colour, alpha and dithered light mask as src/game/world.js)
+     optional: &r=86 (lantern radius; 86 = all five lantern parts)  &a=0.94 (overlay alpha = map dark * 0.94)  &f=1 (animation frame)  &z=2 (zoom)
+               &boss=dead|tell1|atk2|...   &hx=16&hy=7 (hero tile)   &icons=1 (item icon sheet instead of the room) -->
+<html><head><meta charset="utf-8"><title>EMBERWAKE ch6 room</title>
+<style>body{margin:0;background:#0d0a1a}canvas{display:block;image-rendering:pixelated}</style></head><body>
+<canvas id="c"></canvas>
+<script type="module">
+const q = new URLSearchParams(location.search), Z = +(q.get('z') || 2), F = +(q.get('f') || 0), DARK = q.get('dark');
+const { PAL } = await import('../src/art/palette.js');
+const ch6 = await import('../src/art/ch6.js'); const hero = await import('../src/art/hero.js');
+const ALL = { ...hero.SPRITES, ...ch6.SPRITES }, T = ch6.TILES.ch6;
+const resolve = f => { if (Array.isArray(f)) return f; const g = resolve(f.base).map(r => r.split('')); for (const [x, y, s] of (f.patch || [])) for (let i = 0; i < s.length; i++) g[y][x + i] = s[i]; return g.map(r => r.join('')); };
+function bake(grid, flip) { const h = grid.length, w = grid[0].length, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const col = PAL[grid[j][flip ? w - 1 - i : i]]; if (col === undefined) { x.fillStyle = '#f0f'; x.fillRect(i, j, 1, 1); } else if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } return c; }
+const cv = document.getElementById('c');
+
+if (q.get('icons')) {
+  const ic = await import('../src/art/icons.js'); const names = Object.keys(ic.SPRITES), cols = 10, cw = 76, chh = 58, rows = Math.ceil(names.length / cols);
+  cv.width = cols * cw + 8; cv.height = rows * chh * 2 + 30; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+  for (const [k, bg, oy] of [[0, PAL.T, 0], [1, PAL.U, rows * chh + 14]]) { x.fillStyle = bg; x.fillRect(0, oy, cv.width, rows * chh + 10);
+    names.forEach((n, i) => { const g = bake(resolve(ic.SPRITES[n].anims.idle.frames[0])), px = 6 + (i % cols) * cw, py = oy + 6 + Math.floor(i / cols) * chh;
+      x.drawImage(g, px, py, 48, 48); x.drawImage(g, px + 52, py + 32); x.fillStyle = k ? '#d5dde6' : '#2d2a45'; x.font = '8px monospace'; x.fillText(n.replace('item_', ''), px, py + 56, cw - 4); }); }
+} else {
+const ROWS = [
+  'XXXXXXXXXXXXXXXXXXXXXXXXX',
+  'XWWIWWNWWWRWWWWIWWWNWWWWX',
+  'X.,.....:..........,.SS.X',
+  'X.www...:.....pp.....SSSX',
+  'X.wwww..:::::::::.....S.X',
+  'X..ww.......F...:.......X',
+  'X...........FF..:..C.,..X',
+  'X..,........GGG.:..C....X',
+  'X...........GGG.:..C....X',
+  'X.......,...GGG.:cccc...X',
+  'X..........,....:.......X',
+  'XWWWWWss........:.,.....X',
+  'X.....ss..p.....::::::::D',
+  'X..,.....ppp..S.........X',
+  'XXXXXXXXXXXXXXXXXXXXXXXXX'];
+ROWS.forEach((r, i) => { if (r.length !== 25) throw new Error('row ' + i + ' is ' + r.length); });
+const bossAnim = q.get('boss') || 'idle', HX = +(q.get('hx') || 16), HY = +(q.get('hy') || 7);
+const PROPS = [['c6_rib_arch', 8, 3], ['c6_rib', 20, 3], ['c6_column', 10, 3], ['c6_column', 4, 10], ['c6_lamp', 15, 2], ['c6_lamp', 14, 11], ['c6_rode', 19, 5], ['c6_anchor_stone', 22, 8],
+  ['c6_frost', 11, 5], ['c6_frost', 2, 7], ['c6_frost', 23, 13], ['c6_bell', 13, 8], ['c6_odile_kneel', 13, 10, DARK ? 'dark' : 'idle'], ['c6_stair', 3, 13]];
+const ACTORS = [['hero', 'idle_down', HX, HY], ['old_fathom', bossAnim, 6, 9], ['stillwisp', 'move', 11, 10, 0, 1], ['stillwisp', 'tell', 20, 7, 1, 1], ['rodelink', 'move', 19, 12, 1], ['rodelink', 'tell', 12, 13],
+  ['hushfish', 'move', 21, 11, 0, 0, 1], ['hushfish', 'tell', 11, 2, 0, 0, 1], ['hushfish', 'atk', 17, 9, 0, 0, 1], ['hero', 'atk_right', 10, 12]];
+const W = 400, H = 240; cv.width = W * Z; cv.height = H * Z;
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H; const x = buf.getContext('2d');
+x.fillStyle = '#0d0a1a'; x.fillRect(0, 0, W, H);
+ROWS.forEach((row, ty) => [...row].forEach((ch, tx) => { const t = T[ch]; if (!t) return; const fr = [t.grid, ...(t.anim || [])]; x.drawImage(bake(fr[F % fr.length]), tx * 16, ty * 16); }));
+// the engine's shore shadow on the top row of any liquid
+ROWS.forEach((row, ty) => [...row].forEach((ch, tx) => { if (ch === 'w' && ROWS[ty - 1][tx] !== 'w') { x.fillStyle = 'rgba(15,53,64,0.55)'; x.fillRect(tx * 16, ty * 16, 16, 2); x.fillStyle = 'rgba(15,53,64,0.28)'; x.fillRect(tx * 16, ty * 16 + 2, 16, 2); } }));
+const frameOf = (n, an) => { const a = ALL[n].anims[an] || ALL[n].anims[Object.keys(ALL[n].anims)[0]]; return resolve(a.frames[F % a.frames.length]); };
+const hpx = HX * 16 + 8, hpy = HY * 16 + 14, R = +(q.get('r') || 86);
+const list = [];
+for (const [n, tx, ty, an] of PROPS) list.push({ n, an: an || 'idle', x: tx * 16 + 8, y: ty * 16 + 16, prop: true });
+for (const [n, an, tx, ty, flip, fly, lurk] of ACTORS) list.push({ n, an, x: tx * 16 + 8, y: ty * 16 + 14, flip, fly, lurk });
+list.sort((a, b) => a.y - b.y);
+for (const e of list) { const sp = ALL[e.n]; if (!sp) continue;
+  if (DARK && e.lurk && Math.hypot(e.x - hpx, e.y - hpy) > R + 6 && e.an === 'move') continue;       // lurkers are not drawn outside the light
+  if (!e.prop) { const big = sp.w >= 48, rx = big ? 34 : e.n === 'hero' ? 7 : 9, ry = big ? 9 : 3; x.fillStyle = 'rgba(26,21,40,0.3)'; x.beginPath(); x.ellipse(e.x, e.y, rx, ry, 0, 0, 7); x.fill(); }
+  x.drawImage(bake(frameOf(e.n, e.an), e.flip), Math.round(e.x - (e.flip ? sp.w - sp.ax : sp.ax)), Math.round(e.y - sp.ay - (e.fly ? 6 : 0))); }
+if (DARK) {       // same recipe as world.js drawDark / lightMask
+  const d = document.createElement('canvas'); d.width = W; d.height = H; const dc = d.getContext('2d');
+  dc.globalAlpha = Math.min(0.94, +(q.get('a') || 0.94)); dc.fillStyle = '#0d0a1a'; dc.fillRect(0, 0, W, H); dc.globalAlpha = 1; dc.globalCompositeOperation = 'destination-out';
+  const s = R * 2 + 1, m = document.createElement('canvas'); m.width = s; m.height = s; const mx = m.getContext('2d'), img = mx.createImageData(s, s);
+  for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) { const dd = Math.hypot(xx - R, yy - R) / R; let a = 0;
+    if (dd < 0.62) a = 255; else if (dd < 0.8) a = (xx + yy) % 2 ? 255 : 150; else if (dd < 1) a = (xx + yy) % 2 ? 150 : ((xx % 2) && (yy % 2) ? 150 : 0); img.data[(yy * s + xx) * 4 + 3] = a; }
+  mx.putImageData(img, 0, 0); dc.drawImage(m, hpx - R, hpy - 10 - R); x.drawImage(d, 0, 0);
+}
+const o = cv.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(buf, 0, 0, W * Z, H * Z);
+}
+document.title = 'ready';
+</script></body></html>
