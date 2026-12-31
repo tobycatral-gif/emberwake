@@ -1,6 +1,6 @@
 // Carves the Cinder Vaults maps: node tools/mapgen/ch4.mjs  -> src/data/maps/ch4.js (plain data)
 import { Grid, hash, write } from './lib45.mjs';
-const base = { tileset: 'ch4', music: 'hollow1', dark: 0, liquid: 'w', low: 'wS' };
+const base = { tileset: 'ch4', music: 'hollow4', dark: 0, liquid: 'w', low: 'wS' };
 const faces = (x, y) => { const k = (x + y * 3) % 11; return k === 2 ? 'v' : k === 6 || k === 7 ? 'c' : k === 9 ? 'i' : 'W'; };
 const p = (t, x, y, o) => ({ t, x, y, ...(o || {}) });
 

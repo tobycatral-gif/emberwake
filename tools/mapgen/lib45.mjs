@@ -24,6 +24,20 @@ export class Grid {
     }
     return this;
   }
+  /** Hull: every deck cell that touches the sea becomes a rail (chapter 5). keep(x, y) = true leaves the edge open. */
+  rails(keep) {
+    const deck = this.c.map(r => r.map(c => '.,:gnXWcvDS'.includes(c))), D = (x, y) => !!(deck[y] && deck[y][x]);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      if (!'.,:gn'.includes(this.c[y][x]) || (keep && keep(x, y))) continue;
+      const ch = y > 0 && !D(x, y - 1) ? 'u' : y < this.h - 1 && !D(x, y + 1) ? 'r' : x > 0 && !D(x - 1, y) ? '[' : x < this.w - 1 && !D(x + 1, y) ? ']' : null; if (ch) this.c[y][x] = ch;
+    }
+    return this;
+  }
+  /** Gangplank across the sea; opens the rails it touches at both ends. */
+  plank(x, y, w, h, ch) {
+    this.rect(x, y, w, h, ch); const e = ch === 'p' ? [[x - 1, y, 1, h], [x + w, y, 1, h]] : [[x, y - 1, w, 1], [x, y + h, w, 1]];
+    for (const [a, b, c, d] of e) for (let j = b; j < b + d; j++) for (let i = a; i < a + c; i++) if ('ru[].,'.includes(this.get(i, j))) this.set(i, j, ':'); return this;
+  }
   rows() { return this.c.map(r => r.join('')); }
 }
 export { hash };

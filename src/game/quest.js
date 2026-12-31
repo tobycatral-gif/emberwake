@@ -150,7 +150,7 @@ export function runTrigger(t) {
   if (t.run === 'bossIntro') {
     if (!w.boss || w.boss.active || w.boss.dead) return;
     t.spent = true;
-    const begin = () => { w.cutscene = false; w.boss.start(); audio.music('boss'); G.banner = { title: w.boss.name, sub: 'Bellkeeper', t: 0 }; };
+    const begin = () => { w.cutscene = false; w.boss.start(); audio.music(n === 6 ? 'finalboss' : 'boss'); G.banner = { title: w.boss.name, sub: 'Bellkeeper', t: 0 }; };
     w.cutscene = true; G.player.attack = null;
     if (!pd.flags[key]) { pd.flags[key] = true; dialogue(named(cs.bossIntro || []), begin); } else begin();
     return;

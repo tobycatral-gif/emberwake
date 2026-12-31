@@ -1,0 +1,5 @@
+- [audio] New tracks in `src/data/music.js`: `hollow2`..`hollow6`, `finalboss`, `ending`. No tracker change is needed.
+- [audio] `src/data/maps/ch2.js`, `ch4.js`, `ch6.js`: every `music: "hollow1"` becomes `"hollow2"`, `"hollow4"`, `"hollow6"` (all maps in the file). New `ch3.js` / `ch5.js` maps use `"hollow3"` / `"hollow5"`. `docs/CHAPTER_GUIDE.md` line 24 shows `music: "hollow1"` in its ch2 example; change it to `"hollow2"`.
+- [audio] `src/game/quest.js`, `runTrigger`, `bossIntro`: change `audio.music('boss')` to `audio.music(n === 6 ? 'finalboss' : 'boss')` (`n` is already in scope there). Chapters 1-5 keep `boss`.
+- [audio] `src/game/states/ending.js`, `enter()`: change `audio.music('victory')` to `audio.music('ending')`.
+- [audio] `tools/smoke.mjs`, music loop-length check: add the seven new names to the `['title', 'town', 'hollow1', 'boss', 'victory']` list.

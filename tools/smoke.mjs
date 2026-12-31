@@ -18,7 +18,7 @@ ok(tool('manifest.mjs').code === 0, 'manifest regenerated');
 { const r = tool('check_maps.mjs'); ok(r.code === 0, 'maps valid' + (r.code ? '\n' + r.out : '')); }
 { const r = tool('check_text.mjs'); ok(r.code === 0, 'script lines fit the dialogue box' + (r.code ? '\n' + r.out : '')); }
 { const { MUSIC } = await import(pathToFileURL(path.join(root, 'src/data/music.js')).href);
-  for (const need of ['title', 'town', 'hollow1', 'boss', 'victory']) {
+  for (const need of ['title', 'town', 'hollow1', 'hollow2', 'hollow3', 'hollow4', 'hollow5', 'hollow6', 'boss', 'finalboss', 'victory', 'ending']) {
     const tr = MUSIC[need]; let steps = 0;
     if (tr) for (const p of tr.order) steps += Math.max(...['lead', 'harm', 'bass', 'drum'].map(k => (tr.patterns[p][k] || '.').trim().split(/\s+/).length));
     const sec = tr ? steps * 60 / tr.bpm / (tr.div || 4) : 0;

@@ -26,6 +26,7 @@ export const MANIFEST = {
   "maps": [
     "ch1",
     "ch2",
+    "ch3",
     "ch4",
     "ch6",
     "town"
@@ -33,6 +34,7 @@ export const MANIFEST = {
   "bosses": [
     "ch1",
     "ch2",
+    "ch3",
     "ch4",
     "ch6"
   ]

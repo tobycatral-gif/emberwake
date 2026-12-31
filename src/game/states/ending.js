@@ -13,7 +13,7 @@ export function ending() {
   let t = 0, phase = 0;
   const st = G.push({
     name: 'ending', overlay: false,
-    enter() { audio.music('victory'); },
+    enter() { audio.music('ending'); },
     skip() { G.toTitle(); },
     update(dt) {
       t += dt;

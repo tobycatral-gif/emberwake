@@ -31,16 +31,19 @@ function breakPane(boss, api, p) { if (p.gone) return; p.gone = true; api.remove
 /** Wait until every zone in the list has fired, sinking the kelp roots behind the wave. */
 function* runRoots(boss, api, segs, tail) {
   const last = segs[segs.length - 1]; let t = 0;
-  try {
-    while ((last && !last.fired) || t < tail) {
-      const dt = yield; if (!last || last.fired) t += dt;
-      for (const r of boss.roots) { r.t += dt; if (r.t > 420 && r.p) { api.removeProp(r.p); r.p = null; } }
-      boss.roots = boss.roots.filter(r => r.p);
-    }
-  } finally { for (const r of boss.roots) if (r.p) api.removeProp(r.p); boss.roots = []; }
+  while ((last && !last.fired) || t < tail) {
+    const dt = yield; if (!last || last.fired) t += dt;
+    for (const r of boss.roots) { r.t += dt; if (r.t > 420) { api.removeProp(r.p); r.p = null; } }
+    boss.roots = boss.roots.filter(r => r.p);
+  }
+  pullRoots(boss, api);
 }
+/** Clear every standing root; patterns call this in `finally`, so a phase break or the settling blow leaves none behind. */
+function pullRoots(boss, api) { for (const r of boss.roots || []) if (r.p) api.removeProp(r.p); boss.roots = []; }
 
-function* roots(boss, api) {
+function* roots(boss, api) { try { yield* rootLines(boss, api); } finally { pullRoots(boss, api); } }
+function* cross(boss, api) { try { yield* rootCrosses(boss, api); } finally { pullRoots(boss, api); } }
+function* rootLines(boss, api) {
   boss.roots = [];
   for (let k = 0; k < 2; k++) {
     const p = api.player(); api.face(boss, p.x);
@@ -51,7 +54,7 @@ function* roots(boss, api) {
     yield* runRoots(boss, api, segs, 250);
   }
 }
-function* cross(boss, api) {
+function* rootCrosses(boss, api) {
   boss.roots = [];
   for (let k = 0; k < 2; k++) {
     const p = api.player(); api.face(boss, p.x);
