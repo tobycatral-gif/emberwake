@@ -10,7 +10,7 @@ page.on('console', m => { if (/error|warning/.test(m.type())) { errs++; console.
 await page.goto(`http://127.0.0.1:${port}/index.html`); await page.waitForTimeout(700); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
 await page.evaluate(async ch => { const d = window.__game.debug; d.skipDialogue(); d.setChapter(+ch); d.god(true); window.__game.G.pd.flags.kesTab = true; await d.warp(`ch${ch}_boss`); d.skipDialogue(); }, ch);
 await page.keyboard.down('ArrowRight'); await page.waitForTimeout(1500); await page.keyboard.up('ArrowRight'); await page.waitForTimeout(300); await page.evaluate('window.__game.debug.skipDialogue()'); await page.waitForTimeout(2800);
-if (phase) { await page.evaluate('window.__game.debug.bossHp(0.5)'); for (let i = 0; i < 3; i++) { await page.waitForTimeout(700); await page.screenshot({ path: `${out}/phase_${i}.png` }); } }
+if (phase) { await page.evaluate('window.__game.debug.bossHp(0.5)'); for (let i = 0; i < 3; i++) { await page.waitForTimeout(1500); await page.screenshot({ path: `${out}/phase_${i}.png` }); } }
 for (const s of pats) {
   const [n, pos] = s.split(':'), [x, y] = (pos || '8,12').split(',').map(Number);
   await page.evaluate(([n, x, y]) => { const w = window.__game.G.world, b = w.boss; b.endPattern(); w.zones = []; w.pools = []; b.hidden = false; b.z = 0; b.staggerMs = 0; b.x = b.hx; b.y = b.hy; b.bag = [n]; b.gen = null; window.__game.debug.tp(x * 16 + 8, y * 16 + 12); }, [n, x, y]);

@@ -183,6 +183,8 @@ const DAIS = gen((x, y) => {
 
 const T = (name, grid, solid = false, extra = {}) => ({ name, solid, grid, ...extra });
 export const TILES = {
+  // ground kinds read by the terrain painter (src/art/terrain.js, recipe ch6); the grids are only used by the plain renderer
+  'T': T('terrace_ledge', WALL_FACE, true), 'm': T('bone_causeway', STEPS), 'g': T('drowned_moss', FLOOR_DECAL),
   '.': T('flagstone', FLOOR),
   ',': T('flagstone_barnacle', FLOOR_DECAL),
   ':': T('path_setts', PATH),

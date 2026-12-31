@@ -16,6 +16,8 @@ import { buildTerrain, drawTerrain, drawLight, drawStrings } from './terrain.js'
 
 const VOID = '#1a1528';
 function cellHash(x, y) { let n = (x * 374761393 + y * 668265263) | 0; n = (n ^ (n >> 13)) * 1274126177 | 0; return (n ^ (n >> 16)) >>> 0; }
+/** A prop's animation and light right now (`animAfter` swaps them once a story flag is set). */
+function propNow(o) { const a = o.def.animAfter; return a && G.pd && G.pd.flags[a.flag] ? { anim: a.anim || o.anim, light: a.light != null ? a.light : o.light } : o; }
 
 export class World {
   constructor(id, def) {
@@ -47,7 +49,7 @@ export class World {
   addProp(p) {
     const sh = sprite(p.t);
     const o = { t: p.t, sh, x: p.x * TILE + 8, y: p.y * TILE + 16, anim: p.anim || (sh.anims.idle ? 'idle' : Object.keys(sh.anims)[0]),
-      use: p.use, over: !!p.over, t0: Math.round(p.x * 37 + p.y * 91) % 600, def: p, isProp: true };
+      use: p.use, over: !!p.over, light: p.light || 0, alpha: p.alpha, t0: Math.round(p.x * 37 + p.y * 91) % 600, def: p, isProp: true };
     if (sh.solid && !p.nosolid) { o.rect = { x: o.x + sh.solid[0], y: o.y + sh.solid[1], w: sh.solid[2], h: sh.solid[3] }; this.rects.push(o.rect); }
     this.props.push(o);
     return o;
@@ -205,7 +207,7 @@ export class World {
     if (pl) list.push(pl);
     list.sort((a, b) => (a.y + (a.sortBias || 0)) - (b.y + (b.sortBias || 0)));
     for (const o of list) {
-      if (o.isProp) { drawSprite(ctx, o.sh, o.anim, t + o.t0, o.x - cx, o.y - cy); continue; }
+      if (o.isProp) { drawSprite(ctx, o.sh, propNow(o).anim, t + o.t0, o.x - cx, o.y - cy, o.alpha != null ? { alpha: o.alpha } : undefined); continue; }
       if (o.sq) {                                // hurt squash: scaled about the feet
         const q = o.sq.t / 300, w = Math.cos(q * 9.5) * Math.exp(-q * 3.2) * o.sq.amp, fx = Math.round(o.x - cx), fy = Math.round(o.y - cy); ctx.save(); ctx.translate(fx + (this.hitstop > 0 ? (this.hitstop & 1 ? 1 : -1) : 0), fy); ctx.scale(1 + w, 1 - w * 0.85); ctx.translate(-fx, -fy); o.drawSelf(ctx, cx, cy, this); ctx.restore(); continue;
       }
@@ -214,7 +216,7 @@ export class World {
       else if (o.vx !== undefined && o.side) this.drawShot(ctx, o, cx, cy);
       else if (o.life !== undefined && o.sheet) drawSprite(ctx, o.sheet, o.anim, 0, o.x - cx, o.y - cy, { frame: o.frame, flip: o.flip, alpha: o.life > 80 ? 0.45 : 0.22 });
     }
-    for (const p of this.props) if (p.over && !p.hidden) drawSprite(ctx, p.sh, p.anim, t + p.t0, p.x - cx, p.y - cy + Math.round(p.dy || 0));
+    for (const p of this.props) if (p.over && !p.hidden) drawSprite(ctx, p.sh, propNow(p).anim, t + p.t0, p.x - cx, p.y - cy + Math.round(p.dy || 0));
     if (this.def.strings) drawStrings(ctx, this.def.strings, cx, cy, t);
     if (this.terrain) drawLight(ctx, this.terrain, this, pl, cx, cy, t);
     for (const f of this.fxs) {
@@ -277,6 +279,10 @@ export class World {
     const r = lightRadius() + Math.round(Math.sin(this.time / 160) * 1);
     const m = lightMask(r); dc.drawImage(m, Math.round(pl.x - cx) - (m.width >> 1), Math.round(pl.y - 10 - cy) - (m.height >> 1));
     for (const w of this.waylamps) if (w.lit) { const m2 = lightMask(28); dc.drawImage(m2, Math.round(w.x - cx) - (m2.width >> 1), Math.round(w.y - 24 - cy) - (m2.height >> 1)); }
+    for (const p of this.props) {
+      const lr = p.hidden ? 0 : propNow(p).light; if (!lr || !this.onScreen(p.x, p.y, 80)) continue;
+      const m3 = lightMask(lr); dc.drawImage(m3, Math.round(p.x - cx) - (m3.width >> 1), Math.round(p.y - Math.min(30, p.sh.ay * 0.7) - cy) - (m3.height >> 1));
+    }
     for (const z of this.zones) if (z.side === 'enemy' && z.kind === 'circle') { const m2 = lightMask(Math.min(40, z.r + 6)); dc.globalAlpha = 0.5; dc.drawImage(m2, Math.round(z.x - cx) - (m2.width >> 1), Math.round(z.y - cy) - (m2.height >> 1)); dc.globalAlpha = 1; }
     ctx.drawImage(d, 0, 0);
   }

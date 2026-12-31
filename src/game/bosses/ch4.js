@@ -4,7 +4,7 @@
 //   Phase 2 (50% HP): rings in pairs, two lanes per Pour with a gust that shoves Kes toward the flood, blue fire that slows on touch.
 // The arena (ch4_boss) is 20 tiles wide: lanes of six tiles under the sluices, with one-tile ember grates between them.
 // The grates and at least one whole lane are always dry. Damage numbers: BOSSES.coldforge in src/data/enemies.js.
-const T = 16, LANES = [7, 14, 21], LANE_W = 96;          // lane centres in tiles from the map's left edge
+const T = 16, LANES = [11, 18, 25], GATE_Y = 11.32, LANE_W = 96;          // lane centres and gate row in tiles, see arena in tools/mapgen/ch4.mjs
 // params.ringPairGapMs (1100) is longer than the 800 ms dash cooldown, so the second ring can be dashed too
 const FIRE = ['#93d4ff', '#4a7fe0', '#fdfbf0'], BRONZE = '#4a7fe0';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -41,7 +41,7 @@ const laneOf = (x) => { let b = 0; LANES.forEach((c, i) => { if (Math.abs(x - c 
 /** The three sluice gates over the lanes. Each script run stands in for the map's shut gate with a pouring one. */
 function* flood(boss, api, lane, slow, delay) {
   const a = api.arena(), x = LANES[lane] * T;
-  const gate = api.prop('c4_sluice', LANES[lane] - 0.5, 5.32, { anim: 'pour', nosolid: true });
+  const gate = api.prop('c4_sluice', LANES[lane] - 0.5, GATE_Y, { anim: 'pour', nosolid: true });
   const z = api.line({ x, y: a.y, angle: Math.PI / 2, len: a.h, width: LANE_W, dmg: api.dmg('pour'), delay, slow, sfx: 'wave' });
   return { z, gate, x };
 }

@@ -5,6 +5,7 @@ import { gen, over, overPart, rnd, mod, P, PW, tile } from './c23lib.mjs';
 import { PROPS } from './ch2_props.mjs';
 import { MOBS } from './ch2_mobs.mjs';
 import { BOSS } from './ch2_boss.mjs';
+import { SET } from './ch2_set.mjs';
 
 // ---- moss floor: old conservatory flags grown over with moss. K base, broken g joints in a running bond, a few lighter blades.
 function moss(seed, tufts, blades) {
@@ -181,7 +182,11 @@ export const TILES = { ch2: {
   't': tile('soil_bed', false, SOIL),
   'm': tile('iron_grating', false, GRATE),
   'o': tile('tide_puddle', false, puddle(0), [puddle(1)], 450),
-  's': tile('glass_shards', false, SHARDS),
+  'x': tile('glass_shards', false, SHARDS),
+  's': tile('iron_steps', false, GRATE),            // terrain maps: the recipe paints these five (src/art/terrain.js)
+  'T': tile('ledge', true, WALL_UPPER),
+  'g': tile('lawn', false, MOSS),
+  'F': tile('frost', false, SHARDS),
   'w': tile('reef_water', true, reef(0), [reef(1), reef(2)], 480),
   'h': tile('hedge', true, HEDGE),
   'X': tile('wall_top', true, WALL_TOP),
@@ -193,4 +198,4 @@ export const TILES = { ch2: {
   'I': tile('wall_rib', true, WALL_RIB),
   'D': tile('door_sill', false, SILL),
 } };
-export const SPRITES = { ...PROPS, ...MOBS, ...BOSS };
+export const SPRITES = { ...PROPS, ...SET, ...MOBS, ...BOSS };

@@ -1,142 +1,107 @@
-// Carves the Cinder Vaults maps: node tools/mapgen/ch4.mjs  -> src/data/maps/ch4.js (plain data)
-import { Grid, hash, write } from './lib45.mjs';
-const base = { tileset: 'ch4', music: 'hollow4', dark: 0, liquid: 'w', low: 'wS' };
-const faces = (x, y) => { const k = (x + y * 3) % 11; return k === 2 ? 'v' : k === 6 || k === 7 ? 'c' : k === 9 ? 'i' : 'W'; };
-const p = (t, x, y, o) => ({ t, x, y, ...(o || {}) });
+// Chapter 4 maps: The Cinder Vaults as brick furnace ledges over a lake of blue bronze. usage: node tools/mapgen/ch4.mjs [--print]
+import { writeMaps } from './lib.mjs'; import { Terraces } from './terraces.mjs'; import { settle } from './settle45.mjs'; import { dress } from './ch4_dress.mjs';
+const P = s => s.split(';').map(v => v.trim()).filter(Boolean).flatMap(v => { const [t, ...at] = v.split(/\s+/); return at.map(a => { const [x, y, f] = a.split(','); return { t: 'c4_' + t, x: +x, y: +y, ...(f === 'o' ? { over: true } : {}) }; }); });
+const base = { tileset: 'ch4', terrain: 'ch4', music: 'hollow4', dark: 0, liquid: 'w', low: 'wS' };
+const show = process.argv.includes('--print');
 
-// ------------------------------------------------------------------ area A
-const a = new Grid(50, 38);
-a.rect(35, 27, 13, 8, '.').rect(41, 35, 2, 3, 'D');               // loading bay (start)
-a.rect(29, 30, 6, 3, '.');                                         // passage west
-a.rect(13, 26, 16, 9, '.');                                        // the first channel: Cindermoths
-a.rect(10, 30, 3, 2, '.').rect(2, 28, 8, 7, '.');                  // pocket: ch4_c1
-a.rect(15, 22, 4, 4, '.');                                         // stair north
-a.rect(2, 14, 19, 8, '.');                                         // slag bank: Slagsnails
-a.rect(21, 17, 3, 3, '.');
-a.rect(24, 13, 24, 10, '.');                                       // gantry hall: Bellowbacks over two channels
-a.rect(43, 10, 3, 3, '.');
-a.rect(34, 3, 14, 7, '.');                                         // bellows gallery
-a.rect(30, 5, 4, 3, '.');
-a.rect(8, 3, 22, 8, '.');                                          // the long pour
-a.rect(1, 6, 7, 3, '.').rect(0, 6, 1, 3, 'D');
-// bronze
-a.rect(20, 26, 2, 9, 'w').rect(20, 30, 2, 2, 'm');
-a.rect(30, 13, 2, 10, 'w').rect(30, 17, 2, 2, 'm');
-a.rect(39, 13, 2, 10, 'w').rect(39, 20, 2, 2, 'm');
-a.rect(22, 3, 2, 5, 'w').rect(14, 6, 2, 5, 'w').rect(24, 3, 2, 2, 'w');
-a.rect(2, 20, 6, 2, 'w');
-// main path (2 wide)
-a.over(41, 31, 2, 4, ':').over(16, 30, 27, 2, ':').over(16, 22, 2, 9, ':').over(16, 17, 2, 6, ':').over(16, 17, 16, 2, ':');
-a.over(35, 17, 2, 5, ':').over(32, 17, 5, 2, ':').over(35, 20, 9, 2, ':').over(43, 8, 2, 14, ':').over(28, 6, 17, 2, ':').over(26, 6, 2, 4, ':').over(18, 8, 10, 2, ':').over(18, 4, 2, 6, ':').over(12, 4, 8, 2, ':').over(11, 4, 2, 5, ':').over(1, 7, 12, 2, ':');
-// slag, grates, cinders, frost, rails
-a.over(8, 14, 2, 3, 'S').over(6, 14, 2, 1, 'S').over(10, 19, 3, 3, 'S').over(2, 14, 1, 3, 'S').over(12, 14, 2, 1, 'S');
-a.over(13, 26, 2, 2, 'S').over(27, 26, 2, 1, 'S').over(13, 34, 3, 1, 'S').over(47, 27, 1, 2, 'S').over(35, 34, 2, 1, 'S').over(2, 33, 2, 2, 'S').over(9, 28, 1, 1, 'S');
-a.over(24, 22, 2, 1, 'S').over(33, 13, 3, 1, 'S').over(46, 22, 2, 1, 'S').over(34, 3, 1, 1, 'S').over(8, 3, 2, 1, 'S').over(28, 10, 2, 1, 'S');
-a.over(24, 28, 3, 1, 'g').over(24, 33, 3, 2, 'g').over(5, 17, 4, 2, 'g').over(25, 20, 3, 2, 'g').over(33, 20, 2, 2, 'g').over(42, 14, 1, 3, 'g').over(38, 4, 3, 2, 'g').over(8, 9, 2, 2, 'g').over(18, 10, 4, 1, 'g');
-a.over(35, 29, 6, 1, 't').over(2, 32, 7, 1, 't').over(32, 15, 7, 1, 't').over(26, 8, 4, 1, 't');
-a.over(38, 32, 2, 2, 'F').over(4, 30, 2, 1, 'F').over(18, 15, 2, 1, 'F').over(36, 8, 2, 2, 'F').over(45, 17, 2, 2, 'F').over(18, 33, 1, 2, 'F');
-a.scatter(',', 12, 1).scatter('e', 26, 2).walls(faces);
+// ================================================================= ch4_a: 58 x 48. A climb: loading bay, west over the first channel, up the slag bank, east by gantry, up to the bellows, west along the long pour
+const a = new Terraces(58, 48, 61);
+a.court(41, 33, 14, 10);                                   // loading bay (start)
+a.court(21, 32, 15, 11, { seed: 1 });                      // first channel: Cindermoths
+a.court(4, 34, 11, 9, { seed: 2, amp: 1.1 });              // chest ledge
+a.court(7, 18, 18, 9, { seed: 3 });                        // slag bank: Slagsnails
+a.court(31, 18, 10, 10, { seed: 4, amp: 1.1 });            // gantry west
+a.court(45, 16, 10, 12, { seed: 5, amp: 1.1 });            // gantry east: Bellowbacks
+a.court(38, 4, 17, 8, { seed: 6, amp: 1.2 });              // bellows gallery
+a.court(9, 4, 22, 9, { seed: 7 });                         // the long pour
+// higher ledges behind the courts, each with its own buildings
+a.up(41, 30, 13, 3, { seed: 8 }); a.up(27, 29, 9, 3, { seed: 9 }); a.up(4, 31, 10, 3, { seed: 10 });
+a.up(6, 15, 16, 3, { seed: 11 }); a.up(31, 15, 9, 3, { seed: 12 }); a.up(38, 1, 16, 3, { seed: 13 }); a.up(10, 1, 20, 3, { seed: 14 });
+// links: iron gantries over the bronze, steps between ledges
+a.rect(47, 41, 4, 4, 'm'); a.rect(43, 45, 12, 3, '.'); a.rect(47, 45, 4, 3, 'D');
+a.rect(35, 37, 7, 3, 'm'); a.rect(14, 38, 8, 3, 'm');
+a.rect(21, 25, 4, 9, '.'); a.rect(21, 28, 4, 4, 's');
+a.rect(24, 21, 8, 3, 'm'); a.rect(40, 22, 6, 3, 'm');
+a.rect(49, 11, 4, 7, '.'); a.rect(49, 12, 4, 4, 's');
+a.rect(30, 7, 9, 3, 'm');
+a.rect(1, 8, 9, 3, 'm'); a.rect(0, 8, 2, 3, 'D');
+a.tidy();
+a.patch(27, 34, 3, 5, 'w', '.', 1); a.patch(12, 21, 4, 3, 'w', '.', 2); a.patch(16, 6, 6, 3, 'w', '.', 3); a.patch(24, 9, 3, 2, 'w', '.', 4);
+a.patch(43, 36, 4, 4, 'F', '.', 5).patch(5, 36, 4, 3, 'F', '.', 6).patch(18, 19, 5, 3, 'F', '.', 7).patch(32, 24, 4, 3, 'F', '.', 8).patch(51, 24, 4, 4, 'F', '.', 9).patch(40, 7, 4, 3, 'F', '.', 10).patch(10, 5, 4, 3, 'F', '.', 11).patch(27, 5, 4, 3, 'F', '.', 12);
+a.patch(50, 34, 3, 3, 'g', '.', 20).patch(22, 39, 4, 3, 'g', '.', 21).patch(8, 23, 4, 3, 'g', '.', 22).patch(36, 19, 3, 3, 'g', '.', 23).patch(47, 18, 3, 3, 'g', '.', 24).patch(47, 6, 4, 3, 'g', '.', 25).patch(20, 10, 4, 2, 'g', '.', 26);
+a.patch(53, 38, 3, 4, 'S', '.F', 30).patch(20, 34, 3, 3, 'S', '.F', 31).patch(3, 40, 4, 3, 'S', '.F', 32).patch(5, 18, 3, 4, 'S', '.F', 33).patch(38, 26, 3, 3, 'S', '.F', 34).patch(53, 17, 3, 4, 'S', '.F', 35).patch(8, 11, 4, 3, 'S', '.F', 36);
+a.path([[48, 40], [48, 38], [42, 38]]).path([[34, 38], [31, 38], [31, 35], [22, 35]]).path([[22, 26], [22, 22], [16, 22]]).path([[22, 33], [22, 38], [21, 38]]).path([[31, 22], [40, 22]]).path([[46, 23], [50, 23], [50, 16]]).path([[50, 11], [50, 8], [38, 8]]).path([[30, 8], [24, 8]]).path([[15, 9], [9, 9]]);
+a.rims();
+const A = { ground: a.rows(), props: [], strings: [] };
 
-// ------------------------------------------------------------------ area B
-const b = new Grid(50, 38);
-b.rect(35, 3, 14, 8, '.').rect(49, 6, 1, 3, 'D');                  // the heartcoal vault (midpoint)
-b.rect(37, 11, 3, 5, '.');
-b.rect(29, 16, 19, 9, '.');                                        // Coalstep hall
-b.rect(25, 19, 4, 3, '.');
-b.rect(4, 14, 21, 11, '.');                                        // the crossings
-b.rect(12, 9, 3, 5, '.').rect(6, 3, 14, 6, '.');                   // pocket: ch4_c2
-b.rect(6, 25, 3, 3, '.');
-b.rect(2, 28, 18, 8, '.');                                         // cooling floor
-b.rect(20, 31, 4, 3, '.');
-b.rect(24, 28, 14, 8, '.');                                        // antechamber (pre-boss waylamp)
-b.rect(38, 31, 11, 3, '.').rect(49, 31, 1, 3, 'D').rect(41, 28, 6, 3, '.');   // pocket: ch4_c3
-// bronze
-b.rect(38, 23, 10, 2, 'w').rect(29, 16, 3, 2, 'w');
-b.rect(4, 18, 21, 2, 'w').rect(14, 14, 2, 11, 'w');
-b.rect(20, 18, 2, 2, 'm').rect(8, 18, 2, 2, 'm').rect(14, 21, 2, 2, 'm').rect(14, 15, 2, 2, 'm');
-b.rect(10, 28, 2, 8, 'w').rect(10, 32, 2, 2, 'm');
-b.rect(24, 35, 14, 1, 'w');
-// main path
-b.over(38, 7, 11, 2, ':').over(38, 7, 2, 14, ':').over(20, 20, 20, 2, ':').over(20, 21, 2, 2, ':').over(7, 21, 15, 2, ':').over(7, 21, 2, 12, ':').over(7, 32, 42, 2, ':');
-b.over(20, 16, 2, 4, ':').over(8, 16, 2, 5, ':').over(8, 15, 14, 2, ':').over(13, 8, 1, 7, ':');
-// dressing
-b.over(47, 16, 1, 3, 'S').over(29, 24, 2, 1, 'S').over(4, 14, 1, 2, 'S').over(23, 24, 2, 1, 'S').over(24, 14, 1, 2, 'S').over(4, 24, 2, 1, 'S').over(6, 3, 2, 1, 'S').over(19, 3, 1, 2, 'S').over(2, 28, 1, 2, 'S').over(2, 34, 2, 2, 'S').over(18, 35, 2, 1, 'S').over(35, 10, 2, 1, 'S');
-b.over(42, 18, 3, 2, 'g').over(33, 22, 3, 2, 'g').over(17, 23, 3, 1, 'g').over(10, 23, 3, 1, 'g').over(15, 5, 2, 2, 'g').over(14, 29, 3, 2, 'g').over(4, 30, 2, 2, 'g').over(27, 30, 3, 1, 'g');
-b.over(2, 34, 8, 1, 't').over(32, 18, 6, 1, 't').over(6, 7, 6, 1, 't');
-b.over(43, 9, 3, 2, 'F').over(44, 5, 2, 1, 'F').over(9, 4, 2, 1, 'F').over(17, 33, 1, 2, 'F').over(34, 29, 2, 2, 'F').over(45, 21, 2, 1, 'F');
-b.scatter(',', 12, 3).scatter('e', 26, 4).walls(faces);
+// ================================================================= ch4_b: 58 x 48. A descent: vault, Coalstep hall, the ring-shaped crossings, cooling floor, casting shed
+const b = new Terraces(58, 48, 77);
+b.court(39, 5, 14, 10, { seed: 0 });                       // the heartcoal vault (midpoint)
+b.court(35, 21, 19, 9, { seed: 1 });                       // Coalstep hall
+b.court(9, 18, 20, 13, { seed: 2 });                       // the crossings
+b.court(12, 4, 14, 7, { seed: 3, amp: 1.1 });              // chest ledge c2
+b.court(4, 36, 16, 9, { seed: 4 });                        // cooling floor
+b.court(27, 36, 14, 9, { seed: 5 });                       // casting shed (pre-boss waylamp)
+b.court(46, 34, 9, 4, { seed: 6, amp: 0.8, round: 2 });    // chest ledge c3
+b.up(38, 2, 15, 3, { seed: 7 }); b.up(47, 18, 8, 3, { seed: 8 }); b.up(33, 18, 7, 3, { seed: 17 }); b.up(8, 15, 7, 3, { seed: 9 }); b.up(21, 15, 8, 3, { seed: 10 }); b.up(12, 1, 13, 3, { seed: 11 }); b.up(26, 33, 14, 3, { seed: 12 }); b.up(3, 33, 6, 3, { seed: 13 });
+b.rect(51, 8, 6, 3, 'm'); b.rect(56, 8, 2, 3, 'D');
+b.rect(38, 13, 10, 3, '.'); b.rect(41, 13, 4, 10, '.'); b.rect(41, 16, 4, 4, 's');
+b.rect(28, 24, 8, 3, 'm');
+b.rect(16, 10, 4, 9, 'm');
+b.rect(11, 29, 4, 9, '.'); b.rect(11, 32, 4, 4, 's');
+b.rect(19, 40, 9, 3, 'm');
+b.rect(40, 41, 17, 3, 'm'); b.rect(56, 41, 2, 3, 'D'); b.rect(49, 37, 3, 5, 'm');
+b.tidy();
+b.patch(16, 22, 7, 5, 'w', '.', 1); b.patch(46, 25, 4, 3, 'w', '.', 2); b.patch(11, 40, 4, 3, 'w', '.', 3); b.patch(48, 12, 4, 2, 'w', '.', 4);
+b.patch(39, 11, 3, 3, 'F', '.', 5).patch(36, 26, 4, 3, 'F', '.', 6).patch(50, 23, 4, 3, 'F', '.', 7).patch(10, 26, 4, 4, 'F', '.', 8).patch(25, 20, 4, 3, 'F', '.', 9).patch(13, 5, 4, 3, 'F', '.', 10).patch(16, 41, 4, 3, 'F', '.', 11).patch(5, 37, 4, 3, 'F', '.', 12).patch(36, 41, 4, 3, 'F', '.', 13).patch(52, 35, 3, 3, 'F', '.', 14);
+b.patch(41, 6, 4, 3, 'g', '.', 20).patch(38, 22, 3, 3, 'g', '.', 21).patch(10, 20, 4, 3, 'g', '.', 22).patch(23, 27, 4, 3, 'g', '.', 23).patch(21, 6, 3, 3, 'g', '.', 24).patch(6, 41, 4, 3, 'g', '.', 25).patch(29, 41, 4, 3, 'g', '.', 26);
+b.patch(37, 11, 3, 4, 'S', '.F', 30).patch(53, 27, 3, 3, 'S', '.F', 31).patch(33, 21, 3, 3, 'S', '.F', 32).patch(7, 23, 3, 4, 'S', '.F', 33).patch(27, 28, 3, 3, 'S', '.F', 34).patch(24, 4, 3, 4, 'S', '.F', 35).patch(2, 39, 3, 4, 'S', '.F', 36).patch(39, 36, 3, 3, 'S', '.F', 37);
+b.path([[52, 8], [42, 8], [42, 14]]).path([[42, 20], [42, 24], [36, 24]]).path([[27, 24], [24, 24], [24, 19], [14, 19], [14, 28], [24, 28], [24, 24]]).path([[12, 28], [12, 31]]).path([[12, 36], [12, 38], [16, 38], [16, 40], [19, 40]]).path([[27, 41], [40, 41]]);
+b.rims();
+const B = { ground: b.rows(), props: [], strings: [] };
 
-// ------------------------------------------------------------------ boss room: three lanes under three sluices
-const c = new Grid(30, 21);
-c.rect(4, 4, 20, 2, 'w').rect(4, 6, 20, 12, '.').rect(1, 11, 3, 3, '.').rect(0, 11, 1, 3, 'D');
-c.rect(10, 6, 1, 12, 'g').rect(17, 6, 1, 12, 'g');                 // ember grates: always-safe strips between the lanes
-c.rect(24, 4, 1, 14, 'w').rect(25, 4, 4, 14, '.').rect(25, 4, 4, 5, 'S').rect(25, 14, 4, 4, 'S').rect(25, 9, 1, 5, 'F').rect(28, 9, 1, 5, 'F');
-c.over(1, 12, 6, 1, ':');
-c.scatter(',', 11, 5).scatter('e', 30, 6).walls((x, y) => y === 3 ? (['v', 'W', 'W', 'c', 'c', 'W', 'i'][(x - 4 + 70) % 7]) : faces(x, y));
+// ================================================================= ch4_boss: 38 x 29. The casting floor: three lanes of six tiles, ember grates between them, the bell on its own ledge
+const c = new Terraces(38, 29, 91);
+c.court(6, 7, 24, 16, { amp: 0.7, round: 3 }); c.rect(8, 8, 20, 14, '.'); c.up(7, 4, 22, 3, { seed: 3, tall: 2, amp: 0.5, round: 2 });
+c.court(32, 11, 5, 7, { seed: 5, amp: 0.4, round: 2.4 });
+c.rect(3, 14, 5, 3, 'm'); c.rect(1, 14, 3, 3, 'D'); c.tidy();
+c.patch(33, 12, 3, 5, 'F', '.', 1);
+c.patch(16, 20, 4, 2, 'g', '.', 5).patch(24, 20, 4, 2, 'g', '.', 7); c.patch(28, 8, 2, 4, 'F', '.', 2).patch(6, 20, 2, 3, 'F', '.', 3);
+c.rect(14, 8, 1, 14, ':').rect(21, 8, 1, 14, ':');
+const C = { ground: c.rows(), props: [], strings: [] };
 
-const maps = {
-  ch4_a: { name: 'The Cinder Vaults', sub: 'Third Bell, Brazen Nan', ...base, ground: a.rows(),
-    props: [
-      p('c4_furnace', 45, 27.4), p('c4_bellows', 42, 27), p('c4_coal_cart', 37, 29), p('c4_ingots', 36, 33), p('c4_ingots', 46, 33), p('c4_chain_hook', 39, 30, { over: true }), p('c4_anvil', 36, 27),
-      p('c4_crucible', 24, 26.6), p('c4_ingots', 28, 33), p('c4_chain_hook', 18, 28, { over: true }), p('c4_anvil', 14, 33), p('c4_bellows', 17, 26, { nosolid: false }),
-      p('c4_coal_cart', 4, 32), p('c4_ingots', 8, 29), p('c4_crucible', 2.5, 29),
-      p('c4_furnace', 5, 15.4 ), p('c4_anvil', 19, 20), p('c4_crucible', 14, 15), p('c4_ingots', 20, 14), p('c4_chain_hook', 11, 17, { over: true }),
-      p('c4_crucible', 28, 14), p('c4_ingots', 25, 14), p('c4_coal_cart', 35, 15), p('c4_bellows', 34, 22), p('c4_furnace', 46, 14.4), p('c4_chain_hook', 37, 19, { over: true }), p('c4_anvil', 45, 20),
-      p('c4_furnace', 36.5, 4.4), p('c4_bellows', 42, 3.2), p('c4_bellows', 46, 3.2), p('c4_crucible', 46, 8), p('c4_ingots', 40, 8), p('c4_anvil', 35, 8),
-      p('c4_coal_cart', 28, 8.6), p('c4_crucible', 17, 3.4), p('c4_ingots', 20, 3), p('c4_anvil', 10, 3.6), p('c4_ingots', 12, 10), p('c4_chain_hook', 25, 7, { over: true }), p('c4_ingots', 28, 4),
-    ],
-    waylamps: [{ id: 'ch4_door', x: 44, y: 32, label: 'The Hollow door' }],
-    chests: [{ id: 'ch4_c1', x: 5, y: 28 }],
-    signs: [
-      { x: 27, y: 29, text: 'Cindermoths come to a lit lamp, and bronze will not stop them. Two at a time, though.' },
-      { x: 14, y: 20, text: 'A Slagsnail leaves clinker behind it. Do not stand in its road. Hit, step off, hit.' },
-      { x: 26, y: 16, text: 'Bellowbacks swell, then blow. Cross the gantry while one catches its breath.' },
-      { x: 9, y: 5, text: 'VAULT ACCESS. Gold licence and written reason only.' },
-    ],
-    spawns: [
-      { t: 'cindermoth', x: 17, y: 28 }, { t: 'cindermoth', x: 18, y: 33 }, { t: 'cindermoth', x: 15, y: 29 }, { t: 'cindermoth', x: 15, y: 32 },
-      { t: 'slagsnail', x: 7, y: 31 },
-      { t: 'slagsnail', x: 12, y: 17 }, { t: 'slagsnail', x: 5, y: 18 },
-      { t: 'bellowback', x: 35, y: 17 }, { t: 'bellowback', x: 45, y: 21 },
-      { t: 'cindermoth', x: 42, y: 15 }, { t: 'cindermoth', x: 45, y: 16 }, { t: 'cindermoth', x: 43, y: 18 }, { t: 'cindermoth', x: 46, y: 18 },
-      { t: 'slagsnail', x: 41, y: 6 }, { t: 'bellowback', x: 36, y: 7 },
-      { t: 'bellowback', x: 19, y: 6 }, { t: 'bellowback', x: 10, y: 7 },
-      { t: 'cindermoth', x: 25, y: 9 }, { t: 'cindermoth', x: 21, y: 9 }, { t: 'cindermoth', x: 18, y: 8 }, { t: 'cindermoth', x: 20, y: 5 },
-    ],
-    exits: [{ x: 41, y: 36, w: 2, h: 2, to: 'town', tx: 20, ty: 7, face: 'down' }, { x: 0, y: 6, w: 1, h: 3, to: 'ch4_b', tx: 47, ty: 7, face: 'left' }],
-    triggers: [], start: { x: 41, y: 33 } },
-  ch4_b: { name: 'The Heartcoal Vault', sub: 'The Cinder Vaults', ...base, ground: b.rows(),
-    props: [
-      p('c4_coal_vault', 42, 3.4), p('c4_ingots', 46, 3), p('c4_anvil', 36, 5), p('c4_chain_hook', 45, 5, { over: true }), p('c4_ingots', 47, 10),
-      p('c4_furnace', 42, 16.6), p('c4_bellows', 45.4, 16.3), p('c4_coal_cart', 34, 18), p('c4_crucible', 30, 22), p('c4_ingots', 36, 24), p('c4_anvil', 31, 19), p('c4_chain_hook', 40, 22, { over: true }),
-      p('c4_crucible', 23, 17), p('c4_ingots', 18, 14), p('c4_anvil', 5, 17), p('c4_bellows', 6, 14.2), p('c4_ingots', 13, 24), p('c4_crucible', 17, 24), p('c4_chain_hook', 18, 21, { over: true }), p('c4_anvil', 5, 21), p('c4_ingots', 23, 23),
-      p('c4_furnace', 9.5, 4.4), p('c4_coal_cart', 7, 7), p('c4_ingots', 18, 7), p('c4_bellows', 18, 3.2),
-      p('c4_coal_cart', 4, 34), p('c4_crucible', 15, 28.4), p('c4_ingots', 17, 34), p('c4_anvil', 18, 29), p('c4_bellows', 4, 28.2), p('c4_chain_hook', 13, 31, { over: true }),
-      p('c4_furnace', 27, 29.4), p('c4_anvil', 25, 34), p('c4_ingots', 36, 28), p('c4_crucible', 36, 34), p('c4_ingots', 42, 28), p('c4_ingots', 46, 29),
-    ],
-    waylamps: [{ id: 'ch4_mid', x: 39, y: 4, label: 'The vault waylamp' }, { id: 'ch4_pre', x: 32, y: 29, label: 'The casting-floor waylamp' }],
-    chests: [{ id: 'ch4_c2', x: 13, y: 3 }, { id: 'ch4_c3', x: 44, y: 28 }],
-    signs: [
-      { x: 36, y: 18, text: 'Coalstep: dash THROUGH a swarm. The trail does the rest.' },
-      { x: 34, y: 31, text: 'CASTING FLOOR. Three lanes pour. Red grates between them stay dry.' },
-    ],
-    spawns: [
-      { t: 'cindermoth', x: 36, y: 21 }, { t: 'cindermoth', x: 34, y: 20 }, { t: 'cindermoth', x: 37, y: 23 }, { t: 'cindermoth', x: 40, y: 20 }, { t: 'slagsnail', x: 44, y: 21 }, { t: 'slagsnail', x: 32, y: 23 },
-      { t: 'bellowback', x: 18, y: 16 }, { t: 'bellowback', x: 11, y: 22 }, { t: 'bellowback', x: 11, y: 16 },
-      { t: 'cindermoth', x: 17, y: 21 }, { t: 'cindermoth', x: 18, y: 23 }, { t: 'cindermoth', x: 10, y: 21 }, { t: 'cindermoth', x: 12, y: 24 },
-      { t: 'slagsnail', x: 12, y: 6 }, { t: 'bellowback', x: 16, y: 5 },
-      { t: 'slagsnail', x: 6, y: 31 }, { t: 'slagsnail', x: 14, y: 33 }, { t: 'bellowback', x: 15, y: 31 }, { t: 'bellowback', x: 4, y: 33 },
-    ],
-    exits: [{ x: 49, y: 6, w: 1, h: 3, to: 'ch4_a', tx: 2, ty: 7, face: 'right' }, { x: 49, y: 31, w: 1, h: 3, to: 'ch4_boss', tx: 2, ty: 12, face: 'right' }],
-    triggers: [{ id: 'mid', x: 43, y: 3, w: 2, h: 8, once: true, run: 'midpoint' }], start: { x: 47, y: 7 } },
-  ch4_boss: { name: 'The Casting Floor', sub: "Brazen Nan's Keeper", ...base, ground: c.rows(),
-    props: [p('c4_sluice', 6.5, 5.3), p('c4_sluice', 13.5, 5.3), p('c4_sluice', 20.5, 5.3), p('c4_bell', 26.5, 12)],
-    spawns: [], exits: [{ x: 0, y: 11, w: 1, h: 3, to: 'ch4_b', tx: 47, ty: 32, face: 'left' }],
-    triggers: [{ id: 'boss', x: 6, y: 6, w: 2, h: 12, once: false, run: 'bossIntro' }],
-    arena: { x: 4, y: 6, w: 20, h: 12 }, boss: { x: 17, y: 12 }, start: { x: 2, y: 12 } },
-};
-write(new URL('../../src/data/maps/ch4.js', import.meta.url).pathname, `// EMBERWAKE - Chapter 4 maps: The Cinder Vaults. Plain data, carved by tools/mapgen/ch4.mjs. Tile key: docs/ART_KEY_CH4.md.
-// ch4_a teaches Cindermoths (they fly over the bronze), Slagsnails (clinker trail), Bellowbacks (gusts at a gantry), then mixes them.
-// ch4_b opens on the heartcoal vault (midpoint, Coalstep), a swarm to dash through, the four-way crossings, the cooling floor, the waylamp.
-// ch4_boss: three floor lanes, each under its own sluice; the ember grates between them are never flooded.
-`, maps);
+dress(A, B, C, P);
+const ch4_a = { name: 'The Cinder Vaults', sub: 'Third Bell, Brazen Nan', ...base, ...A,
+  waylamps: [{ id: 'ch4_door', x: 51, y: 38, label: 'The Hollow door' }], chests: [{ id: 'ch4_c1', x: 7, y: 36 }],
+  signs: [ { x: 33, y: 35, text: 'Cindermoths come to a lit lamp, and bronze will not stop them. Two at a time, though.' }, { x: 20, y: 24, text: 'A Slagsnail leaves clinker behind it. Do not stand in its road. Hit, step off, hit.' },
+    { x: 38, y: 20, text: 'Bellowbacks swell, then blow. Cross the gantry while one catches its breath.' }, { x: 13, y: 11, text: 'VAULT ACCESS. Gold licence and written reason only.' } ],
+  spawns: [ { t: 'cindermoth', x: 26, y: 37 }, { t: 'cindermoth', x: 25, y: 33 }, { t: 'cindermoth', x: 24, y: 41 }, { t: 'cindermoth', x: 30, y: 41 }, { t: 'slagsnail', x: 10, y: 39 },
+    { t: 'slagsnail', x: 17, y: 20 }, { t: 'slagsnail', x: 9, y: 21 }, { t: 'bellowback', x: 48, y: 22 }, { t: 'bellowback', x: 51, y: 20 },
+    { t: 'cindermoth', x: 34, y: 20 }, { t: 'cindermoth', x: 35, y: 25 }, { t: 'cindermoth', x: 48, y: 26 }, { t: 'cindermoth', x: 52, y: 25 },
+    { t: 'slagsnail', x: 45, y: 7 }, { t: 'bellowback', x: 41, y: 9 }, { t: 'bellowback', x: 24, y: 6 }, { t: 'bellowback', x: 13, y: 8 },
+    { t: 'cindermoth', x: 28, y: 9 }, { t: 'cindermoth', x: 23, y: 11 }, { t: 'cindermoth', x: 18, y: 10 }, { t: 'cindermoth', x: 14, y: 7 } ],
+  exits: [{ x: 47, y: 46, w: 4, h: 2, to: 'town', tx: 20, ty: 7, face: 'down' }, { x: 0, y: 8, w: 2, h: 3, to: 'ch4_b', tx: 54, ty: 9, face: 'left' }],
+  triggers: [], start: { x: 48, y: 39 } };
+const ch4_b = { name: 'The Heartcoal Vault', sub: 'The Cinder Vaults', ...base, ...B,
+  waylamps: [{ id: 'ch4_mid', x: 50, y: 7, label: 'The vault waylamp' }, { id: 'ch4_pre', x: 38, y: 39, label: 'The casting-floor waylamp' }],
+  chests: [{ id: 'ch4_c2', x: 15, y: 7 }, { id: 'ch4_c3', x: 52, y: 35 }],
+  signs: [{ x: 45, y: 22, text: 'Coalstep: dash THROUGH a swarm. The trail does the rest.' }, { x: 37, y: 43, text: 'CASTING FLOOR. Three lanes pour. Red grates between them stay dry.' }],
+  spawns: [ { t: 'cindermoth', x: 39, y: 23 }, { t: 'cindermoth', x: 40, y: 27 }, { t: 'cindermoth', x: 43, y: 27 }, { t: 'cindermoth', x: 44, y: 24 }, { t: 'slagsnail', x: 50, y: 24 }, { t: 'slagsnail', x: 37, y: 27 },
+    { t: 'bellowback', x: 25, y: 22 }, { t: 'bellowback', x: 13, y: 25 }, { t: 'bellowback', x: 12, y: 20 }, { t: 'cindermoth', x: 20, y: 20 }, { t: 'cindermoth', x: 25, y: 28 }, { t: 'cindermoth', x: 18, y: 28 }, { t: 'cindermoth', x: 15, y: 21 },
+    { t: 'slagsnail', x: 18, y: 8 }, { t: 'bellowback', x: 21, y: 7 }, { t: 'slagsnail', x: 8, y: 38 }, { t: 'slagsnail', x: 16, y: 40 }, { t: 'bellowback', x: 14, y: 43 }, { t: 'bellowback', x: 7, y: 42 } ],
+  exits: [{ x: 56, y: 8, w: 2, h: 3, to: 'ch4_a', tx: 3, ty: 9, face: 'right' }, { x: 56, y: 41, w: 2, h: 3, to: 'ch4_boss', tx: 4, ty: 15, face: 'right' }],
+  triggers: [{ id: 'mid', x: 46, y: 5, w: 2, h: 10, once: true, run: 'midpoint' }], start: { x: 54, y: 9 } };
+const ch4_boss = { name: 'The Casting Floor', sub: "Brazen Nan's Keeper", ...base, terrain: 'ch4_boss', ...C, spawns: [],
+  exits: [{ x: 1, y: 14, w: 2, h: 3, to: 'ch4_b', tx: 54, ty: 42, face: 'left' }], triggers: [{ id: 'boss', x: 10, y: 8, w: 2, h: 14, once: false, run: 'bossIntro' }],
+  arena: { x: 8, y: 9, w: 20, h: 12 }, boss: { x: 21, y: 15 }, start: { x: 4, y: 15 } };
+for (const d of [ch4_a, ch4_b, ch4_boss]) settle(d.ground, d, { walk: '.,Fgfe', fly: ['c4_arch', 'c4_bollard', 'c4_sluice', 'c4_bell'] });
+// Room for the tall buildings on the back ledges: every map gets extra open bronze above it.
+const lower = (d, n) => { d.ground = [...Array(n).fill(' '.repeat(d.ground[0].length)), ...d.ground]; for (const k of ['props', 'spawns', 'chests', 'waylamps', 'signs', 'exits', 'triggers']) (d[k] || []).forEach(o => { o.y = Math.round((o.y + n) * 100) / 100; }); d.strings.forEach(s => { s.y0 += n; s.y1 += n; }); for (const o of [d.start, d.arena, d.boss]) if (o) o.y += n; };
+const all = { ch4_a, ch4_b, ch4_boss }, DY = { ch4_a: 4, ch4_b: 4, ch4_boss: 3 };
+if (show) { const m = d => [...d.spawns.map(s => [s.x, s.y, '!']), ...(d.waylamps || []).map(s => [s.x, s.y, 'L']), ...(d.chests || []).map(s => [s.x, s.y, 'C']), ...(d.signs || []).map(s => [s.x, s.y, '?']), ...d.props.map(p => [p.x, p.y, '#']), [d.start.x, d.start.y, '@']]; a.print(m(ch4_a)); b.print(m(ch4_b)); c.print(m(ch4_boss)); }
+for (const [id, d] of Object.entries(all)) { lower(d, DY[id]); for (const e of d.exits) if (DY[e.to]) e.ty += DY[e.to]; }
+writeMaps('ch4.js', `EMBERWAKE - Chapter 4 maps: The Cinder Vaults. GENERATED by tools/mapgen/ch4.mjs (ledges) and ch4_dress.mjs (props). Edit those, then rerun.
+Brick furnace ledges over a lake of blue bronze. ' ' = open drop, T = ledge under a higher terrace, s = steps, m = iron gantry, ':' = main path, w = bronze channel.
+ch4_a teaches Cindermoths (they fly over the channel), Slagsnails (clinker trail), Bellowbacks (gusts at a gantry), then mixes them.
+ch4_b opens on the heartcoal vault (midpoint, Coalstep), a swarm to dash through, the ring-shaped crossings, the cooling floor, the casting shed.
+ch4_boss: three floor lanes, each under its own sluice; the ember grates (':') between them are never flooded.`, { ch4_a, ch4_b, ch4_boss });

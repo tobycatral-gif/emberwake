@@ -6,6 +6,7 @@ import { gen, over, overPart, rnd, mod, P, PW } from './c45lib.mjs';
 import { PROPS } from './ch4_props.mjs';
 import { MOBS } from './ch4_mobs.mjs';
 import { BOSS } from './ch4_boss.mjs';
+import { CH4_SET } from './ch4_sets.mjs';
 
 // ---- charcoal flagstones: 8x8 setts in a half-offset bond, joints broken so no line runs the whole tile
 function flags(seed, jd = 0.5) {
@@ -190,6 +191,9 @@ const DOOR = gen((x, y) => {
   return '1';
 });
 
+// ---- steps and ledge: only seen by the plain tile renderer; the terrain painter (src/art/terrain.js, recipe ch4) draws its own
+const STEPS = gen((x, y) => (y & 3) === 3 ? '1' : (y & 3) === 0 ? '4' : rnd(x >> 2, y >> 2, 81) < 0.2 ? '2' : '3');
+const LEDGE = gen((x, y) => y === 0 ? 'F' : y === 1 ? '4' : (y & 3) === 3 || mod(x + (y >> 2 & 1) * 4, 8) === 7 ? 'n' : (y & 3) === 0 ? 'R' : 'r');
 export const TILES = { ch4: {
   '.': { name: 'vault_floor', solid: false, grid: FLOOR },
   ',': { name: 'vault_floor_frost', solid: false, grid: FLOOR_FROST },
@@ -206,6 +210,8 @@ export const TILES = { ch4: {
   'c': { name: 'wall_pipe', solid: true, grid: WALL_PIPE },
   'v': { name: 'wall_furnace', solid: true, grid: wallFurnace(0), anim: [wallFurnace(1)], ms: 380 },
   'i': { name: 'wall_vent', solid: true, grid: WALL_VENT },
+  's': { name: 'iron_steps', solid: false, grid: STEPS },
+  'T': { name: 'terrace_ledge', solid: true, grid: LEDGE },
   'D': { name: 'doorway', solid: false, grid: DOOR },
 } };
-export const SPRITES = { ...PROPS, ...MOBS, ...BOSS };
+export const SPRITES = { ...PROPS, ...CH4_SET, ...MOBS, ...BOSS };
