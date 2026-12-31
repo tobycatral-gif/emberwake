@@ -64,7 +64,7 @@ export const TERRAIN = {
     pool: { deep: [14, 104, 246], mid: [54, 176, 255], edge: 'f', bank: 7 },
     bridge: { light: '4', mid: '3', dark: '2', outline: '1', shadow: 'u', rime: 'F' },
     sea: { top: [200, 244, 255], mid: [78, 158, 255], deep: [30, 66, 184], glint: '6', foam: 'F', haze: 0.22, roofs: { wall: 'r', wallDark: 'n', colors: ['1', '2', 'a', '1', 'n'], edge: 'f', outline: '0', stone: 'a', sail: '2' } },
-    light: { ambient: '#b2a6d0', warm: '#f4d2b6', glow: [58, 22, 0], props: { c4_foundry: [0, -14, 92, 26], c4_smithy: [-2, -12, 70, 20], c4_tipple: [-10, -10, 50, 14], c4_blast: [-1, -14, 74, 18], c4_crane: [0, -40, 50, 12], c4_arch: [0, -38, 70, 16], c4_stack: [0, -10, 52, 14], c4_hook_lamp: [9, -26, 66, 17], c4_brazier: [0, -16, 70, 20], c4_coal_heap: [0, -8, 44, 12], c4_furnace: [0, -12, 50, 12], c4_ice: [0, -7, 34, 9], c4_bell: [0, -8, 70, 16], c4_coal_vault: [0, -18, 84, 24], c4_moulds: [14, -10, 30, 8], waylamp: [0, -24, 74, 18] } },
+    light: { ambient: '#b2a6d0', warm: '#ecd4c4', glow: [48, 14, 0], props: { c4_foundry: [0, -14, 92, 26], c4_smithy: [-2, -12, 70, 20], c4_tipple: [-10, -10, 50, 14], c4_blast: [-1, -14, 74, 18], c4_crane: [0, -40, 50, 12], c4_arch: [0, -38, 70, 16], c4_stack: [0, -10, 52, 14], c4_hook_lamp: [9, -26, 66, 17], c4_brazier: [0, -16, 70, 20], c4_coal_heap: [0, -8, 44, 12], c4_furnace: [0, -12, 50, 12], c4_ice: [0, -7, 34, 9], c4_bell: [0, -8, 70, 16], c4_coal_vault: [0, -18, 84, 24], c4_moulds: [14, -10, 30, 8], waylamp: [0, -24, 74, 18] } },
     decals: [R4.CINDER, R4.CLINK, R4.CRACK, R4.SPARKS, R4.RIVET, R4.HOT, R4.FROST, R4.RIME, R4.VENT, R4.NAIL, R4.SOOT, R4.CINDER, R4.CRACK, R4.FROST], decalDensity: 0.25,
     shore: [R4.SLAG, R4.SLAG2, R4.RIME_ROCK, R4.HOOKS, R4.SLAG], spout: R4.SPOUT,
   },
@@ -113,7 +113,7 @@ TERRAIN.ch6 = {
     pool: { deep: '0', mid: 'u', edge: 'b', bank: 9 },
     bridge: { light: 'T', mid: 'V', dark: 'N', outline: 'a', shadow: '0', rime: 'F' },
     sea: { top: [26, 38, 84], mid: [17, 23, 58], deep: [11, 12, 34], glint: 'B', foam: 'b', haze: 0.5, roofs: { wall: '2', wallDark: '1', colors: ['U', 'c', 'U', '2', 'H'], edge: 'f', outline: '0', stone: '2', sail: 'U' } },
-    light: { ambient: '#a6aee6', warm: '#ffe6bc', glow: [66, 30, -46], props: { c6_twin_lamp: [0, -40, 84, 20], c6_brazier: [0, -18, 80, 22], c6_house_a: [-10, -14, 60, 16], c6_house_b: [-9, -38, 40, 12], c6_tower: [0, -112, 60, 24], c6_great_arch: [0, -104, 96, 20], c6_great_bell: [0, -54, 150, 40], c6_rode: [0, -62, 60, 24], c6_tender: [-11, -24, 34, 10] } },
+    light: { ambient: '#a6aee6', warm: '#ffe6bc', glow: [76, 30, -20], props: { c6_twin_lamp: [0, -40, 84, 20], c6_brazier: [0, -18, 80, 22], c6_house_a: [-10, -14, 60, 16], c6_house_b: [-9, -38, 40, 12], c6_tower: [0, -112, 60, 24], c6_great_arch: [0, -104, 96, 20], c6_great_bell: [0, -54, 150, 40], c6_rode: [0, -62, 60, 24], c6_tender: [-11, -24, 34, 10] } },
     decals: [CRACK_U, BARN_U, SHELL_U, CRACK_U, FROST_U, BARN_U, CRACK_U, BARN_U, STAR_U, CRACK_U, SHELL_U, D(CHAIN_U.grid.join('\n'), { edge: 30 }), SHELL_U, FROST_U, D(FROND_U.grid.join('\n'), { on: 'turf' }), D(FROND_U.grid.join('\n'), { on: 'turf' })], decalDensity: 0.2,
     shore: [ROCK_U, STUMP_U, ROCK_U, RIB_U], spout: SPOUT_U,
   };

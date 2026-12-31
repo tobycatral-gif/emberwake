@@ -33,7 +33,6 @@ export function dress(A, B, C, P) {
     foundry 30.4,35.2; smithy 36.8,35.2; hook_lamp 33.6,35.4 27,35.4;
     brazier 28.4,39 36,39; hook_lamp 40,40.2 31.6,44.4; coal_heap 28.6,44; tools 34.6,44.2; ingots 30,45; crucible 32.4,38.6; valve 30.2,38.8; quench 33.2,44.8;
     hook_lamp 48.4,36 54,36.6; ice 46.8,36.4; ingots 47.6,35.4; coal_heap 53.6,34.6; brazier 50.4,34.8;
-    bollard 41.6,43.7;
     chain_hook 31,23.4,o 24,39.6,o 45,40.6,o`);
   B.strings = [ { x0: 28.4, y0: 21.8, x1: 35.4, y1: 21.4, kind: 'lamps', sag: 9 }, { x0: 20, y0: 38, x1: 27.4, y1: 37.8, kind: 'lamps', sag: 9, seed: 2 }, { x0: 41, y0: 39, x1: 48.4, y1: 38, kind: 'lamps', sag: 10, seed: 4 }, { x0: 25.6, y0: 6, x1: 38.8, y1: 5.2, kind: 'lamps', sag: 16, seed: 5 } ];
   C.props = P(`

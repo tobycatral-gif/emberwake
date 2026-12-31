@@ -65,7 +65,6 @@ const c = new Terraces(38, 29, 91);
 c.court(6, 7, 24, 16, { amp: 0.7, round: 3 }); c.rect(8, 8, 20, 14, '.'); c.up(7, 4, 22, 3, { seed: 3, tall: 2, amp: 0.5, round: 2 });
 c.court(32, 11, 5, 7, { seed: 5, amp: 0.4, round: 2.4 });
 c.rect(3, 14, 5, 3, 'm'); c.rect(1, 14, 3, 3, 'D'); c.tidy();
-c.patch(33, 12, 3, 5, 'F', '.', 1);
 c.patch(16, 20, 4, 2, 'g', '.', 5).patch(24, 20, 4, 2, 'g', '.', 7); c.patch(28, 8, 2, 4, 'F', '.', 2).patch(6, 20, 2, 3, 'F', '.', 3);
 c.rect(14, 8, 1, 14, ':').rect(21, 8, 1, 14, ':');
 const C = { ground: c.rows(), props: [], strings: [] };
