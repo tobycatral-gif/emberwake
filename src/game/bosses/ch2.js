@@ -15,7 +15,8 @@ function rootLane(boss, api, ang, dmg, delay) {
   const a = api.arena(), L = 22, ca = Math.cos(ang), sa = Math.sin(ang), segs = [];
   for (let i = 0; i < 16; i++) {
     const d = 20 + i * L, x = boss.x + ca * d, y = boss.y - 4 + sa * d, mx = x + ca * L / 2, my = y + sa * L / 2;
-    if (mx < a.x - 14 || mx > a.x + a.w + 14 || my < a.y - 8 || my > a.y + a.h + 6) break;
+    const ex = x + ca * L, ey = y + sa * L;              // the floor runs one tile past the arena rect on three sides
+    if (ex < a.x - 16 || ex > a.x + a.w + 16 || ey < a.y - 16 || ey > a.y + a.h) break;
     const pane = (boss.panes || []).find(p => !p.gone && Math.hypot(p.px - mx, p.py - 5 - my) < 19);
     segs.push(api.line({ x, y, angle: ang, len: L, width: 22, dmg, delay: delay + i * 55, sfx: 'hit_heavy', onFire() {
       api.burst(mx, my, 5, GREEN, { min: 30, max: 90, up: 50, life: 380 });
@@ -157,7 +158,7 @@ function* panes(boss, api) {
   } finally { for (const d of drops) if (!d.done) api.removeProp(d.prop); }
 }
 
-/** Phase 2 begins: the dome cracks and the first cover falls at the four quarters of the floor. */
+/** Phase 2 begins: the keeper walks to the middle of the floor, under the cracked dome. */
 function* onPhase(boss, api, idx) {
   if (idx !== 1) return;
   const a = api.arena(), t = inside(a, a.cx, a.cy);

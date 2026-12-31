@@ -5,6 +5,7 @@
 // The arena (ch4_boss) is 20 tiles wide: lanes of six tiles under the sluices, with one-tile ember grates between them.
 // The grates and at least one whole lane are always dry. Damage numbers: BOSSES.coldforge in src/data/enemies.js.
 const T = 16, LANES = [7, 14, 21], LANE_W = 96;          // lane centres in tiles from the map's left edge
+const RING_EXTRA = 500;                                   // the dash needs 800 ms to come back, so the second ring must follow later than that
 const FIRE = ['#93d4ff', '#4a7fe0', '#fdfbf0'], BRONZE = '#4a7fe0';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -26,8 +27,8 @@ function* slamRings(boss, api, count) {
   while (!z.fired) yield;
   api.anim(boss, 'atk1'); api.shake(4, 260);
   for (let i = 0; i < count; i++) {
-    if (i) { api.anim(boss, 'tell1'); yield* api.hold(api.param('ringPairGapMs', 600)); api.anim(boss, 'atk1'); api.sfx('slam'); api.shake(3, 200); api.burst(hx, hy, 12, FIRE, { min: 40, max: 120, up: 30 }); }
-    api.ring({ x: hx, y: hy, r: 28, speed: 112, width: 8, maxR: 300, dmg: api.dmg('hammer_ring'), slow: count > 1 ? blue(api) : null });
+    if (i) { api.anim(boss, 'tell1'); yield* api.hold(api.param('ringPairGapMs', 600) + RING_EXTRA); api.anim(boss, 'atk1'); api.sfx('slam'); api.shake(3, 200); api.burst(hx, hy, 12, FIRE, { min: 40, max: 120, up: 30 }); }
+    api.ring({ x: hx, y: hy, r: 6, speed: 112, width: 8, maxR: 300, dmg: api.dmg('hammer_ring'), slow: count > 1 ? blue(api) : null });
   }
   yield* api.wait(900);
 }
@@ -47,7 +48,7 @@ function* flood(boss, api, lane, slow, delay) {
 /** After the hit the bronze stays on the lane for a moment, then drains (phase 2: it slows Kes). */
 function spread(api, f, ms, slow) {
   const a = api.arena();
-  for (let r = 0, y = a.y + 12; y < a.y + a.h - 4; y += 23, r++) for (let c = 0; c < 3; c++) api.pool({ x: f.x - 31 + c * 31, y, r: 17, ms: ms + r * 60, slow: slow ? slow.mult : 1, color: BRONZE });
+  for (let r = 0, y = a.y + 12; y < a.y + a.h - 4; y += 12, r++) for (let c = 0; c < 3; c++) api.pool({ x: f.x - 31 + c * 31, y, r: 17, ms: ms + r * 32, slow: slow ? slow.mult : 1, color: BRONZE });
   for (let i = 0; i < 6; i++) api.burst(f.x - 40 + i * 16, a.y + 8 + i * 30, 5, FIRE, { min: 20, max: 80, up: 40 });
 }
 function* pour(boss, api) {
@@ -69,7 +70,7 @@ function* pourGust(boss, api) {
     yield* api.tell(boss, 'tell2', 800);
     const p = api.player(), away = p.x < LANES[dry] * T ? Math.PI : 0;
     api.anim(boss, 'atk2');
-    if (api.push({ angle: away, dist: api.param('gustPushDist', 40), ms: 320 })) for (let i = 0; i < 5; i++) api.burst(p.x - Math.cos(away) * 22, p.y - 20 + i * 6, 3, ['#dcf5ff', '#fdfbf0'], { angle: away, spread: 0.12, min: 120, max: 190, g: 0, life: 380 });
+    if (api.push({ angle: away, dist: api.param('gustPushDist', 40), ms: 320 })) for (let i = 0; i < 24; i++) api.burst(p.x - Math.cos(away) * (10 + (i % 4) * 18), p.y - 34 + i * 2.4, 2, ['#dcf5ff', '#fdfbf0', '#93d4ff'], { angle: away, spread: 0.05, min: 130, max: 230, g: 0, life: 620, big: 0.7 });
     while (!fs[0].z.fired) yield;
     api.shake(3, 300); for (const f of fs) spread(api, f, 1500, slow);
     yield* api.wait(1100);

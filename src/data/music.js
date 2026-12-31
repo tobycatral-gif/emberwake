@@ -110,7 +110,7 @@ const hollow4 = {
 
 // Chapter 5, Becalmed Fleet: B minor, very slow, soft triangle voices with long gaps; a far-off tom like a hull knock.
 const hollow5 = {
-  bpm: 66, div: 2, wave: { lead: 'triangle', harm: 'triangle' }, vol: { lead: 0.24, harm: 0.13, bass: 0.3, drum: 0.45 },
+  bpm: 66, div: 2, wave: { lead: 'triangle', harm: 'triangle' }, vol: { lead: 0.215, harm: 0.115, bass: 0.27, drum: 0.42 },
   patterns: {
     D: { lead: bars('F#5 - - - . . . .', '. . . . . . . .', 'E5 - - - . . . .', '. . . . . . C#5 -'), harm: bars('B3 - - - F#4 - - -', 'G3 - - - D4 - - -', 'A3 - - - F#4 - - -', 'A3 - - - E4 - - -'), bass: bars('B2 - - - - - - -', 'G2 - - - - - - -', 'D3 - - - - - - -', 'A2 - - - - - - -'), drum: 'o . . . . . . . . . . t . . . .' },
     A: { lead: bars('F#5 - - - - - D5 -', 'B4 - - - - - . .', 'A4 - - D5 - - E5 -', 'C#5 - - - - - . .'), harm: bars('B3 - - - F#4 - - -', 'G3 - - - D4 - - -', 'A3 - - - F#4 - - -', 'A3 - - - E4 - - -'), bass: bars('B2 - - - - - - -', 'G2 - - - - - - -', 'D3 - - - - - - -', 'A2 - - - - - - -'), drum: 'o . . . h . . . o . . . . . t .' },
@@ -122,7 +122,7 @@ const hollow5 = {
 
 // Chapter 6, the Undertide: C minor heartbeat that opens into E flat and closes on a bright C major.
 const hollow6 = {
-  bpm: 72, div: 2, vol: { lead: 0.12, harm: 0.055, bass: 0.33, drum: 0.55 },
+  bpm: 72, div: 2, vol: { lead: 0.12, harm: 0.055, bass: 0.31, drum: 0.5 },
   patterns: {
     D: { lead: '.', harm: bars('C4 - - - Eb4 - - -', 'C4 - - - Eb4 - - -', 'C4 - - - F4 - - -', 'B3 - - - D4 - - -'), bass: bars('C3 - - - G2 - - -', 'Ab2 - - - Eb2 - - -', 'F2 - - - C3 - - -', 'G2 - - - - - - -'), drum: 'k . k . . . . .' },
     A: { lead: bars('G4 - - - C5 - - -', 'Eb5 - - D5 C5 - - -', 'Ab4 - - C5 - - Bb4 -', 'G4 - - - - - - .'), harm: bars('C4 - - - Eb4 - - -', 'C4 - - - Eb4 - - -', 'C4 - - - F4 - - -', 'B3 - - - D4 - - -'), bass: bars('C3 - - - G2 - - -', 'Ab2 - - - Eb2 - - -', 'F2 - - - C3 - - -', 'G2 - - - - - - -'), drum: 'k . k . . . h .' },
