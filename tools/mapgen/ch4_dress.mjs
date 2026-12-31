@@ -38,7 +38,8 @@ export function dress(A, B, C, P) {
   C.props = P(`
     foundry 10.6,6.2; blast 17.5,6.2; tipple 23,6.2; stack 26.6,6.2; hook_lamp 14.2,6.4 21,6.4 28.6,6.2;
     sluice 10.5,8.3 17.5,8.3 24.5,8.3;
-    hook_lamp 6.4,12.4 28.6,13 28.6,21 6.4,18.6; brazier 6.8,21 28.6,17.6; coal_heap 9,22.4; ingots 11,22.6; ice 28.8,10; tools 24,22.6; quench 21.6,22.6; ice_b 6.8,9; moulds 15,22.8; anvil 18.4,22.6; crucible 26.4,22.4;
-    bell 34,14.6; hook_lamp 32.6,12.4; ice 33,17 ; ice_b 35.6,16.6`);
-  C.strings = [ { x0: 8, y0: 7.2, x1: 17, y1: 7, kind: 'lamps', sag: 9 }, { x0: 18, y0: 7, x1: 27.6, y1: 7.2, kind: 'lamps', sag: 9, seed: 2 }, { x0: 28.6, y0: 9.4, x1: 33, y1: 10.8, kind: 'lamps', sag: 9, seed: 1 } ];
+    hook_lamp 4.4,11.6 30.4,12 30.4,21; brazier 4.6,19.4 30.4,16.8; ice 30.6,9.6; ice_b 4.6,9.4; quench 30.4,18.6;
+    coal_heap 10,22.4; ingots 12,22.6; tools 24,22.6; moulds 15,22.8; anvil 18.4,22.6; crucible 26.4,22.4;
+    bell 37,14.6; hook_lamp 35.6,12.4; ice 36,17; ice_b 38.6,16.6`);
+  C.strings = [ { x0: 8, y0: 7.2, x1: 17, y1: 7, kind: 'lamps', sag: 9 }, { x0: 18, y0: 7, x1: 27.6, y1: 7.2, kind: 'lamps', sag: 9, seed: 2 }, { x0: 31, y0: 9.4, x1: 36, y1: 10.4, kind: 'lamps', sag: 9, seed: 1 } ];
 }

@@ -5,6 +5,7 @@ import { gen, over, overPart, rnd, mod, P, PW, tile } from './c23lib.mjs';
 import { PROPS } from './ch3_props.mjs';
 import { MOBS } from './ch3_mobs.mjs';
 import { BOSS } from './ch3_boss.mjs';
+import { SET } from './ch3_set.mjs';
 
 // ---- floorboards: 8px boards, staggered butt joints, a little grain
 function boards(seed, grain) {
@@ -190,10 +191,13 @@ export const TILES = { ch3: {
   'h': tile('paper_heap', true, HEAP),
   'X': tile('shelf_top', true, WALL_TOP),
   'W': tile('shelf_books', true, SHELF),
-  's': tile('shelf_scrolls', true, SHELF_SCROLLS),
+  'r': tile('shelf_scrolls', true, SHELF_SCROLLS),
+  's': tile('steps', false, BRIDGE),                // terrain maps: the recipe paints these three (src/art/terrain.js)
+  'T': tile('ledge', true, SHELF),
+  'F': tile('frost', false, PAPER),
   'c': tile('card_cabinet', true, CABINET),
   'l': tile('shelf_ladder', true, SHELF_LADDER),
   'e': tile('shelf_end', true, SHELF_END),
   'D': tile('door_sill', false, SILL),
 } };
-export const SPRITES = { ...PROPS, ...MOBS, ...BOSS };
+export const SPRITES = { ...PROPS, ...SET, ...MOBS, ...BOSS };

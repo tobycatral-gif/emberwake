@@ -61,11 +61,12 @@ b.rims();
 const B = { ground: b.rows(), props: [], strings: [] };
 
 // ================================================================= ch4_boss: 38 x 29. The casting floor: three lanes of six tiles, ember grates between them, the bell on its own ledge
-const c = new Terraces(38, 29, 91);
-c.court(6, 7, 24, 16, { amp: 0.7, round: 3 }); c.rect(8, 8, 20, 14, '.'); c.up(7, 4, 22, 3, { seed: 3, tall: 2, amp: 0.5, round: 2 });
-c.court(32, 11, 5, 7, { seed: 5, amp: 0.4, round: 2.4 });
-c.rect(3, 14, 5, 3, 'm'); c.rect(1, 14, 3, 3, 'D'); c.tidy();
-c.patch(16, 20, 4, 2, 'g', '.', 5).patch(24, 20, 4, 2, 'g', '.', 7); c.patch(28, 8, 2, 4, 'F', '.', 2).patch(6, 20, 2, 3, 'F', '.', 3);
+const c = new Terraces(42, 29, 91);
+c.court(4, 7, 28, 16, { amp: 0.7, round: 3 }); c.rect(5, 8, 26, 14, '.'); c.up(7, 4, 22, 3, { seed: 3, tall: 2, amp: 0.5, round: 2 });
+c.court(35, 11, 5, 7, { seed: 5, amp: 0.4, round: 2.4 });
+c.rect(1, 14, 5, 3, '.'); c.rect(1, 14, 3, 3, 'D'); c.tidy();
+c.rect(6, 9, 2, 13, 'w').rect(28, 9, 2, 13, 'w'); c.rect(6, 14, 2, 3, 'm');   // bronze channels bound the lanes on both sides
+c.patch(16, 20, 4, 2, 'g', '.', 5).patch(24, 20, 4, 2, 'g', '.', 7);
 c.rect(14, 8, 1, 14, ':').rect(21, 8, 1, 14, ':');
 const C = { ground: c.rows(), props: [], strings: [] };
 

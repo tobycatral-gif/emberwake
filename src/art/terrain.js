@@ -16,6 +16,10 @@ const SPOUT_C = g(`.nnnnnnnn.\nnRoooooRrn\nnR000000rn\nnR000000rn\nnrRRRRRrrn\n.
 const R4 = { CINDER: D(`.E..\n1a1.\n.1Eo\n..a.`), CLINK: D(`.11.\n1231\n.a1a`), SPARKS: D(`o..\n..E\n.r.`), RIVET: D(`.3333.\n322221\n324421\n324421\n322221\n.1111.`), CRACK: D(`1......\n.11....\n...1.1.\n....1..\n....11.\n......1`), HOT: D(`r......\n.Er....\n...o.r.\n....E..\n....rE.\n......r`), FROST: D(`F.f\n.6.\nf.F`), RIME: D(`..fF.\n.F6Ff\nfFFf.\n..f..`), VENT: D(`.111111.\n13131313\n1rErrEr1\n13131313\n1ErrErr1\n.111111.`), NAIL: D(`..34\n.32.\n12..`), SOOT: D(`..11..\n.1111.\n111111\n.1111.`),
   SLAG: g(`....22...\n..23322..\n.2332211.\n221111122\nBfBBfBBfB`), SLAG2: g(`..33..\n.3322.\n322211\nfBBfBB`), RIME_ROCK: g(`...6F...\n..FFf2..\n.F33221.\n23322111\nfBfBBfBf`), HOOKS: g(`n..4.n\nn.4..n\nn4..4n\nn.44.n\nnR..Rn\nnrRRrn\nBfBBfB`), SPOUT: g(`.00000000.\n0344444430\n030uuuu020\n030uuuu020\n0322222210\n.0fFFFFf0.`) };
 
+// chapter 5 decals and waterline pieces
+const R5 = { SEAM: D(`N.NNNNNNNNNNNNNNNNNN.N`), SEAM2: D(`A.....................A\nNNNNNNNNNNNNNNNNNNNNNNN`), SEAM3: D(`NNNNNNNNNNNNNN...N.N`), SEAM4: D(`..............A\nNNNNNNNNNNNNNNN\n.V...VVVVV.....`), NAILS: D(`2....2\n......\n2....2`), ROPE: D(`..tT..\n.t..T.\nT...tT\n.Tt...`), SCALE: D(`5.\n.f\n4.`), KNOT: D(`.2.\n2A2\n.2.`), SPLIT: D(`2........\n.222.....\n....222..\n.......22`), HATCH: D(`nnnnnnnnnn\nnMWMWMWMWn\nnWhWhWhWhn\nnMWMWMWMWn\nnWhWhWhWhn\nnMWMWMWMWn\nnnnnnnnnnn`), HOOKS: D(`4...\n4.4.\n.44.`), FEATHER: D(`..6\n.65\n54.`), BARN: D(`.V..\nVTV.\n.V.V`), NETTING: D(`4..4..4.\n.44.44..\n.44.44.I\n4..4..4.\n.44.44..`), FLOAT: D(`.ii.\niIji\niIIi\n.ii.`), CLEAT: D(`2....2\n333333\n..22..`),
+  BUOY: g(`..nn..\n.nTTn.\n.nRRn.\nnoRRrn\nnTTTMn\nnoRRrn\n.nrrn.\njDjjDj`), FENDER: g(`.n..n.\nnMnnMn\nnWnnWn\nnMnnMn\n.n..n.\njDjDjD`), WEED: g(`H..J..\nHJ.H.J\n.HHJH.\nkHkHHk\njDjDjD`), DINGHY: g(`................n...\nnn............nnMn..\nnMnnnnnnnnnnnnMMWn..\n.nttttttttttttttn...\n.nMWMMMWMMMMWMMwn...\n..nwwwwwwwwwwwwn....\n.jDjjDDjjjDDjjDjj...`), SPOUT: g(`.nnnnnnnn.\nnyYYYYYyzn\nnyhhhhhhzn\nnyhhhhhhzn\nnzyyyyyzzn\n.nDjjjjDn.`) };
+
 export const TERRAIN = {
   // The Lamp Quarter: warm cobbles, gardens and a stone quay over the evening tide
   town: {
@@ -69,6 +73,25 @@ export const TERRAIN = {
     shore: [R4.SLAG, R4.SLAG2, R4.RIME_ROCK, R4.HOOKS, R4.SLAG], spout: R4.SPOUT,
   },
   // --end ch4
+  // The Becalmed Fleet: silvered decks in plum-tarred hulls with rust gunwales, on flat violet water
+  ch5: {
+    seed: 43, wobble: 0.07, drift: 0.24, drop: 27,
+    chars: { path: ':', turf: 'f', wet: 'o', rime: 'F', bridge: 'pP', stairs: 's', ledge: 'T', pool: 'w' },
+    floor: { pattern: 'cobbles', base: [164, 150, 154], joint: [153, 139, 146], odd: [168, 152, 152], tone: 0.02, warm: [196, 164, 136], cool: [146, 146, 180] },
+    path: { pattern: 'cobbles', base: [200, 156, 110], joint: [184, 138, 96], odd: [206, 164, 116], tone: 0.03 },
+    turf: { light: [126, 160, 142], mid: [92, 128, 126], dark: [66, 92, 108] },
+    wet: { deep: [70, 66, 118], mid: [104, 98, 154], edge: [180, 172, 220] },
+    steps: { light: 't', tread: 'M', riser: 'w', dark: 'W' },
+    kerb: { outline: 'n', light: [226, 132, 84], mid: [178, 80, 56], dark: [112, 46, 48] },
+    face: { course: 5, light: [118, 96, 136], mid: [82, 66, 106], shade: [70, 56, 94], moss: [72, 104, 112] },
+    pool: { deep: [54, 52, 104], mid: [86, 84, 142], edge: [184, 176, 226], bank: 8 },
+    bridge: { light: [226, 184, 126], mid: 'M', dark: 'W', outline: 'n', shadow: 'h' },
+    sea: { top: [172, 162, 210], mid: [122, 116, 172], deep: [80, 76, 130], glint: 'j', foam: [208, 200, 236], haze: 0.52, roofs: { wall: 'W', wallDark: 'w', colors: ['r', 'R', 'r', '2', 'c'], edge: 't', outline: 'h', stone: 'h', sail: 'R' } },
+    light: { ambient: '#beb4e2', warm: '#f4e4da', glow: [30, 12, 2], props: { c5_deckhouse: [0, -16, 84, 24], c5_wheelhouse: [0, -46, 66, 18], c5_great_mast: [0, -20, 46, 10], c5_derrick: [46, -88, 40, 12], c5_keel_house: [0, -12, 84, 24], c5_oar_arch: [0, -50, 66, 18], c5_lantern_mast: [0, -62, 78, 18], c5_post_lamp: [9, -26, 68, 17], c5_stove: [0, -10, 58, 14], c5_bell: [0, -18, 70, 16], c5_bell_frame: [0, -20, 70, 16], waylamp: [0, -24, 74, 18] } },
+    decals: [...Array(9).fill([R5.SEAM, R5.SEAM2, R5.SEAM3, R5.SEAM4]).flat(), R5.KNOT, R5.SPLIT, R5.ROPE, R5.SCALE, R5.NAILS, R5.HATCH, R5.FEATHER, R5.BARN, R5.NETTING, R5.FLOAT, R5.CLEAT, R5.HOOKS, R5.KNOT, D(TUFT2.grid.join('\n').replace(/K/g, 'J').replace(/G/g, 'H').replace(/g/g, 'c'), { on: 'turf' }), D(BELLFLOWER.grid.join('\n').replace(/g/g, 'H'), { on: 'turf' })], decalDensity: 0.62,
+    shore: [R5.BUOY, R5.FENDER, R5.WEED, R5.DINGHY, R5.WEED, R5.FENDER], spout: R5.SPOUT,
+  },
+  // --end ch5
 };
 TERRAIN.ch4_boss = { ...TERRAIN.ch4, wobble: 0.2, path: { stone: 8, a: [214, 92, 48], b: [150, 54, 44], joint: [48, 26, 40], mark: 'L' } };   // casting floor: the dry strips are ember grates
 // ==== ch2 recipe
@@ -118,3 +141,28 @@ TERRAIN.ch6 = {
     shore: [ROCK_U, STUMP_U, ROCK_U, RIB_U], spout: SPOUT_U,
   };
 // ==== end ch6 recipe
+// ==== ch3 recipe
+// chapter 3 decals: dropped page, ink blots, pen nib, brass tack, quill, red seal; books and pages standing at the foot of the shelves
+const R3 = { PAGE: D(`.666.\n63336\n66666\n6336t\n.ttt.`), PAGE2: D(`..TT.\n.TWWT\nTTTTt\n.TWt.\n..t..`), BLOT: D(`..u..\n.uUu.\nuUUUu\n.uuu.u\n......`), BLOT2: D(`u...\n.uu.\n.uUu\n..u.`), NIB: D(`y..\n.Y.\n..z`), TACK: D(`Yy\nyz`), QUILL: D(`....66\n..665.\n.65...\nW.....`), SEAL: D(`.xx.\nxXXx\nxXxm\n.xm.`), KNOT: D(`.WWW.\nW.M.W\n.WWW.`),
+  BOOKS: g(`.rR.bB..gK.\n.rR.bB..gK.\nWrRnbBUugKM\nWrYnbYUugYM\nWrRnbBUugKM\nWrRnbBUugKM\nWrRnbBUugKM\nWrYnbBUugYM\nWrRnbBUugKM\nnnnnnnnnnnn`), BOOKS2: g(`..Mt..rRQ..\n..MtbBrRQm.\nuUMtbBrRQmy\nuUMYbBrYQmy\nuUMtbYrRQmy\nuUMtbBrRQmy\nuUMYbBrYQmy\nuUMtbBrRQmy\nnnnnnnnnnnn`), DRIFT: g(`....666....\n..66TT666..\n.6TT66TTT6.\nTT66TTTtTTT\ntTTtTTttTtt`), SCROLL: g(`.TTTTTTTT.\nWT666666tW\n.tttttttt.\nTTTTTTTTT.\nWT66666xtW\n.tttttttt.`), SPOUT: g(`.zzzzzzzz.\nzYLLLLYYyz\nzy000000yz\nzy000000yz\nzyyyyyyyyz\n.zuUbbUuz.`) };
+// The Ledger Stacks: lamplit sepia boards on the tops of cliff-high shelves, over rivers of ink
+TERRAIN.ch3 = {
+  seed: 37, wobble: 0.16, drift: 0.34, drop: 38,
+  chars: { path: ':', turf: 'p', wet: 'o', rime: 'F', suds: 'h', bridge: 'm', stairs: 's', ledge: 'T', pool: 'w' },
+  floor: { pattern: 'slabs', base: [188, 142, 94], joint: [140, 98, 68], tone: 0.2, warm: [222, 172, 104], cool: [150, 112, 112] },
+  path: { pattern: 'slabs', stone: 8, base: [232, 212, 166], joint: [186, 154, 110], tone: 0.1 },
+  turf: { light: [250, 240, 214], mid: [234, 216, 178], dark: [204, 176, 134] },
+  wet: { deep: 'u', mid: 'U', edge: 'b' },
+  steps: { light: 'T', tread: 't', riser: 'W', dark: 'w', wear: 'M' },
+  kerb: { outline: 'n', light: 'Y', mid: 'M', dark: 'w' },
+  face: { course: 12, light: 't', mid: [100, 62, 48], shade: 'n', moss: 'U' },
+  pool: { deep: 'u', mid: 'U', edge: 'B', bank: 8 },
+  bridge: { light: 't', mid: 'M', dark: 'W', outline: 'n', shadow: 'u' },
+  sea: { top: [66, 104, 206], mid: [40, 62, 150], deep: [24, 32, 96], glint: 'f', foam: 'B', haze: 0.3, roofs: { wall: 'M', wallDark: 'w', colors: ['r', 'W', 'c', 'm', 'W'], edge: 'T', outline: '0', stone: 'w', sail: 'T' } },
+  light: { ambient: '#bcb0d2', warm: '#fff2d6', glow: [62, 30, 0], props: { c3_lamp: [0, -24, 74, 18], c3_candles: [0, -32, 78, 20], c3_booth: [-8, -30, 72, 18], c3_shelf_tower: [0, -40, 70, 10], c3_great_scale: [0, -30, 80, 12], c3_tally: [0, -30, 64, 12], c3_scale: [0, -18, 44, 9], c3_bell: [0, -20, 74, 16], c3_high_desk: [0, -34, 74, 16], c3_tenders_roll: [0, -20, 60, 14], c3_boat_float: [0, -8, 26, 7], waylamp: [0, -24, 74, 18] } },
+  decals: [R3.PAGE, R3.BLOT2, R3.NIB, R3.PAGE2, R3.TACK, R3.KNOT, R3.BLOT, R3.QUILL, R3.PAGE2, R3.TACK, R3.SEAL, R3.KNOT, R3.PAGE, R3.BLOT2], decalDensity: 0.2,
+  shore: [R3.BOOKS, R3.BOOKS2, R3.SCROLL, R3.BOOKS2, R3.DRIFT, R3.BOOKS], spout: R3.SPOUT,
+};
+TERRAIN.ch3_boss = { ...TERRAIN.ch3, floor: { ...TERRAIN.ch3.floor, base: [150, 108, 80], joint: [108, 74, 60], warm: [182, 132, 82], cool: [116, 86, 100] },   // vault floor: darker, so quills and frost read
+  path: { stone: 16, a: [186, 134, 52], b: [160, 108, 46], joint: [104, 64, 40], mark: 'z' }, wobble: 0.12 };
+// ==== end ch3 recipe

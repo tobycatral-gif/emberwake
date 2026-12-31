@@ -6,6 +6,7 @@ import { gen, over, overPart, rnd, mod, P, PW } from './c45lib.mjs';
 import { PROPS } from './ch5_props.mjs';
 import { MOBS } from './ch5_mobs.mjs';
 import { BOSS } from './ch5_boss.mjs';
+import { CH5_SET } from './ch5_sets.mjs';
 
 // ---- weathered deck: 4px planks running left-right, staggered butt joints, a nail at each joint
 const OFF = [0, 0, 9, 0];
@@ -199,6 +200,12 @@ const DOOR = gen((x, y) => {
   return '1';
 });
 
+// ---- steps, ledge, frost and weed: only seen by the plain tile renderer; the terrain painter (src/art/terrain.js, recipe ch5) draws its own
+const STEPS = gen((x, y) => (y & 3) === 3 ? 'w' : (y & 3) === 0 ? 't' : rnd(x >> 2, y >> 2, 81) < 0.2 ? 'W' : 'M');
+const LEDGE = gen((x, y) => y === 0 ? 'o' : y === 1 ? 'R' : (y & 3) === 3 ? 'h' : (y & 3) === 0 ? '3' : '2');
+const FROST = gen((x, y) => rnd(x >> 1, y >> 1, 82) < 0.3 ? 'F' : 'f');
+const WEED = gen((x, y) => rnd(x, y, 83) < 0.2 ? 'J' : 'H');
+const WETDECK = gen((x, y) => rnd(x >> 2, y, 84) < 0.15 ? 'i' : 'U');
 export const TILES = { ch5: {
   '.': { name: 'deck', solid: false, grid: DECK },
   ',': { name: 'deck_worn', solid: false, grid: DECK_WORN },
@@ -217,6 +224,11 @@ export const TILES = { ch5: {
   'W': { name: 'cabin_wall', solid: true, grid: WALL },
   'c': { name: 'wall_porthole', solid: true, grid: WALL_PORT },
   'v': { name: 'wall_net', solid: true, grid: WALL_NET },
+  's': { name: 'deck_steps', solid: false, grid: STEPS },
+  'T': { name: 'raised_deck', solid: true, grid: LEDGE },
+  'F': { name: 'frosted_deck', solid: false, grid: FROST },
+  'f': { name: 'sea_weed', solid: false, grid: WEED },
+  'o': { name: 'wet_deck', solid: false, grid: WETDECK },
   'D': { name: 'hatchway', solid: false, grid: DOOR },
 } };
-export const SPRITES = { ...PROPS, ...MOBS, ...BOSS };
+export const SPRITES = { ...PROPS, ...CH5_SET, ...MOBS, ...BOSS };

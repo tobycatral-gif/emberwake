@@ -63,3 +63,11 @@ Turtle with a slate shell rimmed in warm stone, the rimed First Bell grown into 
 | `hurt` | 1 | Head jerks back, wince. |
 | `phase` | 2, 260 | Hunkers down, then frost spikes burst from the shell and the bell flares cold blue. |
 | `dead` | 2, 600 | Thawed: warm stone shell with moss, eyes closed, smiling, bell relit gold with sparks. |
+
+## Terrace redesign (31 Dec 2026): replaces the tile layout above for the maps
+Maps use `terrain: "ch6"` (recipe at the end of `src/art/terrain.js`): `:` path, `p` wet, `g` drowned moss, `m` whalebone causeway, `s` steps, `T` retaining wall, `w` pool, `D` door.
+Generators: `tools/mapgen/ch6.mjs` (+ `ch6_settle.mjs`), art in `tools/artgen/ch6_set.mjs`, built by `build_ch6.mjs`.
+- Set pieces: `c6_great_arch`, `c6_great_bell`, `c6_rode` (now the 176 px standing chain), `c6_tower`, `c6_colonnade`, `c6_house_a/b`.
+- Dressing: `c6_twin_lamp`, `c6_brazier`, `c6_tender`, `c6_urns`, `c6_coral_blue/rose`, `c6_anemone`, `c6_shells`, `c6_rubble`, `c6_kelp`.
+- `c6_fl_*` is flat floor art in 8 px strips (great chain, tide dials). `c6_float_*` stands in the water below; walktest exempts "float" names.
+- `c6_lamp` stays dark on the map: Old Fathom's script lights it on the safe side. The boss map must keep its coordinates (LAMPS in `bosses/ch6.js`).

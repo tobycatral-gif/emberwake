@@ -719,9 +719,10 @@ export const MAPS = {
     ],
     triggers: [
       { id: "boss", x: 6, y: 8, w: 23, h: 14, once: false, run: "bossIntro" },
+      { id: "boss", x: 14, y: 22, w: 7, h: 3, once: false, run: "bossIntro" },
     ],
     arena: { x: 7, y: 10, w: 21, h: 14 },
     boss: { x: 17, y: 14 },
-    start: { x: 16, y: 26 },
+    start: { x: 11, y: 22 },
   },
 };
