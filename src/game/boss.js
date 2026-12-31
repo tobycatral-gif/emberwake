@@ -4,7 +4,8 @@
 //   export default { id:"coppertub", name:"Coppertub", sprite:"coppertub", hp:6400, rad:22,
 //     phases:[ { until:0.5, patterns:["slam","wave","charge"] }, { until:0, patterns:[...] } ],
 //     patterns:{ slam: function*(boss, api){ yield* api.tell(boss,"tell1",600); api.circle({...}); yield* api.wait(900); } },
-//     onPhase: function*(boss, api, phaseIndex){ ... }   // optional, runs during the phase-change roar
+//     onPhase: function*(boss, api, phaseIndex){ ... },  // optional, runs during the phase-change roar
+//     onSettle: function*(boss, api){ ... }              // optional, runs once the keeper settles and on through the defeat lines
 //   };
 // hp / def / patternDmg are overridden by A.BOSSES[id] (game designer's numbers) when present.
 // Patterns are generators; `yield* api.wait(ms)` etc. advance with game time (hit-stop and pauses freeze them).
@@ -47,18 +48,25 @@ export class Boss {
 
   settle() {
     this.dead = true; this.active = false; this.invuln = true; this.anim = 'dead'; this.at = 0; this.deadT = 0; this.endPattern();
-    const w = this.world; w.zones = w.zones.filter(z => z.side !== 'enemy'); w.shots = []; w.locked = false;
+    const w = this.world; w.zones = w.zones.filter(z => z.side !== 'enemy'); w.shots = []; w.pools = []; w.locked = false;
+    this.settleLine = -1; this.gen = null;
+    this.settleGen = this.script.onSettle ? this.script.onSettle(this, this.api) : easeDark(w, w.def.dark || 0, 1000);
     for (const e of w.enemies) if (!e.dead) { e.summoned = true; e.hp = 0; e.die(w); }
     w.enemies = w.enemies.filter(e => !e.dead);
     audio.music(null);
     w.burst(this.x, this.y - this.cy, 40, ['#fdfbf0', '#dcf5ff', '#93d4ff', '#fff39a'], { min: 40, max: 200, g: -30, life: 900, big: 0.6 });
+  }
+  /** Runs the settle script (or the default: the room eases back to its own light). Also ticks while the defeat lines are up. */
+  settleTick(dt) {
+    if (!this.settleGen || !this.settleGen.next) return;
+    try { if (this.settleGen.next(dt).done) this.settleGen = null; } catch (e) { this.settleGen = null; console.error(e); }
   }
   endPattern() { if (this.gen) { try { this.gen.return(); } catch (e) { /* */ } this.gen = null; } this.flags = {}; }
 
   update(dt, world, pl) {
     this.at += dt; if (this.flash > 0) this.flash--;
     this.shownHp += (this.hp - this.shownHp) * 0.12;
-    if (this.dead) { this.deadT += dt; return; }
+    if (this.dead) { this.deadT += dt; this.settleTick(dt); return; }
     if (!this.active) return;
     // Kes cannot walk through the Bellkeeper
     const dx = pl.x - this.x, dy = pl.y - this.y, d = Math.hypot(dx, dy), min = this.rad - 4;
@@ -91,6 +99,7 @@ export class Boss {
   }
 }
 
+function* easeDark(w, to, ms) { const from = w.dark; let t = 0; while (t < ms) { t += yield; w.dark = from + (to - from) * Math.min(1, t / ms); } }
 function* restGen(boss, ms) { boss.setAnim('idle'); let t = 0; while (t < ms / boss.speed) t += yield; }
 function* phaseGen(boss) {
   const w = boss.world, data = boss.data;
@@ -170,6 +179,12 @@ export function makeApi(boss, world) {
     /** Walkable arena rect in px: { x, y, w, h, cx, cy } */
     arena() { const a = world.arenaRect; return { ...a, cx: a.x + a.w / 2, cy: a.y + a.h / 2 }; },
     setDark(v) { world.dark = clamp(v, 0, 1); },
+    /** Ease the darkness to v over ms (generator). */
+    easeDark(v, ms) { return easeDark(world, clamp(v, 0, 1), ms); },
+    /** Map props with this sprite name (set p.anim, p.light, p.hidden on them). */
+    props(name) { return world.props.filter(p => p.t === name); },
+    /** onSettle only: index of the bossDefeat line on screen, -1 before the first. */
+    settleLine() { return boss.settleLine; },
     shake(px, ms) { shake(px, ms || 250); },
     sfx(name) { audio.sfx(name); },
     // ---- extras

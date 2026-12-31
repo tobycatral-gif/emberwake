@@ -111,7 +111,7 @@ const maps = {
     ],
     spawns: [
       { t: 'bilgerat', x: 23, y: 29 }, { t: 'bilgerat', x: 28, y: 29 }, { t: 'bilgerat', x: 27, y: 27 }, { t: 'bilgerat', x: 25, y: 33 }, { t: 'prowhead', x: 27, y: 25 },
-      { t: 'netwright', x: 23, y: 19 }, { t: 'netwright', x: 33, y: 19 }, { t: 'prowhead', x: 31, y: 14 },
+      { t: 'netwright', x: 23, y: 19 }, { t: 'netwright', x: 31, y: 18 }, { t: 'prowhead', x: 31, y: 14 },
       { t: 'netwright', x: 7, y: 16 },
       { t: 'bilgerat', x: 28, y: 7 }, { t: 'bilgerat', x: 25, y: 6 }, { t: 'bilgerat', x: 31, y: 5 }, { t: 'bilgerat', x: 32, y: 7 }, { t: 'netwright', x: 23, y: 7 }, { t: 'netwright', x: 30, y: 4 },
       { t: 'prowhead', x: 42, y: 7 }, { t: 'prowhead', x: 46, y: 10 }, { t: 'netwright', x: 47, y: 8 },

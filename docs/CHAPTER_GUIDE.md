@@ -21,7 +21,7 @@ read them with `api.dmg(name)` and `api.param(name, default)`.
 ```js
 ch2_a: {
   name: "The Glasshouse Reef", sub: "Fifth Bell, Mossmouth",   // banner title and subtitle
-  tileset: "ch2", music: "hollow1", dark: 0,                   // dark 0..1; 1 = only the lantern's light radius is visible
+  tileset: "ch2", music: "hollow2", dark: 0,                   // dark 0..1; 1 = only the lantern's light radius is visible
   liquid: "w",          // tile chars that are liquid: the engine paints a shore shadow on their top edge
   low: "wh",            // solid tile chars that block walking but let shots and flying enemies pass (defaults to liquid)
   ambient: "foam",      // optional drifting white specks
@@ -57,7 +57,8 @@ The first waylamp of `ch<N>_a` must stand within 5 tiles of `start` (it is the w
 | any other script key | `run:"<key>"` plays `chapter[key]` once if it is an array of lines; `run:"toast", text:"..."` shows a toast |
 | `bossIntro` | a boss-room trigger with `run:"bossIntro"`, `once:false`; plays once, then starts the fight (boss music, exits lock) |
 | `bossDefeat`, `outro` | automatic when the Bellkeeper's HP reaches 0: defeat lines, XP + coins from BOSSES, walk to town, outro, licence tier, lantern part ready at Ibb, next chapter card |
-| ending | after chapter 6's outro: `ENDING` lines, then credits |
+| ending | after chapter 6's outro: `ENDING` lines over `src/game/states/scenes.js` (Esc or a long press skips all), then one credits screen |
+| after the ending | town NPCs use `POSTGAME` in `script.js`; Odile stands on the jetty |
 Falling: Kes wakes at the Hollow door or any lit waylamp with full HP and zero ember; thawed Rimed stay thawed until Kes re-enters from town.
 
 ## 4. Boss script API (`src/game/boss.js`)
@@ -65,7 +66,8 @@ Falling: Kes wakes at the Hollow door or any lit waylamp with full HP and zero e
 export default { id:"tanglecrown", name:"Tanglecrown", sprite:"tanglecrown",
   phases: [ { until:0.5, patterns:["roots","pods","sweep"] }, { until:0, patterns:["cross","panes","sweep"] } ],
   patterns: { roots: function* (boss, api) { ... } },
-  onPhase: function* (boss, api, phaseIndex) { ... } };       // optional, runs during the phase-change roar
+  onPhase: function* (boss, api, phaseIndex) { ... },         // optional, runs during the phase-change roar
+  onSettle: function* (boss, api) { ... } };                  // optional, runs once the keeper settles, and on through the bossDefeat lines
 ```
 Patterns are generators. The engine picks them from a shuffled bag, runs one at a time, and adds a 1.1 s punish window after each.
 HP, DEF and damage come from `BOSSES[id]`. Phase 2 speeds waits and moves by `phase2SpeedMult`. Bosses ignore knockback.
@@ -96,6 +98,9 @@ Other calls:
 - `api.player()` -> `{ x, y }`, `api.arena()` -> `{ x, y, w, h, cx, cy }`, `api.rand()`, `api.phase()`
 - `api.anim(boss, name)`, `api.face(boss, x)`, `api.angleTo(x, y)`
 - `api.dmg(patternName)`, `api.param(name, default)` read `BOSSES[id].patternDmg` / `.params`
+- `yield* api.easeDark(0..1, ms)`, `api.props(name)` -> map props with that sprite (set `anim`, `hidden`)
+- in `onSettle`: `api.settleLine()` = index of the bossDefeat line on screen (-1 before the first). Without `onSettle` the room eases back
+  to the map's own `dark` in 1 s; with it, the script owns the light. Pools always clear. Example: `src/game/bosses/ch6.js`
 - `api.setDark(0..1)`, `api.shake(px, ms)`, `api.sfx(name)`, `api.burst(x, y, n, colors, opts)`
 - `api.cancelable(tag)`: Tollring sets `boss.flags.cancelled = true` when the skill's `cancels` list contains `tag`
 

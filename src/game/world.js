@@ -3,12 +3,16 @@
 //   npcs:[{id,x,y}]  chests:[{id,x,y}]  waylamps:[{id,x,y,t}]  signs:[{x,y,text}]  hazards:[{t:'roller',x,y,tx,ty,speed}]
 //   liquid:"w"  tile chars that are liquid: they get a shore shadow on their top edge
 //   low:"wh"    solid tile chars that block walking but let shots and flying enemies pass (defaults to `liquid`)
+//   terrain:"ch1"  paint the map as open terraces with automatic ground transitions (src/game/terrain.js, docs/REDESIGN.md)
+//   strings:[{x0,y0,x1,y1,kind:"lamps"|"linen"|"flags",sag}]  lines hung above the actors (tile coords)
 //   ambient:"foam"  arena:{x,y,w,h} (tile rect, boss rooms)  props[].use:"shop"|"smith"|"save"  props[].over:true (drawn above actors)
 import { A, sprite } from './assets.js';
 import { G, DT, clamp, rnd, lightRadius } from './game.js';
 import { W, H, TILE, g, cam, bake, drawSprite, getAnim, animIndex, disc, ring, line, poly, shadow, drawDir } from '../engine/gfx.js';
 import { text, FONT5, FONT7, measure, wrap } from '../engine/font.js';
 import { audio } from '../engine/audio.js';
+import { TERRAIN } from '../art/terrain.js';
+import { buildTerrain, drawTerrain, drawLight, drawStrings } from './terrain.js';
 
 const VOID = '#1a1528';
 function cellHash(x, y) { let n = (x * 374761393 + y * 668265263) | 0; n = (n ^ (n >> 13)) * 1274126177 | 0; return (n ^ (n >> 16)) >>> 0; }
@@ -21,7 +25,7 @@ export class World {
     this.set = A.tiles[def.tileset] || {};
     this.dark = def.dark || 0; this.time = 0; this.hitstop = 0;
     this.enemies = []; this.shots = []; this.pickups = []; this.zones = []; this.pools = []; this.parts = []; this.nums = [];
-    this.fxs = []; this.ghosts = []; this.props = []; this.rects = []; this.npcs = []; this.chests = []; this.waylamps = [];
+    this.fxs = []; this.ghosts = []; this.rings = []; this.chunks = []; this.squashed = []; this.props = []; this.rects = []; this.npcs = []; this.chests = []; this.waylamps = [];
     this.signs = []; this.hazards = []; this.word = null; this.boss = null; this.locked = false;
     this.exits = def.exits || []; this.triggers = (def.triggers || []).map(t => ({ ...t }));
     const low = def.low || def.liquid || '';
@@ -33,7 +37,8 @@ export class World {
       if (t && t.anim && t.anim.length) this.animTiles.push({ x, y, t });
     }
     for (const p of (def.props || [])) this.addProp(p);
-    this.buildGround();
+    const recipe = def.terrain && TERRAIN[def.terrain];
+    if (recipe) { this.terrain = buildTerrain(this, recipe); this.ground = this.terrain.ground; this.shore = []; this.animTiles = []; } else this.buildGround();
     const a = def.arena;
     this.arenaRect = a ? { x: a.x * TILE, y: a.y * TILE, w: a.w * TILE, h: a.h * TILE } : { x: TILE, y: TILE, w: this.pw - 2 * TILE, h: this.ph - 2 * TILE };
   }
@@ -106,8 +111,23 @@ export class World {
     }
   }
   num(x, y, txt, color, big) { this.nums.push({ x: x + rnd(-4, 4), y, txt: String(txt), color, t: 0, big }); if (this.nums.length > 24) this.nums.shift(); }
-  fx(name, x, y, o = {}) { const sh = sprite(name); if (sh.placeholder) return null; const f = { sh, anim: o.anim || 'play', x, y, t: 0, dir: o.dir, follow: o.follow, oy: o.oy || 0, ox: o.ox || 0 }; this.fxs.push(f); return f; }
-  say(name, x, y) { this.word = { name, x, y, t: 0 }; }
+  fx(name, x, y, o = {}) { const sh = sprite(name); if (sh.placeholder) return null; const f = { sh, anim: o.anim || 'play', x, y, t: 0, dir: o.dir, ang: o.ang, under: o.under, follow: o.follow, oy: o.oy || 0, ox: o.ox || 0 }; this.fxs.push(f); return f; }
+  /** Impact lettering: pops in oversized, holds, then lifts away. One word at a time; the stronger one stays. */
+  say(name, x, y, rank = 1) { if (this.word && this.word.rank > rank && this.word.t < 260) return; this.word = { name, x, y, t: 0, rank, max: /^big_/.test(name) ? 560 : 320 }; }
+  /**
+   * Layered blow at (x, y), travelling along `ang`. tier 1 = tap, 2 = cut, 3 = finisher, 4 = Bellkeeper break.
+   * Layers: smear through the target, burst, shockwave on the ground, frost debris that bounces, sparks, dust.
+   */
+  impact(x, y, ang, tier, o = {}) {
+    const k = Math.min(3, tier), ground = o.ground != null ? o.ground : y + 8;
+    this.fx('smear' + k, x, y, { ang }); this.fx(o.cold ? 'burst_cold' : 'burst' + k, x, y);
+    if (tier >= 2) this.rings.push({ x, y: ground, r: 6, max: [0, 0, 30, 52, 84][tier], t: 0, ms: 150 + tier * 40, c: ['#fff39a', '#f39038'] });
+    if (tier >= 3) { this.rings.push({ x, y: ground, r: 2, max: tier > 3 ? 56 : 32, t: -70, ms: 260, c: ['#fdfbf0', '#93d4ff'] }); for (const s of [-1, 1]) this.fx('dust', x + s * 12, ground + 1); }
+    const n = [0, 4, 7, 13, 24][tier]; for (let i = 0; i < n; i++) { const a = ang + rnd(-0.9, 0.9), sp = rnd(40, 70 + tier * 34); this.chunks.push({ x, y: ground, z: ground - y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, vz: rnd(50, 90 + tier * 34), t: 0, max: rnd(420, 760), s: Math.random() < 0.3 + tier * 0.1 ? 3 : 2, c: (o.debris || ['#fdfbf0', '#dcf5ff', '#93d4ff'])[(Math.random() * 3) | 0] }); }
+    if (this.chunks.length > 90) this.chunks.splice(0, this.chunks.length - 90);
+  }
+  /** Rubbery hurt: flatten against the blow, spring tall, settle. */
+  squash(e, amp) { e.sq = { t: 0, amp }; if (!this.squashed.includes(e)) this.squashed.push(e); }
   drop(kind, x, y, o = {}) {
     const a = rnd(0, Math.PI * 2), sp = rnd(15, 45);
     this.pickups.push({ kind, id: o.id, n: o.n || 1, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, z: 2, vz: rnd(110, 150), bounces: 0, t: 0 });
@@ -129,9 +149,12 @@ export class World {
     this.nums = this.nums.filter(n => n.t < 600);
     for (const f of this.fxs) f.t += dt;
     this.fxs = this.fxs.filter(f => { const a = f.sh.anims[f.anim] || f.sh.anims[Object.keys(f.sh.anims)[0]]; return f.t < (a.ms || 60) * a.frames.length; });
+    for (const r of this.rings) r.t += dt; this.rings = this.rings.filter(r => r.t < r.ms);
+    for (const c of this.chunks) { const d = dt / 1000; c.t += dt; c.x += c.vx * d; c.y += c.vy * d; c.z += c.vz * d; c.vz -= 620 * d; if (c.z < 0) { c.z = 0; c.vz *= -0.42; c.vx *= 0.55; c.vy *= 0.55; } } this.chunks = this.chunks.filter(c => c.t < c.max);
+    for (const e of this.squashed) { e.sq.t += dt; if (e.sq.t > 300) e.sq = null; } this.squashed = this.squashed.filter(e => e.sq);
     for (const gh of this.ghosts) gh.life -= dt;
     this.ghosts = this.ghosts.filter(gh => gh.life > 0);
-    if (this.word) { this.word.t += dt; if (this.word.t > 320) this.word = null; }
+    if (this.word) { this.word.t += dt; if (this.word.t > (this.word.max || 320)) this.word = null; }
   }
 
   updatePickups(dt, pl) {
@@ -153,8 +176,8 @@ export class World {
   // ------------------------------------------------------------ draw
   draw(ctx, pl) {
     const cx = cam.rx, cy = cam.ry, t = this.time;
-    ctx.fillStyle = VOID; ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(this.ground, -cx, -cy);
+    if (this.terrain) drawTerrain(ctx, this.terrain, cx, cy, t);
+    else { ctx.fillStyle = VOID; ctx.fillRect(0, 0, W, H); ctx.drawImage(this.ground, -cx, -cy); }
     for (const a of this.animTiles) {
       const px = a.x * TILE - cx, py = a.y * TILE - cy;
       if (px < -TILE || py < -TILE || px > W || py > H) continue;
@@ -165,7 +188,7 @@ export class World {
     this.drawGroundFx(ctx, cx, cy);
     // depth-sorted things
     const list = [];
-    for (const p of this.props) { if (p.over || p.hidden) continue; if (p.x < cx - 48 || p.x > cx + W + 48 || p.y < cy - 8 || p.y > cy + H + 72) continue; list.push(p); }
+    for (const p of this.props) { if (p.over || p.hidden) continue; const mw = Math.max(48, p.sh.w), mh = Math.max(72, p.sh.h); if (p.x < cx - mw || p.x > cx + W + mw || p.y < cy - 8 || p.y > cy + H + mh) continue; list.push(p); }
     for (const e of this.enemies) if (this.onScreen(e.x, e.y, 40)) list.push(e);
     if (this.boss && !this.boss.hidden) list.push(this.boss);
     for (const n of this.npcs) list.push(n);
@@ -180,16 +203,23 @@ export class World {
     list.sort((a, b) => (a.y + (a.sortBias || 0)) - (b.y + (b.sortBias || 0)));
     for (const o of list) {
       if (o.isProp) { drawSprite(ctx, o.sh, o.anim, t + o.t0, o.x - cx, o.y - cy); continue; }
+      if (o.sq) {                                // hurt squash: scaled about the feet
+        const q = o.sq.t / 300, w = Math.cos(q * 9.5) * Math.exp(-q * 3.2) * o.sq.amp, fx = Math.round(o.x - cx), fy = Math.round(o.y - cy); ctx.save(); ctx.translate(fx + (this.hitstop > 0 ? (this.hitstop & 1 ? 1 : -1) : 0), fy); ctx.scale(1 + w, 1 - w * 0.85); ctx.translate(-fx, -fy); o.drawSelf(ctx, cx, cy, this); ctx.restore(); continue;
+      }
       if (o.drawSelf) { o.drawSelf(ctx, cx, cy, this); continue; }
       if (o.kind) this.drawPickup(ctx, o, cx, cy);
       else if (o.vx !== undefined && o.side) this.drawShot(ctx, o, cx, cy);
       else if (o.life !== undefined && o.sheet) drawSprite(ctx, o.sheet, o.anim, 0, o.x - cx, o.y - cy, { frame: o.frame, flip: o.flip, alpha: o.life > 80 ? 0.45 : 0.22 });
     }
     for (const p of this.props) if (p.over && !p.hidden) drawSprite(ctx, p.sh, p.anim, t + p.t0, p.x - cx, p.y - cy + Math.round(p.dy || 0));
+    if (this.def.strings) drawStrings(ctx, this.def.strings, cx, cy, t);
+    if (this.terrain) drawLight(ctx, this.terrain, this, pl, cx, cy, t);
     for (const f of this.fxs) {
       const x = (f.follow ? f.follow.x : f.x) + f.ox - cx, y = (f.follow ? f.follow.y : f.y) + f.oy - cy;
-      if (f.dir) drawDir(ctx, f.sh, f.anim, f.t, x, y, f.dir); else drawSprite(ctx, f.sh, f.anim, f.t, x, y);
+      if (f.ang != null) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(f.ang); drawSprite(ctx, f.sh, f.anim, f.t, 0, 0); ctx.restore(); }
+      else if (f.dir) drawDir(ctx, f.sh, f.anim, f.t, x, y, f.dir); else drawSprite(ctx, f.sh, f.anim, f.t, x, y);
     }
+    for (const c of this.chunks) { if (c.max - c.t < 160 && (c.t >> 5) & 1) continue; const x = Math.round(c.x - cx), y = Math.round(c.y - c.z - cy); ctx.globalAlpha = 0.25; ctx.fillStyle = '#1a1528'; ctx.fillRect(x, Math.round(c.y - cy), c.s, 1); ctx.globalAlpha = 1; ctx.fillStyle = '#2f55b0'; ctx.fillRect(x, y - c.s + 1, c.s + 1, c.s); ctx.fillStyle = c.c; ctx.fillRect(x, y - c.s, c.s, c.s); }
     for (const p of this.parts) { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), p.s, p.s); }
     if (this.dark > 0 && pl) this.drawDark(ctx, pl, cx, cy);
     for (const n of this.nums) {
@@ -198,11 +228,18 @@ export class World {
       text(ctx, n.txt, n.x - cx, y, { color: n.color, outline: '#1a1528', font: n.big ? FONT7 : FONT5, align: 'center' });
       ctx.globalAlpha = 1;
     }
-    if (this.word) { const sh = sprite(this.word.name); if (!sh.placeholder) drawSprite(ctx, sh, 'idle', 0, this.word.x - cx, this.word.y - cy - Math.min(6, Math.round(this.word.t / 30))); }
+    if (this.word) {
+      const w = this.word, sh = sprite(w.name), k = w.t; if (!sh.placeholder) {
+        const im = bake(sh.anims.idle.frames[0], sh.pal), z = w.max > 400 ? (k < 40 ? 1.25 : k < 80 ? 0.9 : 1) : 1, iw = Math.round(im.width * z), ih = Math.round(im.height * z), jx = k < 150 && this.hitstop > 0 ? (this.hitstop & 2 ? 1 : -1) : 0;
+        const x = clamp(Math.round(w.x - cx), (iw >> 1) - 6, W - (iw >> 1) + 6), y = clamp(Math.round(w.y - cy) - Math.min(8, Math.round(k / 45)), (ih >> 1) + 8, H - 30);
+        if (!(w.max - k < 110 && (k >> 4) & 1)) ctx.drawImage(im, x - (iw >> 1) + jx, y - (ih >> 1), iw, ih);
+      }
+    }
     this.drawSigns(ctx, pl, cx, cy);
   }
 
   drawGroundFx(ctx, cx, cy) {
+    for (const r of this.rings) { if (r.t < 0) continue; const k = r.t / r.ms, e = 1 - (1 - k) * (1 - k), R = r.r + (r.max - r.r) * e, x = r.x - cx, y = r.y - cy; ctx.globalAlpha = 1 - k * 0.75; ring(ctx, x, y, R, R * 0.6, r.c[0], k < 0.45 ? 3 : 2); if (R > 6) ring(ctx, x, y, R - 4, (R - 4) * 0.6, r.c[1], 1); ctx.globalAlpha = 1; }
     for (const p of this.pools) {
       const a = p.life < 400 ? 0.25 : 0.5; ctx.globalAlpha = a;
       disc(ctx, p.x - cx, p.y - cy, p.r, p.r * 0.7, p.color || '#24337a'); ctx.globalAlpha = 1;

@@ -42,7 +42,7 @@ export function play() {
   const st = {
     name: 'play',
     /** Runs while a dialogue covers the world: keep idle animation and effects alive. */
-    idleTick(dt) { stepFade(dt); const w = G.world; if (!w) return; w.time += dt; w.updateFx(dt); camTick(dt, G.settings.shake); if (G.player) { G.player.at += dt; if (!G.player.dead) G.player.setAnim('idle_' + G.player.face); camFollow(G.player.x, G.player.y - 8, w.pw, w.ph); } },
+    idleTick(dt) { stepFade(dt); const w = G.world; if (!w) return; w.time += dt; w.updateFx(dt); if (w.boss && w.boss.dead) w.boss.settleTick(dt); camTick(dt, G.settings.shake); if (G.player) { G.player.at += dt; if (!G.player.dead) G.player.setAnim('idle_' + G.player.face); camFollow(G.player.x, G.player.y - 8, w.pw, w.ph); } },
     update(dt) {
       const w = G.world, pl = G.player; if (!w || !pl) return;
       G.pd.playMs += dt;

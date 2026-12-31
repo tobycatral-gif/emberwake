@@ -5,6 +5,7 @@
 // - buffered(a, ms)    went down within the last ms (default 150); consumes the press
 // - repeat(a)          edge, or auto-repeat while held (menu navigation)
 // - axis()             movement vector, 8-way, normalised
+// - holdMs             how long any finger, the mouse or the confirm key has been held (long press)
 // - taps               [{x,y}] pointer taps in game px this tick (touch or mouse on the game view)
 import { clientToScreen, view, W, H } from './gfx.js';
 import { touchLayout, hitButton } from './touch.js';
@@ -20,7 +21,7 @@ const st = {};
 for (const n of NAMES) st[n] = { down: 0, fresh: false, at: -1e9, used: false, rep: 0 };
 
 export const input = {
-  taps: [], any: false, touchSeen: false, uiMode: false, now: 0,
+  taps: [], holdMs: 0, pointers: 0, any: false, touchSeen: false, uiMode: false, now: 0,
   stick: { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
   pressedBtn: {},            // touch button id -> true while held (for drawing)
   onFirstInput: null,
@@ -44,6 +45,7 @@ export const input = {
   /** Call once per simulation tick, after the game has read input. */
   endTick(dt) {
     this.now += dt;
+    this.holdMs = this.pointers > 0 || st.confirm.down > 0 || st.attack.down > 0 ? this.holdMs + dt : 0;
     for (const n of NAMES) {
       const s = st[n]; s.fresh = false; s.repFire = false;
       if (s.down > 0) { s.rep += dt; if (s.rep > 320) { s.rep -= 110; s.repFire = true; } } else s.rep = 0;
@@ -112,6 +114,7 @@ export function initInput(canvas) {
       if (inGame) input.taps.push({ x: p.gx, y: p.gy });
       first();
     }
+    input.pointers = touches.size;
   }, opts);
   canvas.addEventListener('touchmove', e => {
     e.preventDefault();
@@ -134,23 +137,25 @@ export function initInput(canvas) {
       if (rec.kind === 'btn') { delete input.pressedBtn[rec.btn.id]; release(rec.btn.action); }
       else if (rec.kind === 'stick') { input.stick.active = false; setStickDirs(0, 0); }
     }
+    input.pointers = touches.size;
   };
   canvas.addEventListener('touchend', end, opts);
   canvas.addEventListener('touchcancel', end, opts);
   // ---- mouse (desktop menus)
   canvas.addEventListener('mousedown', e => {
     if (input.touchSeen) return;
-    const p = clientToScreen(e.clientX, e.clientY);
+    const p = clientToScreen(e.clientX, e.clientY); input.pointers = 1;
     if (p.gx >= 0 && p.gx < W && p.gy >= 0 && p.gy < H) input.taps.push({ x: p.gx, y: p.gy });
     first();
   });
+  addEventListener('mouseup', () => { if (!input.touchSeen) input.pointers = 0; });
   for (const ev of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart'])
     document.addEventListener(ev, e => e.preventDefault(), opts);
   document.addEventListener('touchmove', e => e.preventDefault(), opts);
   addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, opts);
 
   function releaseAll() {
-    keyDown.clear(); touches.clear(); input.stick.active = false;
+    keyDown.clear(); touches.clear(); input.pointers = 0; input.stick.active = false;
     for (const k in stickDirs) stickDirs[k] = false;
     for (const k in input.pressedBtn) delete input.pressedBtn[k];
     for (const n of NAMES) st[n].down = 0;

@@ -6,7 +6,7 @@ import { shake } from '../engine/gfx.js';
 import { audio } from '../engine/audio.js';
 
 const FROST = ['#fdfbf0', '#dcf5ff', '#93d4ff'], WARM = ['#fff39a', '#f7c42e', '#f39038'];
-const WORDS = ['word_crack', 'word_wham', 'word_krong'];
+const WARM_CHIPS = ['#fff39a', '#f39038', '#fdfbf0'];
 
 /**
  * Player hits an enemy or boss.
@@ -35,19 +35,24 @@ export function hitEnemy(world, e, o) {
   // 2 knockback (decays about 15% per frame; resisted by knockResist; bosses immune)
   if (!e.isBoss) { const k = (o.knock || 0) * (1 - ((e.p && e.p.knockResist) || 0)) * 9; e.kx = Math.cos(ang) * k; e.ky = Math.sin(ang) * k; }
   // 3 particles
-  world.burst(e.x, e.y - (e.cy || 9), heavy ? 12 : 7, o.skill ? WARM : FROST, { angle: ang, spread: 0.8, min: 40, max: heavy ? 150 : 100, up: 20 });
-  world.fx('hit_spark', e.x - Math.cos(ang) * 4, e.y - (e.cy || 10));
+  // the combo climbs: tap, cut, finisher. Skills count as cuts, or finishers when heavy.
+  const swing = !o.skill && G.player && G.player.attack ? G.player.attack.i + 1 : o.skill ? 2 : 1, tier = o.heavy ? 3 : roll.crit ? Math.max(2, swing) : Math.min(2, swing);
+  const ix = e.x - Math.cos(ang) * 3, iy = e.y - (e.cy || 10);
+  world.burst(e.x, iy, [0, 6, 10, 18][tier], o.skill || tier > 1 ? WARM : FROST, { angle: ang, spread: 0.6 + tier * 0.15, min: 40, max: 70 + tier * 45, up: 20, big: 0.25 + tier * 0.12 });
+  if (!o.area || tier > 2) world.impact(ix, iy, ang, tier, { ground: e.y - 1, debris: o.skill ? WARM_CHIPS : FROST }); else world.fx('burst1', ix, iy);
+  world.squash(e, e.isBoss ? 0.05 + tier * 0.02 : 0.2 + tier * 0.12);
   // 4 number
   world.num(e.x, e.y - (e.top || 20) - (e.isBoss ? -8 : 4), dmg, roll.crit ? '#f7c42e' : '#fdfbf0', roll.crit);
   // 5 sound + hit-stop + shake, same frame
   let stop = (o.hitstop != null ? o.hitstop : heavy ? B.hitstop.heavy : B.hitstop.light) + (roll.crit ? B.crit.extraHitstop : 0);
   let fin = false;
   if (e.isBoss && e.onDamaged) fin = e.onDamaged(dmg);       // true on a phase break or the settling blow
-  if (fin) { stop = B.hitstop.finisher; audio.sfx('finisher'); shake(4, 300); world.say('word_krong', e.x, e.y - (e.top || 44) + 4); }
+  if (fin) { stop = B.hitstop.finisher; audio.sfx('finisher'); shake(4, 300); world.say('big_krong', e.x, e.y - (e.top || 44) - 2, 4); world.impact(ix, iy, ang, 4, { ground: e.y - 1 }); }
   else {
     audio.sfx(roll.crit ? 'crit' : heavy ? 'hit_heavy' : 'hit_light');
     shake(heavy ? B.shake.heavy : B.shake.light, heavy ? B.shake.heavyMs : B.shake.lightMs);
-    if (roll.crit || (killed && heavy)) world.say(WORDS[(Math.random() * 2) | 0], e.x, e.y - (e.top || 20) - 10);
+    if (tier === 3) world.say(roll.crit ? 'big_clang' : 'big_dong', e.x + Math.cos(ang) * 22, e.y - (e.top || 20) - 32, roll.crit ? 3 : 2);
+    else if (roll.crit) world.say('big_thock', e.x + Math.cos(ang) * 22, e.y - (e.top || 20) - 30, 2);
   }
   world.hitstop = Math.max(world.hitstop, stop);
   if (e.onHit) e.onHit(o, killed);
@@ -75,6 +80,7 @@ export function hurtPlayer(world, src) {
     pl.flash = 3; pl.invuln = B.iframesMs; pl.hurtT = 220;
     world.hitstop = Math.max(world.hitstop, B.hitstop.playerHurt);
     audio.sfx('hurt'); shake(src.heavy ? B.shake.heavy : 2, src.heavy ? B.shake.heavyMs : 140);
+    world.fx('burst2', pl.x, pl.y - 10); world.rings.push({ x: pl.x, y: pl.y - 1, r: 4, max: src.heavy ? 40 : 24, t: 0, ms: 200, c: ['#ffb3b8', '#ea4a3c'] }); world.squash(pl, src.heavy ? 0.42 : 0.3);
     world.burst(pl.x, pl.y - 10, 8, ['#ea4a3c', '#ffb3b8', '#fdfbf0'], { min: 40, max: 110, up: 20 });
   }
   const ang = src.angle != null ? src.angle : Math.atan2(pl.y - src.y, pl.x - src.x);

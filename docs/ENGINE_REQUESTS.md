@@ -13,3 +13,10 @@
 - [ending] The 18 lines can only be skipped one press at a time. Please let Esc / hold skip the whole ENDING, and show a small "Enter: skip" hint during credits (Enter already skips them after 1.5 s).
 - [ending] Credits list role names with nobody credited under them, and "The end." stands alone for about 9 s before the title returns. Shorten it, or show a prompt.
 - [ending] After the ending, townsfolk still say their pre-finale lines ("They'll all want lighting again after"), and the "The bells are quiet." toast stacks three times at the Hollow door. Please add post-game lines and toast once.
+- [ch3] `src/game/world.js`, `drawGroundFx`: slowing pools are drawn as an ellipse (`r` by `0.7 * r`), but `player.js` slows inside a full circle of `r`, so the floor above and below a puddle slows Kes without showing ink. Draw the full circle, or test the ellipse.
+- [ch2] [ch3] `tools/bot.mjs` fights in starting gear and without earlier skills or lantern parts, which is a sure loss from chapter 2 on. `tools/mapgen/bossbot.mjs` wraps it with EXPECTED_GEAR, parts and skills; consider folding that in.
+- [ch4] `makeRoller` in `src/game/quest.js` always draws `foam_roller`. A `hazards[].sprite` field would let the Cinder Vaults run a coal cart (`c4_coal_cart`) along its `t` rails; the maps leave this out for now.
+- [ch4] `BOSSES.coldforge.params.ringPairGapMs` is 600, but the dash cooldown is 800 ms, so the second ring could not be dashed. `bosses/ch4.js` adds 500 ms (`RING_EXTRA`); if the data moves to 1100, set `RING_EXTRA` to 0.
+- [ch5] Props have no `alpha`: Mournsail's ground shadows are drawn solid instead of the 0.4 asked for in ART_KEY_CH5.md. Please honour `prop.alpha` in `World.draw`; then set it in `shadowProp` in `bosses/ch5.js`.
+- [ch5] `bosses/ch5.js` uses fields the guide does not list: `boss.z`, `boss.hidden`, `boss.invuln`, `boss.passable`, `prop.x / y / sortBias`. Please document them or keep them stable.
+- [ch5] There is no feather projectile, so Feather Darts use the shared `quill` sprite.

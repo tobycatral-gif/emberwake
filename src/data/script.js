@@ -590,5 +590,33 @@ export const ENDING = [
   N("EMBERWAKE. The end."),
 ];
 
+// Town lines after the ending (stage "end"). Same shape as chapter.town.npcs.
+export const POSTGAME = [
+  npc("shop",
+    "Stove's lit, shutters are up, and I've sold nine kettles. I don't even sell kettles.",
+    "One tin of toffee came back. One. I'm not cross. I'm counting."),
+  npc("smith",
+    "Nobody warns you how much spout goes into peace. Forty kettles, and not one holds a tune.",
+    "Leave that lens in your lamp. The flame's shy, but the glass likes an outing."),
+  npc("mentor",
+    "Two hundred lamps, child, and every one lit. Minnow did forty. Crooked, but lit.",
+    "Your spark is small again. Good. Small is how you learn where to carry it."),
+  npc("official",
+    "The new roll has one column. I keep looking for the other five. One adjusts.",
+    "My lantern makes an adequate paperweight. That was a joke. I am practising."),
+  npc("rival",
+    "Door-holding, lesson one: stand there. Lesson two: KEEP standing there. Most people fail lesson two.",
+    "Next time a bell asks, I've got your door, Marlow. Nobody holds a door like me."),
+  npc("ferry",
+    "Water's back where it belongs. So is she. I've been smiling since the tide came in. Tell no one.",
+    "They argue about the packing all the way across. I rowed a year in the quiet. I don't mind it."),
+  npc("kid",
+    "I lit forty lamps and only fell off ONE ladder. Thrum says that's a very good ratio.",
+    "My kite works now! Odile fixed it. She whistled the whole time. Still really badly."),
+  { id: "odile", name: "Odile Marlow", lines: [
+    "My feet are nearly warm. Go on, ask me who packed the water.",
+    "There's a toffee hidden in your pack. No, I won't say which pocket. Check. You always do."] },
+];
+
 export const CREDITS_NOTE =
   "EMBERWAKE is an original story. Every name, place, creature and line was written for this game.";

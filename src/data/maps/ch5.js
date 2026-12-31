@@ -239,7 +239,7 @@ export const MAPS = {
       { t: "bilgerat", x: 25, y: 33 },
       { t: "prowhead", x: 27, y: 25 },
       { t: "netwright", x: 23, y: 19 },
-      { t: "netwright", x: 33, y: 19 },
+      { t: "netwright", x: 31, y: 18 },
       { t: "prowhead", x: 31, y: 14 },
       { t: "netwright", x: 7, y: 16 },
       { t: "bilgerat", x: 28, y: 7 },

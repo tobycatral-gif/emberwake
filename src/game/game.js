@@ -19,6 +19,8 @@ export const G = {
   set(s) { while (this.stack.length) this.pop(); this.push(s); },
   has(name) { return this.stack.some(s => s.name === name); },
   toast(text, icon) { this.toasts.push({ text, icon, t: 0 }); if (this.toasts.length > 3) this.toasts.shift(); },
+  /** Like toast, but a message that is already up stays up instead of stacking. */
+  toastOnce(text, icon) { const o = this.toasts.find(x => x.text === text); if (o) o.t = Math.min(o.t, 400); else this.toast(text, icon); },
 };
 
 /** Fresh save data for a new game. */

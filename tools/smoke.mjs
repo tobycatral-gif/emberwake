@@ -105,6 +105,23 @@ try {
   s = await S();
   ok(s.chapter === 2 && s.map === 'town' && s.player.level === saved.player.level && s.player.coins === saved.player.coins && s.tier === 'Copper', 'saved progress is intact after reload');
   await wait(300);
+
+  // late game: resume before the last boss, the long-press / Esc skip, credits, post-game town
+  await D('(async () => { const g = window.__game; g.debug.setChapter(6); g.debug.giveLevel(29); g.G.pd.flags.kesTab = true; await g.debug.warp("ch6_boss"); g.debug.save(); })()');
+  await page.reload(); await until(async () => (await D('window.__game && window.__game.state')) === 'title');
+  await key('Enter'); await until(async () => (await S()).state === 'play', 5000); s = await S();
+  ok(s.map === 'ch6_c', 'a save made in the last boss room resumes in ch6_c (' + s.map + ')');
+  await D('(async () => { const g = window.__game; await g.debug.warp("ch6_boss", 9, 12); g.debug.killAll(true); })()');
+  ok(await until(async () => (await S()).state === 'dialogue', 5000), 'Old Fathom settles and the defeat lines play');
+  await D('window.__game.debug.skipDialogue()'); await until(async () => { const t = await S(); return t.map === 'town' && t.state === 'dialogue'; });
+  await D('window.__game.G.top().skip()');
+  ok(await until(async () => (await S()).stack.join().endsWith('ending,dialogue')), 'the ENDING lines begin');
+  await wait(300); await key('Escape'); s = await S();
+  ok(s.state === 'ending', 'Esc skips every ending line'); await wait(1100); await key('Enter');
+  ok(await until(async () => (await D('window.__game.state')) === 'title'), 'credits return to the title');
+  await key('Enter'); await until(async () => (await S()).state === 'play', 5000); s = await S();
+  ok(s.map === 'town' && s.stage === 'end' && s.tier === 'Tender', 'Continue after the ending opens the town as a Tender');
+  ok(await D('window.__game.G.world.npcs.some(n => n.id === "odile")'), 'Odile is home');
 } catch (e) { fails++; console.log('  FAIL exception: ' + e.message); }
 ok(errs === 0, 'zero page errors, console errors and failed requests (' + errs + ')');
 await browser.close(); srv.kill();

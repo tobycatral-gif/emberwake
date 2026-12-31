@@ -40,7 +40,7 @@ class M {
 }
 const P = (t, ...xy) => xy.map(([x, y, o]) => ({ t, x, y, ...(o || {}) }));
 const base = (name, sub, dark) => ({ name, sub, tileset: 'ch6', music: 'hollow6', dark, liquid: 'w', low: 'wS', ambient: 'foam' });
-const LIT = { anim: 'lit' };
+const LIT = { anim: 'lit', light: 34 };
 const maps = {};
 
 { // ------------------------------------------------------------ a: the drowned terraces
@@ -129,7 +129,7 @@ const maps = {};
       ...P('c6_rib', [36, 14], [33, 14], [8, 10], [11, 9], [15, 34], [5, 22, { y: 21 }]),
       ...P('c6_column', [45, 6], [45, 14], [22, 13], [7, 21], [18, 34], [29, 35], [40, 27], [48, 29]),
       ...P('c6_frost', [35, 9], [37, 20], [20, 12], [13, 19], [6, 32], [31, 27], [38, 28], [47, 35]),
-      { t: 'c6_bell', x: 34, y: 29 }, { t: 'c6_odile_kneel', x: 34, y: 31 } ],
+      { t: 'c6_bell', x: 34, y: 29 }, { t: 'c6_odile_kneel', x: 34, y: 31, light: 34, animAfter: { flag: 'mid6', anim: 'dark', light: 0 } } ],
     waylamps: [{ id: 'ch6_last', x: 44, y: 5, label: 'The last terrace' }, { id: 'ch6_mid', x: 33, y: 34, label: 'Beside Odile' }, { id: 'ch6_pre', x: 46, y: 29, label: 'Before the First Bell' }],
     chests: [{ id: 'ch6_c4', x: 40, y: 34 }, { id: 'ch6_c5', x: 44, y: 29 }],
     signs: [{ x: 47, y: 31, text: 'Old Fathom tolls on a beat. Dash through each ring. When its bell gleams gold, a Tollring will break the toll.' }],

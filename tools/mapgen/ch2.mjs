@@ -7,7 +7,7 @@ const face = (x, y, s) => {
 };
 const opt = { floor: '.', cap: 'X', face, tall: 2 };
 const deco = [[',', 0.09], ['o', 0.015], ['s', 0.012]];
-const base = { tileset: 'ch2', music: 'hollow1', dark: 0, liquid: 'w', low: 'wh', ambient: 'foam' };
+const base = { tileset: 'ch2', music: 'hollow2', dark: 0, liquid: 'w', low: 'wh', ambient: 'foam' };
 
 // ---------------------------------------------------------------- ch2_a
 const a = new Carver(50, 36, opt);

@@ -12,6 +12,7 @@ export const MANIFEST = {
     "icons",
     "npcs",
     "palette",
+    "terrain",
     "town",
     "ui"
   ],

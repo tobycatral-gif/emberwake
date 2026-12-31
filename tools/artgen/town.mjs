@@ -190,4 +190,5 @@ export const TILES = { town: {
 } };
 
 // ================================================================== PROPS
-export { SPRITES } from './town_props.mjs';
+import { SPRITES as BASE } from './town_props.mjs'; import { TOWN_SET } from './setpieces.mjs';
+export const SPRITES = { ...BASE, ...TOWN_SET };

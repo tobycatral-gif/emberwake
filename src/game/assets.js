@@ -9,7 +9,7 @@
 //   A.tiles[tileset][char]     { grid, solid, anim, ms, name, variants:[grids] }
 //   A.portraits[name]          32x32 portrait grids / sheets
 //   A.ENEMIES A.BOSSES A.SKILLS A.SKILL_ORDER A.ITEMS A.SHOP A.CHESTS A.LANTERN_UPGRADES A.QUEST_REWARDS A.RARITY A.BALANCE
-//   A.SCRIPT A.ENDING A.CREDITS_NOTE A.MUSIC
+//   A.SCRIPT A.ENDING A.POSTGAME A.CREDITS_NOTE A.MUSIC
 //   A.standins                 Set of sprite / "tileset:char" names still served by stand-ins
 import { MANIFEST } from '../data/manifest.js';
 import { setPalette } from '../engine/gfx.js';
@@ -17,7 +17,7 @@ import { setPalette } from '../engine/gfx.js';
 export const A = {
   PAL: { '.': null }, sprites: {}, tiles: {}, portraits: {}, mods: {}, standins: new Set(),
   ENEMIES: {}, BOSSES: {}, SKILLS: {}, SKILL_ORDER: [], ITEMS: {}, SHOP: {}, CHESTS: {}, LANTERN_UPGRADES: {}, QUEST_REWARDS: {},
-  RARITY: {}, BALANCE: null, SCRIPT: { chapters: [] }, ENDING: [], CREDITS_NOTE: '', MUSIC: {}, errors: [],
+  RARITY: {}, BALANCE: null, SCRIPT: { chapters: [] }, ENDING: [], POSTGAME: [], CREDITS_NOTE: '', MUSIC: {}, errors: [],
 };
 
 const has = (kind, name) => MANIFEST[kind] && MANIFEST[kind].includes(name);
@@ -78,7 +78,7 @@ export async function loadAssets() {
   if (en) { A.ENEMIES = en.ENEMIES || {}; A.BOSSES = en.BOSSES || {}; }
   if (sk) { A.SKILLS = sk.SKILLS || {}; A.SKILL_ORDER = sk.SKILL_ORDER || Object.keys(A.SKILLS); }
   if (it) { for (const k of ['ITEMS', 'SHOP', 'CHESTS', 'LANTERN_UPGRADES', 'QUEST_REWARDS', 'RARITY']) if (it[k]) A[k] = it[k]; }
-  if (sc) { A.SCRIPT = sc.SCRIPT; A.ENDING = sc.ENDING || []; A.CREDITS_NOTE = sc.CREDITS_NOTE || ''; }
+  if (sc) { A.SCRIPT = sc.SCRIPT; A.ENDING = sc.ENDING || []; A.POSTGAME = sc.POSTGAME || []; A.CREDITS_NOTE = sc.CREDITS_NOTE || ''; }
   if (mu) A.MUSIC = mu.MUSIC || {};
   if (!A.BALANCE || !en || !sk || !it || !sc) throw new Error('Missing game data: ' + A.errors.join('; '));
   return A;

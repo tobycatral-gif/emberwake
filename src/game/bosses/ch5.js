@@ -39,7 +39,7 @@ function shadowProp(api, x, y) {
 }
 function* dives(boss, api, times, decoys) {
   const a = api.arena(); let shades = [];
-  yield* api.tell(boss, 'tell2', 700);
+  yield* api.tell(boss, 'tell2', 600);
   try {
     boss.invuln = true; boss.passable = true; api.sfx('dash');
     let t = 0; while (t < 320) { t += yield; boss.z = Math.min(230, (t / 320) * (t / 320) * 230); }
@@ -48,7 +48,7 @@ function* dives(boss, api, times, decoys) {
       // the true shadow glides after Kes; decoys glide beside it at the same height
       const start = api.player(), base = api.rand() * Math.PI * 2, real = { x: boss.x, y: boss.y };
       shades = []; for (let i = 0; i <= decoys; i++) shades.push(shadowProp(api, boss.x, boss.y));
-      t = 0; const follow = decoys ? 1000 : 850;
+      t = 0; const follow = decoys ? 700 : 600;
       while (t < follow) {
         const dt = yield; t += dt; const p = api.player(), k = Math.min(1, dt / 150);
         shades.forEach((s, i) => {
@@ -68,9 +68,9 @@ function* dives(boss, api, times, decoys) {
       }
     }
   } finally { for (const s of shades) api.removeProp(s); boss.hidden = false; boss.invuln = boss.dead; boss.passable = false; boss.z = 0; }
-  yield* api.stun(boss, 700);                      // a hard landing: the long opening
+  yield* api.stun(boss, 2000);                     // a hard landing: the long opening
 }
-function* dive(boss, api) { yield* dives(boss, api, 2, 0); }
+function* dive(boss, api) { yield* dives(boss, api, 1, 0); }
 function* decoyDive(boss, api) { yield* dives(boss, api, 2, api.param('decoyShadows', 2)); }
 
 // ---------------------------------------------------------------- Feather Darts
@@ -81,11 +81,11 @@ function* volley(boss, api, shift, delay) {
   yield* api.tell(boss, 'tell3', delay * 0.9); while (m.t < m.delay) yield;
   api.anim(boss, 'atk3'); api.fan({ x: boss.x, y, angle: ang, count: n, spreadDeg: SPREAD, speed: 125, dmg: api.dmg('feather_dart'), sprite: 'quill' });
 }
-function* stepBack(boss, api) {                    // darts need room to spread: open up to about 90 px first
-  const a = api.arena(), p = api.player(), d = Math.hypot(p.x - boss.x, p.y - boss.y) || 1; if (d > 74) return;
-  const s = p.x < a.cx ? 1 : -1, g = inside(a, p.x + s * 92, clamp(boss.y, p.y - 30, p.y + 30)); yield* api.moveTo(boss, g.x, g.y, 110);
+function* stepBack(boss, api) {                    // darts need room to spread: open up to about 70 px first
+  const a = api.arena(), p = api.player(), d = Math.hypot(p.x - boss.x, p.y - boss.y) || 1; if (d > 60) return;
+  const s = p.x < a.cx ? 1 : -1, g = inside(a, p.x + s * 72, clamp(boss.y, p.y - 30, p.y + 30)); yield* api.moveTo(boss, g.x, g.y, 110);
 }
-function* darts(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.wait(800); }
+function* darts(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.wait(500); }
 function* dartsTwice(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.hold(250); yield* volley(boss, api, 0.5, 650); yield* api.wait(800); }
 
 // ---------------------------------------------------------------- Anchors (phase 2)
@@ -123,9 +123,12 @@ function* onPhase(boss, api, idx) {
   api.sfx('wave'); let t = 0; while (t < 900) { t += yield; api.setDark(0.5 * Math.min(1, t / 900)); }
 }
 
+/** Settled: the chains are hauled up and the fog lifts. */
+function* onSettle(boss, api) { clearAnchors(boss, api); yield* api.easeDark(0, 1200); }
+
 export default {
   id: 'mournsail', name: 'Mournsail', sprite: 'mournsail', hp: 36500, rad: 21, hw: 14,
   phases: [ { until: 0.5, patterns: ['gust', 'dive', 'darts'] }, { until: 0, patterns: ['gale', 'decoyDive', 'dartsTwice', 'anchors'] } ],
   patterns: { gust, gale, dive, decoyDive, darts, dartsTwice, anchors },
-  onPhase,
+  onPhase, onSettle,
 };

@@ -9,7 +9,7 @@ const face = (x, y, s) => {
 };
 const opt = { floor: '.', cap: 'X', face, tall: 4 };
 const deco = [[',', 0.085], ['o', 0.014], ['p', 0.012]];
-const base = { tileset: 'ch3', music: 'hollow1', dark: 0, liquid: 'w', low: 'wh', ambient: 'foam' };
+const base = { tileset: 'ch3', music: 'hollow3', dark: 0, liquid: 'w', low: 'wh', ambient: 'foam' };
 
 // ---------------------------------------------------------------- ch3_a: canyons run north-south, the ink runs east-west
 const a = new Carver(50, 38, opt);

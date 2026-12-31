@@ -70,7 +70,8 @@ export class Player {
     // ---- walk
     if (moving && this.root <= 0) {
       let spd = st.spd * (this.slow ? this.slow.mult : 1);
-      for (const p of world.pools) if (p.slow && Math.hypot(this.x - p.x, this.y - p.y) < p.r) { spd *= p.slow; break; }
+      // puddles are drawn as an ellipse 0.7 as tall as wide; slow only on the ink you can see
+      for (const p of world.pools) if (p.slow && Math.hypot(this.x - p.x, (this.y - p.y) / 0.7) < p.r) { spd *= p.slow; break; }
       world.move(this, ax.x * spd * dt / 1000, ax.y * spd * dt / 1000);
       this.setFacing(ax);
       this.setAnim('walk_' + this.face);

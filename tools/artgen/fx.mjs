@@ -11,7 +11,7 @@ function crescent({ w, h, ox, oy, Ro, tmax, shift, a0, a1, cols, frame, sparks =
     if (d1 > Ro || d2 < Ri) continue;
     const th = Math.atan2(py, px) * 180 / Math.PI; if (th < a0 || th > a1) continue;
     const t = (th - a0) / span, dep = Ro - d1;
-    let band = dep < 1.3 ? 0 : dep < 2.7 ? 1 : dep < 4.4 ? 2 : 3;
+    const q = tmax / 7; let band = dep < 1.5 * q ? 0 : dep < 3 * q ? 1 : dep < 5 * q ? 2 : 3;
     if (frame === 0) { if (t > 0.62) continue; if (t < 0.12) band = Math.min(3, band + 1); }
     if (frame === 1) { if (t < 0.34) { band = Math.min(3, band + 1); if (band === 3 && ((x + y) & 1)) continue; } if (t < 0.12 && ((x + y) & 1)) continue; }
     if (frame === 2) { if (dep > 2.2 || t < 0.3) continue; if (Math.floor(th / 9) % 2 === 0 && t < 0.8) continue; band = Math.min(3, band + 2); }
@@ -20,11 +20,11 @@ function crescent({ w, h, ox, oy, Ro, tmax, shift, a0, a1, cols, frame, sparks =
   for (const [f, x, y, c] of sparks) if (f === frame) cv.set(x, y, c);
   return cv.grid();
 }
-const S1 = f => crescent({ w: 32, h: 48, ox: 4, oy: 24, Ro: 24, tmax: 7, shift: 9, a0: -64, a1: 62, cols: ['6', 'L', 'Y', 'o'], frame: f,
+const S1 = f => crescent({ w: 40, h: 60, ox: 4, oy: 30, Ro: 29, tmax: 9, shift: 11, a0: -64, a1: 62, cols: ['6', 'L', 'Y', 'o'], frame: f,
   sparks: [[0, 27, 30, '6'], [1, 23, 44, '6'], [1, 26, 41, 'L'], [2, 20, 46, 'Y'], [2, 29, 34, 'L']] });
-const S2 = f => flipV(crescent({ w: 32, h: 48, ox: 4, oy: 24, Ro: 23, tmax: 6, shift: 7, a0: -70, a1: 56, cols: ['6', 'L', 'Y', 'o'], frame: f,
+const S2 = f => flipV(crescent({ w: 42, h: 64, ox: 4, oy: 32, Ro: 32, tmax: 10, shift: 12, a0: -70, a1: 56, cols: ['6', 'L', 'Y', 'o'], frame: f,
   sparks: [[0, 26, 31, '6'], [1, 21, 44, '6'], [1, 27, 38, 'L'], [2, 18, 45, 'Y']] }));
-const S3 = f => crescent({ w: 40, h: 64, ox: 4, oy: 32, Ro: 31, tmax: 11, shift: 13, a0: -76, a1: 74, cols: ['6', 'L', 'o', 'E'], frame: f,
+const S3 = f => crescent({ w: 56, h: 88, ox: 4, oy: 44, Ro: 43, tmax: 17, shift: 19, a0: -76, a1: 74, cols: ['6', 'L', 'o', 'E'], frame: f,
   sparks: [[0, 34, 40, '6'], [0, 37, 36, 'L'], [1, 26, 61, '6'], [1, 31, 57, 'L'], [1, 37, 44, 'Y'], [1, 38, 30, 'L'], [2, 22, 62, 'o'], [2, 36, 50, 'Y'], [2, 38, 22, 'L'], [2, 30, 60, 'E']] });
 
 // ------------------------------------------------------------------ hit spark, poof, level-up
@@ -231,10 +231,40 @@ const orb = [
     ....bbbb....`),
 ];
 
+// ------------------------------------------------------------------ layered impact art (tier 1..3), anchored on the point of contact
+// Each burst is a bell-flower: long spikes at uneven angles around a white core, then an open ring of torn petals.
+function burst(size, spikes, f, R, seed) {
+  const cv = new Cv(size, size), c = (size - 1) / 2, h = i => { const v = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const dx = x - c, dy = y - c, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) / 6.2832 + 0.5; let best = 0;
+    for (let i = 0; i < spikes; i++) { const at = (i + (h(i) - 0.5) * 0.5) / spikes, len = c * (0.62 + 0.38 * h(i + 20)) * [0.62, 1, 1][f], da = Math.abs(((a - at + 1.5) % 1) - 0.5) * 6.2832, half = (f === 0 ? 0.5 : 0.36) * (1 - d / len) * (0.7 + h(i + 40) * 0.6) + (d < c * 0.2 ? 9 : 0); if (d < len && da < half) best = Math.max(best, 1 - d / len); }
+    if (!best) continue; if (f === 2 && d < c * 0.52) continue; if (f === 2 && ((x + y) & 1) && best < 0.2) continue;
+    const t = d / c; cv.set(x, y, f === 2 ? (best > 0.25 ? R[2] : R[3]) : t < 0.34 ? R[0] : t < 0.52 ? R[1] : best > 0.16 ? R[2] : R[3]); }
+  return cv.grid(); }
+const HOT = ['6', 'L', 'Y', 'o'], HOTTER = ['6', 'L', 'o', 'E'], COLD = ['6', 'F', 'f', 'B'];
+const burstSheet = (size, n, R, seed, ms) => ({ w: size, h: size, ax: size >> 1, ay: size >> 1, anims: { play: anim(ms, [0, 1, 2].map(f => burst(size, n, f, R, seed)), { loop: false }) } });
+// smear: the streak a blow leaves through its target, drawn pointing right
+function smear(len, th, f, R) { const cv = new Cv(len, th * 2 + 5), c = th + 2; for (let x = 0; x < len; x++) { const u = x / (len - 1), w = th * Math.pow(Math.sin(3.1416 * Math.pow(u, 1.5)), 0.8) * [1, 0.72, 0.36][f], lo = f === 2 ? 0.35 : f === 1 ? 0.12 : 0; if (u < lo) continue; for (let y = -Math.ceil(w); y <= Math.ceil(w); y++) { const e = Math.abs(y) / (w + 0.01); if (e > 1) continue; if (f && ((x >> 1) + y) % 3 === 0 && u < 0.5) continue; cv.set(x, c + y, e < 0.34 ? R[0] : e < 0.62 ? R[1] : e < 0.86 ? R[2] : R[3]); } } return cv.grid(); }
+const smearSheet = (len, th, R) => ({ w: len, h: th * 2 + 5, ax: Math.round(len * 0.42), ay: th + 2, anims: { play: anim(42, [0, 1, 2].map(f => smear(len, th, f, R)), { loop: false }) } });
+// lettering: bell-metal capitals. Letters swell toward the middle like a struck bell, lean, and carry a rim light and a cast shadow.
+Object.assign(FONT, { D: P(`XXXXX.\nXXXXXX\nXX..XX\nXX..XX\nXX..XX\nXX..XX\nXX..XX\nXXXXXX\nXXXXX.`), L: P(`XX....\nXX....\nXX....\nXX....\nXX....\nXX....\nXX....\nXXXXXX\nXXXXXX`), T: P(`XXXXXX\nXXXXXX\n..XX..\n..XX..\n..XX..\n..XX..\n..XX..\n..XX..\n..XX..`) });
+function bigWord(text, R, out, W, H) {
+  const cv = new Cv(W, H), base = new Cv(W, H), n = text.length, cell = 15; let x = 0; const xs = [...text].map(ch => { const o = x; x += ch === '!' ? 7 : (ch === 'M' || ch === 'W' ? 16 : 14); return o; }); const x0 = Math.round((W - x) / 2);
+  [...text].forEach((ch, i) => { const g = FONT[ch], gw = g[0].length, u = n > 1 ? i / (n - 1) * 2 - 1 : 0, hh = Math.round(20 + 7 * (1 - u * u)), ww = gw * 2 + (ch === '!' ? 1 : 0), yb = Math.round(H / 2 + 11 - (1 - u * u) * 1 + u * -3), dy = yb - hh;
+    for (let j = 0; j < hh; j++) for (let k = 0; k < ww; k++) { const sx = Math.min(gw - 1, Math.floor(k / ww * gw)), sy = Math.min(8, Math.floor(j / hh * 9)); if (g[sy][sx] !== 'X') continue; const lean = Math.round((hh - j) * 0.2), px = x0 + xs[i] + k + lean - 2, t = j / hh, up = sy === 0 || g[sy - 1][sx] !== 'X', lf = sx === 0 || g[sy][sx - 1] !== 'X'; base.set(px, dy + j, (up && Math.floor((j - 1) / hh * 9) !== sy) || (lf && k % 2 === 0 && Math.floor((k - 1) / ww * gw) !== sx) ? '6' : t < 0.4 ? R[0] : t < 0.72 ? R[1] : R[2]); } });
+  for (let y = 0; y < H; y++) for (let x2 = 0; x2 < W; x2++) if (base.get(x2, y) !== '.') for (let a = -2; a <= 2; a++) for (let b = -2; b <= 3; b++) if (Math.abs(a) + Math.abs(b) < 4) cv.set(x2 + a, y + b, out);
+  for (let y = 0; y < H; y++) for (let x2 = 0; x2 < W; x2++) if (base.get(x2, y) !== '.') cv.set(x2, y, base.get(x2, y)); return cv.grid(); }
+const big = (t, R, out, W = 96, H = 44) => ({ w: W, h: H, ax: W >> 1, ay: H >> 1, anims: { idle: still(bigWord(t, R, out, W, H)) } });
+// dust puff kicked up by heavy blows and dashes
+const dust = f => { const c = new Cv(20, 14), r = [3, 4, 3, 2][f], sp = [2, 5, 7, 8][f]; for (const [dx, dy, q] of [[-1, 0, 0], [1, 0, 0], [0, -0.6, 1]]) blob(c, Math.round(10 + dx * sp), Math.round(9 + dy * sp), Math.max(1, r - q), f > 1 ? '5' : '6', f > 1 ? '4' : '5'); return c.grid(); };
+
 export const SPRITES = {
-  slash1: { w: 32, h: 48, ax: 4, ay: 24, anims: { play: anim(40, [S1(0), S1(1), S1(2)], { loop: false }) } },
-  slash2: { w: 32, h: 48, ax: 4, ay: 24, anims: { play: anim(40, [S2(0), S2(1), S2(2)], { loop: false }) } },
-  slash3: { w: 40, h: 64, ax: 4, ay: 32, anims: { play: anim(50, [S3(0), S3(1), S3(2)], { loop: false }) } },
+  burst1: burstSheet(33, 7, HOT, 3, 42), burst2: burstSheet(49, 9, HOT, 8, 46), burst3: burstSheet(77, 12, HOTTER, 5, 54), burst_cold: burstSheet(49, 8, COLD, 4, 52),
+  smear1: smearSheet(46, 4, HOT), smear2: smearSheet(62, 5, HOT), smear3: smearSheet(92, 8, HOTTER),
+  dust: { w: 20, h: 14, ax: 10, ay: 11, anims: { play: anim(70, [0, 1, 2, 3].map(dust), { loop: false }) } },
+  big_dong: big('DONG!', ['L', 'Y', 'o'], 'n'), big_clang: big('CLANG!', ['L', 'o', 'E'], 'm', 104), big_thock: big('CRACK!', ['6', 'F', 'f'], 'u', 104), big_krong: big('KRONG!', ['6', 'L', 'Y'], 'n', 108),
+  slash1: { w: 40, h: 60, ax: 4, ay: 30, anims: { play: anim(40, [S1(0), S1(1), S1(2)], { loop: false }) } },
+  slash2: { w: 42, h: 64, ax: 4, ay: 32, anims: { play: anim(40, [S2(0), S2(1), S2(2)], { loop: false }) } },
+  slash3: { w: 56, h: 88, ax: 4, ay: 44, anims: { play: anim(50, [S3(0), S3(1), S3(2)], { loop: false }) } },
   hit_spark: { w: 16, h: 16, ax: 8, ay: 8, anims: { play: anim(45, hit_spark, { loop: false }) } },
   poof: { w: 24, h: 24, ax: 12, ay: 14, anims: { play: anim(70, poof, { loop: false }) } },
   ember: { w: 10, h: 10, ax: 5, ay: 9, anims: { idle: anim(180, ember) } },

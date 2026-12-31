@@ -5,6 +5,7 @@ import { gen, over, overPart, rnd, mod, P, PW } from './envlib.mjs';
 import { PROPS } from './ch1_props.mjs';
 import { MOBS } from './ch1_mobs.mjs';
 import { BOSS } from './ch1_boss.mjs';
+import { CH1_SET } from './setpieces.mjs';
 
 // ---- wet stone flags: 16x8 slabs in a running bond, broken joints, a couple of wet glints
 function court(seed) {
@@ -153,7 +154,13 @@ const ARCH = gen((x, y) => {
   return 'k';
 });
 
+// ---- terrace ledge (the engine paints the real face; this grid is the fallback) and steps between terraces
+const LEDGE = gen((x, y) => (y % 7 === 6 || (x + (Math.floor(y / 7) & 1) * 7) % 14 === 13) ? 'k' : y % 7 === 0 ? 'H' : 'c');
+const STEPS = gen((x, y) => { const v = y % 5; return v === 0 ? '5' : v === 1 ? (rnd(x, y, 41) < 0.12 ? 'F' : '4') : v === 2 ? 'J' : v === 3 ? 'H' : 'c'; });
+
 export const TILES = { ch1: {
+  's': { name: 'steps', solid: false, grid: STEPS },
+  'T': { name: 'terrace_ledge', solid: true, grid: LEDGE },
   '.': { name: 'court_floor', solid: false, grid: COURT, variants: [COURT2, COURT3] },
   ',': { name: 'court_floor_frost', solid: false, grid: COURT_FROST },
   ':': { name: 'court_tile', solid: false, grid: COURT_TILE },
@@ -169,4 +176,4 @@ export const TILES = { ch1: {
   'v': { name: 'wall_window', solid: true, grid: WALL_WINDOW },
   'D': { name: 'archway', solid: false, grid: ARCH },
 } };
-export const SPRITES = { ...PROPS, ...MOBS, ...BOSS };
+export const SPRITES = { ...PROPS, ...CH1_SET, ...MOBS, ...BOSS };

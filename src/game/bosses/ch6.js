@@ -88,7 +88,7 @@ function* breathBack(boss, api) {
 /** Slam the half of the floor on side `s` (1 = right, -1 = left). The lamps on the other side burn gold: stand there. */
 function* slamSide(boss, api, s, delay) {
   const a = api.arena(), edge = s > 0 ? a.x + a.w + 16 - boss.x : boss.x - a.x + 84;       // reaches the rim (and the entrance bay)
-  const lit = LAMPS[s > 0 ? 'left' : 'right'].map(([x, y]) => api.prop('c6_lamp', x, y, { nosolid: true, anim: 'lit' }));
+  const lit = LAMPS[s > 0 ? 'left' : 'right'].map(([x, y]) => api.prop('c6_lamp', x, y, { nosolid: true, anim: 'lit', light: 34 }));
   const z = api.line({ x: boss.x, y: a.cy, angle: s > 0 ? 0 : Math.PI, len: edge, width: a.h + 32, dmg: api.dmg('flipper_sweep'), delay });
   boss.face = s;
   for (const l of lit) api.burst(l.x, l.y - 34, 6, GOLD, { min: 15, max: 60, g: -50, life: 700 });
@@ -146,6 +146,21 @@ function* onPhase(boss, api, idx) {
   while (t < 900) { t += yield; api.setDark(0.5 + (to - 0.5) * Math.min(1, t / 900)); }
 }
 
+/** Settled: the dark draws back at once; at the line "Emberwake catches" the drowned lamps light in turn and the floor is bright. */
+const CATCH_LINE = 4;                                             // index in chapter 6 bossDefeat
+function* onSettle(boss, api) {
+  yield* api.easeDark(0.5, 900);
+  while (api.settleLine() < CATCH_LINE) yield;
+  api.sfx('bell'); api.burst(boss.x, boss.y - 44, 40, GOLD, { min: 40, max: 170, up: 40, g: -40, life: 1100, big: 0.7 });
+  const lamps = api.props('c6_lamp').sort((a, b) => Math.hypot(a.x - boss.x, a.y - boss.y) - Math.hypot(b.x - boss.x, b.y - boss.y));
+  for (const l of lamps) {
+    l.anim = 'lit'; l.light = 40; api.burst(l.x, l.y - 34, 8, GOLD, { min: 15, max: 60, g: -50, life: 700 });
+    yield* api.easeDark(Math.max(0, 0.5 - 0.5 * (lamps.indexOf(l) + 1) / lamps.length), 260);
+  }
+  const rode = api.props('c6_rode')[0]; let t = 0;
+  while (rode) { t += yield; if (t > 120) { t = 0; api.burst(rode.x, rode.y - 8, 2, GOLD, { angle: -Math.PI / 2, spread: 0.2, min: 60, max: 130, g: -40, life: 900, big: 0.6 }); } }   // light runs up the Rode
+}
+
 export default {
   id: 'old_fathom', name: 'Old Fathom', sprite: 'old_fathom', hp: 42500, rad: 28, hw: 18,
   phases: [
@@ -153,5 +168,5 @@ export default {
     { until: 0, patterns: ['tollLong', 'breathBack', 'sweepBoth', 'pools'] },
   ],
   patterns: { toll, tollLong, breath, breathBack, sweep, sweepBoth, pools },
-  onPhase,
+  onPhase, onSettle,
 };
