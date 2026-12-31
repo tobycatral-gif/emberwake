@@ -35,7 +35,7 @@ function* gale(boss, api) { yield* gusts(boss, api, 3); }
 
 // ---------------------------------------------------------------- Dive
 function shadowProp(api, x, y) {
-  const s = api.prop('mournsail', x / T, y / T, { anim: 'shadow', nosolid: true }); s.sortBias = -4000; s.x = x; s.y = y; return s;
+  const s = api.prop('mournsail', x / T, y / T, { anim: 'shadow', nosolid: true }); s.sortBias = -4000; s.alpha = 0.4; s.x = x; s.y = y; return s;
 }
 function* dives(boss, api, times, decoys) {
   const a = api.arena(); let shades = [];
@@ -85,8 +85,8 @@ function* stepBack(boss, api) {                    // darts need room to spread:
   const a = api.arena(), p = api.player(), d = Math.hypot(p.x - boss.x, p.y - boss.y) || 1; if (d > 60) return;
   const s = p.x < a.cx ? 1 : -1, g = inside(a, p.x + s * 72, clamp(boss.y, p.y - 30, p.y + 30)); yield* api.moveTo(boss, g.x, g.y, 110);
 }
-function* darts(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.wait(500); }
-function* dartsTwice(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.hold(250); yield* volley(boss, api, 0.5, 650); yield* api.wait(800); }
+function* darts(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.wait(250); }
+function* dartsTwice(boss, api) { yield* stepBack(boss, api); yield* volley(boss, api, 0, 800); yield* api.hold(250); yield* volley(boss, api, 0.5, 650); yield* api.wait(300); }
 
 // ---------------------------------------------------------------- Anchors (phase 2)
 /** Is Kes standing where a solid piece would appear? Then the piece stays decoration, so nobody is ever pinned. */

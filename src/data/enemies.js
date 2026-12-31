@@ -179,7 +179,7 @@ export const BOSSES = {
     name: 'Coldforge', chapter: 4, hp: 26500, atk: 92, def: 14, xp: 2735, ember: 70, coins: 300,
     contactDmg: 60, phase2At: 0.5, phase2SpeedMult: 1.12,
     patternDmg: { hammer_ring: 90, pour: 122, spark_rain: 64, blue_fire: 40, gust: 0 },
-    params: { lanes: 3, blueFireSlowMult: 0.6, blueFireSlowMs: 1200, gustPushDist: 40, ringPairGapMs: 600 },
+    params: { lanes: 3, blueFireSlowMult: 0.6, blueFireSlowMs: 1200, gustPushDist: 40, ringPairGapMs: 1100 },
   },
   mournsail: {
     name: 'Mournsail', chapter: 5, hp: 36500, atk: 120, def: 8, xp: 3880, ember: 80, coins: 420,

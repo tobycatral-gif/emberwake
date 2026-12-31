@@ -1,22 +1,46 @@
 - [audio] New tracks in `src/data/music.js`: `hollow2`..`hollow6`, `finalboss`, `ending`. No tracker change is needed.
+  - **DONE**: nothing needed.
 - [audio] `src/data/maps/ch2.js`, `ch4.js`, `ch6.js`: every `music: "hollow1"` becomes `"hollow2"`, `"hollow4"`, `"hollow6"` (all maps in the file). New `ch3.js` / `ch5.js` maps use `"hollow3"` / `"hollow5"`. `docs/CHAPTER_GUIDE.md` line 24 shows `music: "hollow1"` in its ch2 example; change it to `"hollow2"`.
+  - **DONE**: chapters 2-6 use hollow2-hollow6 (maps and generators); guide fixed.
 - [audio] `src/game/quest.js`, `runTrigger`, `bossIntro`: change `audio.music('boss')` to `audio.music(n === 6 ? 'finalboss' : 'boss')` (`n` is already in scope there). Chapters 1-5 keep `boss`.
+  - **DONE** (was already in).
 - [audio] `src/game/states/ending.js`, `enter()`: change `audio.music('victory')` to `audio.music('ending')`.
+  - **DONE** (was already in).
 - [audio] `tools/smoke.mjs`, music loop-length check: add the seven new names to the `['title', 'town', 'hollow1', 'boss', 'victory']` list.
+  - **DONE** (was already in).
 - [ch6] `src/game/world.js` drawDark: only Kes, lit waylamps and circle zones cut the darkness. Please honour an optional prop field `light: <px>` so lit `c6_lamp` props glow as real beacons (at dark 0.85 they only show as dim gold dots).
+  - **DEFERRED** to the world.js owners: tested patch in docs/WORLD_PATCHES.md; map data ready.
 - [ch6] `c6_odile_kneel` in ch6_c keeps her gold lantern lit after the midpoint, where she puts it out. Please add a prop field such as `animAfter: { flag: "mid6", anim: "dark" }`.
+  - **DEFERRED** to the world.js owners: tested patch in docs/WORLD_PATCHES.md; map data ready.
 - [ch6] `src/game/quest.js` continueGame: a save whose map is `ch6_boss` resumes in `ch6_b`, because `_boss` is replaced by `_b`. Chapter 6 has a third area, so prefer `_c` when that map exists. Found by reading the code, not reproduced.
+  - **DONE**: reproduced (landed at the start of ch6_b), fixed, checked for chapters 1, 5, 6; smoke covers it.
 - [ch6] `tools/bot.mjs` fights chapter 6 in Chapter 1 gear with no lantern parts, has no answer to `ring` zones, and flees sideways (never out) from half-arena `line` zones, so it loses to Old Fathom. Equip `EXPECTED_GEAR[chapter]`, dash through rings, and leave wide lines along their angle.
+  - **DONE**: 3/3 wins at level 29, about 138 s.
 - [ending] No dead end and no errors: defeat, outro, 18 ENDING lines, credits, title, Continue (town, Tender) all work, and all text fits. The items below are polish.
+  - **NOTED**.
 - [ending] Boss scripts have no hook when the keeper settles, so the arena stays dark while the text says "Emberwake catches. Light runs up the Rode". Please add an optional `onSettle(boss, api)` (chapter 6 would raise the light and set the lamps to `lit`).
+  - **DONE**: `onSettle(boss, api)`; chapter 6 lights the lamps on that line.
 - [ending] The ENDING lines play over a plain dark screen with sparks. A lit-town backdrop would suit the epilogue. The outro on the stair also plays over bright daytime town, and Odile is not visible there.
+  - **DONE**: src/game/states/scenes.js (Saltern relit; the stair, with Odile, for the outro).
 - [ending] The 18 lines can only be skipped one press at a time. Please let Esc / hold skip the whole ENDING, and show a small "Enter: skip" hint during credits (Enter already skips them after 1.5 s).
+  - **DONE**: Esc or a long press skips all, with an on-screen prompt.
 - [ending] Credits list role names with nobody credited under them, and "The end." stands alone for about 9 s before the title returns. Shorten it, or show a prompt.
+  - **DONE**: one screen, waits for a press, prompt always visible.
 - [ending] After the ending, townsfolk still say their pre-finale lines ("They'll all want lighting again after"), and the "The bells are quiet." toast stacks three times at the Hollow door. Please add post-game lines and toast once.
+  - **DONE**: `POSTGAME` lines, Odile on the jetty, one toast.
 - [ch3] `src/game/world.js`, `drawGroundFx`: slowing pools are drawn as an ellipse (`r` by `0.7 * r`), but `player.js` slows inside a full circle of `r`, so the floor above and below a puddle slows Kes without showing ink. Draw the full circle, or test the ellipse.
+  - **DONE** in player.js: Kes is slowed only inside the drawn ellipse.
 - [ch2] [ch3] `tools/bot.mjs` fights in starting gear and without earlier skills or lantern parts, which is a sure loss from chapter 2 on. `tools/mapgen/bossbot.mjs` wraps it with EXPECTED_GEAR, parts and skills; consider folding that in.
+  - **DONE**: folded into tools/bot.mjs (`--gear start` for the old kit).
 - [ch4] `makeRoller` in `src/game/quest.js` always draws `foam_roller`. A `hazards[].sprite` field would let the Cinder Vaults run a coal cart (`c4_coal_cart`) along its `t` rails; the maps leave this out for now.
+  - **DONE**: optional `hazards[].sprite`; no map uses it yet.
 - [ch4] `BOSSES.coldforge.params.ringPairGapMs` is 600, but the dash cooldown is 800 ms, so the second ring could not be dashed. `bosses/ch4.js` adds 500 ms (`RING_EXTRA`); if the data moves to 1100, set `RING_EXTRA` to 0.
+  - **DONE**: data is 1100, `RING_EXTRA` removed; same timing as before.
 - [ch5] Props have no `alpha`: Mournsail's ground shadows are drawn solid instead of the 0.4 asked for in ART_KEY_CH5.md. Please honour `prop.alpha` in `World.draw`; then set it in `shadowProp` in `bosses/ch5.js`.
+  - **DEFERRED** to the world.js owners: patch in docs/WORLD_PATCHES.md; `shadowProp` already sets it.
 - [ch5] `bosses/ch5.js` uses fields the guide does not list: `boss.z`, `boss.hidden`, `boss.invuln`, `boss.passable`, `prop.x / y / sortBias`. Please document them or keep them stable.
+  - **DONE**: documented in CHAPTER_GUIDE.md section 4.
 - [ch5] There is no feather projectile, so Feather Darts use the shared `quill` sprite.
+  - **DEFERRED**: needs a new sprite from the art team.
+- [ch3] Settling now eases `dark` back to the map's value in 1 s and clears `pools` (line removed by the chapter 3 team after the fix).
+  - **DONE**: checked in ch3_boss.

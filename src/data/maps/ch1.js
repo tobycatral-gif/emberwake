@@ -416,7 +416,7 @@ export const MAPS = {
       { t: "pump", x: 46.05, y: 22.95 },
       { t: "bucket", x: 37.4, y: 29.6 },
       { t: "bucket", x: 44, y: 37.85 },
-      { t: "barrel", x: 37.09, y: 26.59 },
+      { t: "barrel", x: 37.51, y: 26.61 },
       { t: "barrel", x: 43.95, y: 37.4 },
       { t: "basket", x: 54.42, y: 13.82 },
       { t: "barrel", x: 50.6, y: 6.6 },

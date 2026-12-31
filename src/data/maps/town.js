@@ -71,7 +71,7 @@ export const MAPS = {
       { t: "tree", x: 6.6, y: 23.4 },
       { t: "tree", x: 34, y: 24.4 },
       { t: "tree", x: 10.72, y: 22.85 },
-      { t: "net_rack", x: 28, y: 25.4 },
+      { t: "net_rack", x: 31.82, y: 25.82 },
       { t: "net_rack", x: 36, y: 20.4 },
       { t: "fish_crates", x: 30.6, y: 24 },
       { t: "fish_crates", x: 24.8, y: 23.6 },

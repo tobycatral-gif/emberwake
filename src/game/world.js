@@ -86,6 +86,9 @@ export class World {
   /** Move an actor (feet at a.x, a.y) by (dx, dy) with sliding. Returns { hitX, hitY }. */
   move(a, dx, dy, fly) {
     const hw = a.hw || 5, hh = 3, res = { hitX: false, hitY: false };
+    if (this.terrain && !this.placed && a === G.player) {      // a save made on an older version of this map may stand over water now
+      this.placed = true; if (this.blocked(a.x, a.y - 3, hw, hh, false)) { a.x = this.def.start.x * TILE + 8; a.y = this.def.start.y * TILE + 12; }
+    }
     const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4));
     for (let i = 0; i < steps; i++) {
       const sx = dx / steps, sy = dy / steps;

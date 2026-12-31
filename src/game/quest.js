@@ -93,7 +93,7 @@ function makeWaylamp(l, w) {
   return o;
 }
 function makeRoller(h) {
-  const sh = sprite('foam_roller');
+  const sh = sprite(h.sprite || 'foam_roller');
   const ax = h.x * TILE + 8, ay = h.y * TILE + 12, bx = h.tx * TILE + 8, by = h.ty * TILE + 12;
   return { hazard: true, lane: true, ax, ay, bx, by, x: ax, y: ay, k: 0, dir: 1, pause: 0, speed: h.speed || 46, atk: h.atk || 12, sh,
     update(dt, world, pl) {

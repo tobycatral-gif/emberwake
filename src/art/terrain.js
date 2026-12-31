@@ -43,7 +43,7 @@ export const TERRAIN = {
     pool: { deep: 'c', mid: 'C', edge: 'q', bank: 7 },
     bridge: { light: 't', mid: 'M', dark: 'W', outline: 'n', shadow: 'u', rime: 'F' },
     sea: { top: [40, 124, 134], mid: [24, 88, 104], deep: [16, 58, 78], glint: 'f', foam: 'F', haze: 0.3, roofs: { wall: '4', wallDark: '3', colors: ['3', 'c', 'b', '3', 'H'], edge: 'F', outline: '0', stone: 'H', sail: '5' } },
-    light: { ambient: '#c6d0f2', warm: '#fff0dc', glow: [66, 30, 2], props: { washhouse_a: [-16, -16, 52, 14], washhouse_b: [8, -16, 52, 14], boiler: [-1, -13, 66, 20], hook_lamp: [3, -25, 62, 16], lamp_mast: [0, -52, 84, 22], tide_arch: [0, -34, 60, 16], brazier: [0, -16, 64, 18], tinpenny_bell: [0, -20, 70, 16], waylamp: [0, -24, 74, 18], warm_spring: [0, -8, 70, 18], lantern_float: [0, -6, 34, 12] } },
+    light: { ambient: '#c6d0f2', warm: '#fff0dc', glow: [80, 36, 0], props: { washhouse_a: [-16, -16, 52, 14], washhouse_b: [8, -16, 52, 14], boiler: [-1, -13, 66, 20], hook_lamp: [3, -25, 62, 16], lamp_mast: [0, -52, 84, 22], tide_arch: [0, -34, 60, 16], brazier: [0, -16, 64, 18], tinpenny_bell: [0, -20, 70, 16], waylamp: [0, -24, 74, 18], warm_spring: [0, -8, 70, 18], lantern_float: [0, -6, 34, 12] } },
     decals: [PEBBLES, CRACK, SUDS, SUDS2, PEG, PETAL, BUBBLE, MOSS_C, D(DRAIN.grid.join('\n')), SOAP, WETSPOT, LINT, SUDS, CRACK, MOSS_C, PETAL], decalDensity: 0.27,
     shore: [ROCK, ROCK2, REEDS_F, PILE, ROCK], spout: SPOUT_C,
   },

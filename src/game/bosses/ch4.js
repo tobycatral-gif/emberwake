@@ -5,7 +5,7 @@
 // The arena (ch4_boss) is 20 tiles wide: lanes of six tiles under the sluices, with one-tile ember grates between them.
 // The grates and at least one whole lane are always dry. Damage numbers: BOSSES.coldforge in src/data/enemies.js.
 const T = 16, LANES = [7, 14, 21], LANE_W = 96;          // lane centres in tiles from the map's left edge
-const RING_EXTRA = 500;                                   // the dash needs 800 ms to come back, so the second ring must follow later than that
+// params.ringPairGapMs (1100) is longer than the 800 ms dash cooldown, so the second ring can be dashed too
 const FIRE = ['#93d4ff', '#4a7fe0', '#fdfbf0'], BRONZE = '#4a7fe0';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -27,7 +27,7 @@ function* slamRings(boss, api, count) {
   while (!z.fired) yield;
   api.anim(boss, 'atk1'); api.shake(4, 260);
   for (let i = 0; i < count; i++) {
-    if (i) { api.anim(boss, 'tell1'); yield* api.hold(api.param('ringPairGapMs', 600) + RING_EXTRA); api.anim(boss, 'atk1'); api.sfx('slam'); api.shake(3, 200); api.burst(hx, hy, 12, FIRE, { min: 40, max: 120, up: 30 }); }
+    if (i) { api.anim(boss, 'tell1'); yield* api.hold(api.param('ringPairGapMs', 1100)); api.anim(boss, 'atk1'); api.sfx('slam'); api.shake(3, 200); api.burst(hx, hy, 12, FIRE, { min: 40, max: 120, up: 30 }); }
     api.ring({ x: hx, y: hy, r: 6, speed: 112, width: 8, maxR: 300, dmg: api.dmg('hammer_ring'), slow: count > 1 ? blue(api) : null });
   }
   yield* api.wait(900);

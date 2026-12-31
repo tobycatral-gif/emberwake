@@ -33,7 +33,7 @@ ch2_a: {
   waylamps: [ { id:"ch2_door", x:9, y:31, label:"The Hollow door" },          // heal + save + wake point; t:"waylamp" (default)
               { id:"ch2_pre", x:46, y:4, t:"warm_spring", label:"..." } ],    // or any prop sprite (always lit)
   signs:  [ { x:8, y:22, text:"One or two short lines." } ],                   // text pops up when Kes stands next to it
-  hazards: [ { t:"roller", x:15, y:13.25, tx:22, ty:13.25, speed:44, atk:12 } ],  // moving hazard between two tile points
+  hazards: [ { t:"roller", x:15, y:13.25, tx:22, ty:13.25, speed:44, atk:12 } ],  // moving hazard between two tile points; optional sprite:"c4_coal_cart" (default foam_roller)
   npcs:   [ { id:"shop", x:11, y:15 } ],       // town only
   exits:  [ { x:49, y:9, w:1, h:3, to:"ch2_b", tx:2, ty:18, face:"right" } ],  // to:"town" returns to the Lamp Quarter (tx 20, ty 7)
   triggers: [ { id:"mid", x:3, y:16, w:2, h:4, once:true, run:"midpoint" } ],
@@ -103,6 +103,10 @@ Other calls:
   to the map's own `dark` in 1 s; with it, the script owns the light. Pools always clear. Example: `src/game/bosses/ch6.js`
 - `api.setDark(0..1)`, `api.shake(px, ms)`, `api.sfx(name)`, `api.burst(x, y, n, colors, opts)`
 - `api.cancelable(tag)`: Tollring sets `boss.flags.cancelled = true` when the skill's `cancels` list contains `tag`
+
+Fields a boss script may set directly (stable): `boss.z` (height in px, the shadow stays on the ground), `boss.hidden` (not drawn), `boss.invuln`,
+`boss.passable` (Kes can walk through; reset after each pattern), `boss.telling` (blink). On a prop from `api.prop`: `x`, `y` (world px), `sortBias`
+(negative = drawn earlier), `dy`, `anim`, `hidden`, `alpha` and `light` (both need docs/WORLD_PATCHES.md). Undo them in a `finally` block.
 
 Boss sprite anims used: `idle`, `move`, `tell1..3`, `atk1..3`, `hurt`, `phase`, `dead`; optional `hide` (falls back to `atk3`) and `stun` (falls back to `hurt`).
 Rules that reviewers check: every attack is marked on the ground before it hits, the marker matches the hit area, and each big pattern leaves an opening.
