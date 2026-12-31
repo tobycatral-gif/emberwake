@@ -5,7 +5,7 @@
 // neighbours are read (1 = this ground, 0 = not), blended and cut at a threshold with seeded noise. That yields every edge,
 // corner, inner corner and diagonal without index tables, and no two edges repeat. The painter then dresses the cut:
 // kerb, frayed stones, bank, foam line, or a wall face with a real drop.
-import { W, H, TILE, bake, hexRgb, pal } from '../engine/gfx.js';
+import { VW as W, VMAX, H, TILE, bake, hexRgb, pal } from '../engine/gfx.js';
 
 const VOID = 0, LAND = 1, POOL = 2, LEDGE = 3;
 export function hash(x, y, s = 0) { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -298,7 +298,7 @@ const rgb0 = h => hexRgb(h);
 // ------------------------------------------------------------------------------------------------ backdrop: tide, lower roofs, far lamps
 export const PAR = 0.72;       // backdrop scroll speed relative to the ground
 function* paintBackdrop(world, R) {
-  const B = R.sea, bw = Math.ceil(W + Math.max(0, world.pw - W) * PAR) + 8, bh = Math.ceil(H + Math.max(0, world.ph - H) * PAR) + 8, cv = canvas(bw, bh), x = cv.getContext('2d'), im = x.createImageData(bw, bh), D = im.data, sd = (R.seed || 1) * 7;
+  const B = R.sea, bw = Math.ceil(VMAX + Math.max(0, world.pw - VMAX) * PAR) + 8, bh = Math.ceil(H + Math.max(0, world.ph - H) * PAR) + 8, cv = canvas(bw, bh), x = cv.getContext('2d'), im = x.createImageData(bw, bh), D = im.data, sd = (R.seed || 1) * 7;
   const top = rgb(B.top), mid = rgb(B.mid), deep = rgb(B.deep), hi = rgb(B.glint);
   for (let j = 0, k = 0; j < bh; j++) { if ((j & 15) === 0) yield; for (let i = 0; i < bw; i++, k += 4) {
     const n = noise(i, j * 1.9, 60, sd) * 0.65 + noise(i, j * 2.4, 21, sd + 1) * 0.35, v = Math.floor((n * 1.25 - 0.12) * 5 + BAYER[(i & 3) + (j & 3) * 4]) / 5; let c = v > 0.5 ? mix(mid, top, Math.min(1, (v - 0.5) * 2)) : mix(deep, mid, Math.max(0, v * 2));

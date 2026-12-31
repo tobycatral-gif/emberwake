@@ -71,7 +71,7 @@ export default { id:"coppertub", name:"Coppertub", sprite:"coppertub", hp:...,
 All damage zones draw a ground marker for their `delay` before hitting (minimum 500ms for bosses).
 
 ## Engine rules (from research; engineer must meet them)
-400x240 buffer, whole-number device-pixel scaling, `image-rendering: pixelated`, smoothing off, fixed 60Hz step,
+Buffer 240 high and 400 to 520 wide (menus and dialogue use the centred 400 px column `W`, the world uses `VW`), whole-number device-pixel scaling, `image-rendering: pixelated`, smoothing off, fixed 60Hz step,
 draw at round(world) - round(camera), depth sort by feet Y, ground shadows, hit-stop/flash/knockback/particles/damage numbers/sfx on the same frame.
 Bitmap font drawn from code (7px caps for sentences). No DOM text inside the game view.
 

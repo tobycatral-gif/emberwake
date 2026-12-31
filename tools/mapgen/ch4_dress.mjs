@@ -29,7 +29,7 @@ export function dress(A, B, C, P) {
     tipple 17,3; smithy 22,3; hook_lamp 14,3.2;
     furnace 22.6,7.4; ice 13.2,9; hook_lamp 25.4,9; brazier 13.8,6.4; coal_heap 23.4,11; ingots 21.4,11.4; anvil 14,11; tools 12.8,7.6;
     tipple 5,34.8; hook_lamp 7,34.8;
-    lungs 7.4,37.6; hook_lamp 10,38.4 18.6,38.6 11.4,44.6; coal_heap 5,43.6; crane 13,44.4; brazier 5.6,40; ice 18.8,43.4; ice_b 6.4,38.4; quench 9.4,44.6; ingots 7,44.8; anvil 16.8,44.4; crucible 16.6,36.6;
+    lungs 7.4,37.6; hook_lamp 10,37.8 18.6,38.6 11.4,44.6; coal_heap 5,43.6; crane 13,44.4; brazier 5.6,40; ice 8,46.4; ice_b 6.4,38.4; quench 9.4,44.6; ingots 7,44.8; anvil 16.8,44.4; crucible 16.6,36.6;
     foundry 30.4,35.2; smithy 36.8,35.2; hook_lamp 33.6,35.4 27,35.4;
     brazier 28.4,39 36,39; hook_lamp 40,40.2 31.6,44.4; coal_heap 28.6,44; tools 34.6,44.2; ingots 30,45; crucible 32.4,38.6; valve 30.2,38.8; quench 33.2,44.8;
     hook_lamp 48.4,36 54,36.6; ice 46.8,36.4; ingots 47.6,35.4; coal_heap 53.6,34.6; brazier 50.4,34.8;

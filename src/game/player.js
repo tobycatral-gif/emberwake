@@ -40,7 +40,7 @@ export class Player {
     // ---- dash
     if (this.dash) {
       const d = this.dash; const step = d.speed * dt / 1000;
-      const r = world.move(this, d.dx * step, d.dy * step);
+      world.walk(this, d.dx * step, d.dy * step);
       d.t += dt; d.ghostT -= dt;
       if (d.ghostT <= 0) { d.ghostT = 40; const fr = this.frameInfo(); world.ghosts.push({ sheet: this.sh, anim: fr.name, frame: fr.idx, flip: false, x: this.x, y: this.y, life: 160, sortBias: -1 }); }
       if (d.trail) d.trail(this, world);
@@ -72,7 +72,7 @@ export class Player {
       let spd = st.spd * (this.slow ? this.slow.mult : 1);
       // puddles are drawn as an ellipse 0.7 as tall as wide; slow only on the ink you can see
       for (const p of world.pools) if (p.slow && Math.hypot(this.x - p.x, (this.y - p.y) / 0.7) < p.r) { spd *= p.slow; break; }
-      world.move(this, ax.x * spd * dt / 1000, ax.y * spd * dt / 1000);
+      world.walk(this, ax.x * spd * dt / 1000, ax.y * spd * dt / 1000);
       this.setFacing(ax);
       this.setAnim('walk_' + this.face);
       this.stepT += dt;

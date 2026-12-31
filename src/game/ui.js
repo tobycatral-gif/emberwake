@@ -2,7 +2,7 @@
 // Look follows docs/ART.md: bronze lantern frame around blue glass (menus) or paper (dialogue).
 import { A, sprite } from './assets.js';
 import { G, stats, itemCount, chapterScript } from './game.js';
-import { W, H, bake, nine, drawSprite, rect, frame, disc } from '../engine/gfx.js';
+import { W, H, VW, VX, edges, bake, nine, drawSprite, rect, frame, disc } from '../engine/gfx.js';
 import { text, measure, wrap, fit, FONT5, FONT7 } from '../engine/font.js';
 import { input } from '../engine/input.js';
 
@@ -19,6 +19,13 @@ export function panel(ctx, x, y, w, h, style = 'glass') {
   if (s && w >= 16 && h >= 16) { nine(ctx, img(style === 'paper' ? 'panel_paper' : 'panel'), x, y, w, h, s.slice || 8); return; }
   rect(ctx, x, y, w, h, C.ink); rect(ctx, x + 1, y + 1, w - 2, h - 2, C.bronze); rect(ctx, x + 2, y + 2, w - 4, h - 4, C.ink);
   rect(ctx, x + 3, y + 3, w - 6, h - 6, style === 'paper' ? C.paper : C.blue);
+}
+let weave = null;
+/** Behind full-screen menus: dark water with faint ripples, so the margins of a wide screen are not empty. */
+export function menuBack(ctx) {
+  if (!weave) { weave = document.createElement('canvas'); weave.width = 32; weave.height = 16; const x = weave.getContext('2d'); rect(x, 0, 0, 32, 16, C.ink);
+    for (const [ox, oy] of [[0, 3], [16, 11]]) [[2, 1, 2], [4, 0, 6], [10, 1, 2], [12, 2, 3]].forEach(([a, b, n]) => rect(x, ox + a, oy + b, n, 1, C.navy)); }
+  for (let y = 0; y < H; y += 16) for (let x = -VX - ((-VX % 32) + 32) % 32; x < W + VX; x += 32) ctx.drawImage(weave, x, y);
 }
 /** Small dark chip behind HUD text. */
 export function chip(ctx, x, y, w, h, alpha = 0.6) { ctx.globalAlpha = alpha; rect(ctx, x + 1, y, w - 2, h, C.ink); rect(ctx, x, y + 1, w, h - 2, C.ink); ctx.globalAlpha = 1; }
@@ -108,7 +115,8 @@ function slot(ctx, x, y) { rect(ctx, x - 2, y - 2, 20, 20, C.ink); rect(ctx, x -
 
 export function drawHud(ctx, pl, world, o = {}) {
   const pd = G.pd, st = pl.st, t = G.time, B = A.BALANCE;
-  // vitals, top-left
+  // vitals, top-left. The corners follow the edges of the view; the boss bar, banners and toasts stay centred.
+  const E = edges(); ctx.save(); ctx.translate(E.l, 0);
   chip(ctx, 2, 2, 112, 24, 0.45);
   const hi = A.sprites.icon_heart, fi = A.sprites.icon_flame;
   if (hi) ctx.drawImage(img('icon_heart'), 4, 4); if (fi) ctx.drawImage(img('icon_flame'), 4, 15);
@@ -126,8 +134,9 @@ export function drawHud(ctx, pl, world, o = {}) {
     chip(ctx, 2, 28, Math.max(...ls.map(l => measure(l))) + 12, 1 + ls.length * 10, 0.4); rect(ctx, 5, 32, 3, 3, C.gold);
     ls.forEach((l, i) => text(ctx, l, 10, 30 + i * 10, { color: C.white, outline: C.ink }));
   }
+  ctx.restore();
   // skill + quick item, top-right
-  const sx = W - 46, qx = W - 22, sy = 5;
+  const sx = E.r - 46, qx = E.r - 22, sy = 5;
   slot(ctx, sx, sy);
   if (pd.skill && A.SKILLS[pd.skill]) {
     const sk = A.SKILLS[pd.skill], cd = pl.cds[pd.skill] || 0;
@@ -151,8 +160,8 @@ export function drawHud(ctx, pl, world, o = {}) {
   if (!input.touchSeen) { text(ctx, 'K', sx + 8, sy + 20, { font: FONT5, color: C.pale, outline: C.ink, align: 'center' }); text(ctx, 'H', qx + 8, sy + 20, { font: FONT5, color: C.pale, outline: C.ink, align: 'center' }); }
   // XP strip along the bottom edge
   const need = B.xpForLevel(pd.level), xf = isFinite(need) ? pd.xp / need : 1;
-  rect(ctx, 0, H - 3, W, 3, C.ink); rect(ctx, 0, H - 2, W, 2, C.navy);
-  const xw = Math.round(W * xf); if (xw > 0) { rect(ctx, 0, H - 2, xw, 2, C.blueL); rect(ctx, 0, H - 2, xw, 1, C.frost); }
+  rect(ctx, -VX, H - 3, VW, 3, C.ink); rect(ctx, -VX, H - 2, VW, 2, C.navy);
+  const xw = Math.round(VW * xf); if (xw > 0) { rect(ctx, -VX, H - 2, xw, 2, C.blueL); rect(ctx, -VX, H - 2, xw, 1, C.frost); }
   // boss bar
   const b = world.boss;
   if (b && (b.active || (b.dead && b.deadT < 1200))) {

@@ -6,15 +6,15 @@ import { Cv, P, PW, ell, ball, stamp, anim, rnd, mod, prop, put, seg, limb, rime
 
 // =================================================================== BLOTLING (swarm)
 // A tipped-over inkwell: square slate glass lying on its side, brass collar pointing BACK (left) with ink jagging out of it,
-// a round paper label for its one eye, and three steel pen nibs for legs.
+// a round paper label for its one eye, and three thin steel pen nibs for legs.
 const WELL = PW(10, `
   .00000000.
   0FF5433320
-  04.....320
-  03.....210
-  03.....210
-  03.....210
-  02.....110
+  0422222320
+  0322222210
+  0322222210
+  0322222210
+  0222222110
   0222211110
   .00000000.`);
 const COLLAR = PW(3, `
@@ -29,7 +29,7 @@ const LABEL = {
   mad:  PW(5, '.000.\nT000T\nTT60T\nTT00T\n.tTT.'),
   shut: PW(5, '.TTT.\nT0T0T\nTT0TT\nT0T0T\n.tTT.'),
 };
-const NIB = PW(3, '565\n505\n.4.'), NIB_LONG = PW(3, '565\n505\n505\n.4.');
+const NIB = PW(2, '45\n36\n.1'), NIB_LONG = PW(2, '34\n45\n36\n.1');
 // the splash: spikes [dx, dy, len] thrown back from the collar; '.' gaps between spikes keep the edge ragged
 const SPLASH = [
   [[0, -2, 3], [0, -1, 1], [0, 0, 4], [0, 1, 2], [0, 2, 3], [0, 4, 1]],
@@ -39,7 +39,7 @@ const SPLASH = [
 // o: x, y (body corner), legs [[dx, up], ...], long (rearing), splash (0..2), eye, marks
 function well(o = {}) {
   const c = L(16, 16), x = o.x ?? 6, y = o.y ?? 3;
-  for (const [dx, dy, n] of SPLASH[o.splash || 0]) for (let i = 0; i < n + (o.gush || 0); i++) c.set(x - 3 - i + dx, y + 4 + dy, i === 0 ? 'b' : i === 1 ? 'U' : 'u');
+  for (const [dx, dy, n] of SPLASH[o.splash || 0]) for (let i = 0; i < n + (o.gush || 0); i++) c.set(x - 3 - i + dx, y + 4 + dy + Math.sign(dy) * (i >> 1), i === 0 ? 'b' : i === 1 ? 'U' : 'u');
   (o.legs || [[0, 0], [3, 0], [6, 0]]).forEach(([dx, up]) => c.put(o.long ? NIB_LONG : NIB, x + 1 + dx, y + 9 - up));
   c.put(COLLAR, x - 2, y + 2); c.put(WELL, x, y); c.put(LABEL[o.eye || 'n'], x + 2, y + 2);
   if (o.flash) put(c, [[x + 1, y + 1, 'LLL']]);

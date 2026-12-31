@@ -3,7 +3,7 @@ import { G } from '../game.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';
 import { drawDialogue, wrapDialogue, chip, C } from '../ui.js';
-import { W, H, rect } from '../../engine/gfx.js';
+import { W, H, VX, VW, rect, edges } from '../../engine/gfx.js';
 import { text, measure } from '../../engine/font.js';
 
 const SKIP_MS = 900;
@@ -33,7 +33,7 @@ export function dialogue(lines, onDone, opts = {}) {
     },
     draw(ctx) {
       if (opts.backdrop) opts.backdrop(ctx, t, Math.min(i, lines.length - 1));
-      if (opts.dim) { ctx.globalAlpha = opts.dim; ctx.fillStyle = '#1a1528'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+      if (opts.dim) { ctx.globalAlpha = opts.dim; ctx.fillStyle = '#1a1528'; ctx.fillRect(-VX, 0, VW, H); ctx.globalAlpha = 1; }
       if (i < lines.length) drawDialogue(ctx, lines[i], wrapped, shown, shown >= total);
       if (opts.skipAll) drawSkip(ctx, armed ? Math.min(1, Math.max(0, input.holdMs - 200) / (SKIP_MS - 200)) : 0);
     },
@@ -42,7 +42,7 @@ export function dialogue(lines, onDone, opts = {}) {
 }
 /** Small corner prompt; its bar fills during a long press. */
 function drawSkip(ctx, k) {
-  const s = input.touchSeen ? 'Hold: skip all' : 'Esc: skip all', w = measure(s) + 12, x = W - w - 6;
+  const s = input.touchSeen ? 'Hold: skip all' : 'Esc: skip all', w = measure(s) + 12, x = edges().r - w - 6;
   chip(ctx, x, 6, w, 15, 0.7); text(ctx, s, x + 6, 10, { color: k > 0 ? C.glint : C.pale });
   if (k > 0) rect(ctx, x + 2, 18, Math.round((w - 4) * k), 2, C.gold);
 }

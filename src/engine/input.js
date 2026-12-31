@@ -7,7 +7,7 @@
 // - axis()             movement vector, 8-way, normalised
 // - holdMs             how long any finger, the mouse or the confirm key has been held (long press)
 // - taps               [{x,y}] pointer taps in game px this tick (touch or mouse on the game view)
-import { clientToScreen, view, W, H } from './gfx.js';
+import { clientToScreen, view, W, H, VX } from './gfx.js';
 import { touchLayout, hitButton } from './touch.js';
 
 const KEYS = {
@@ -104,7 +104,7 @@ export function initInput(canvas) {
       const p = clientToScreen(t.clientX, t.clientY);
       const b = hitButton(L, p.sx, p.sy, input.uiMode, input);
       if (b) { touches.set(t.identifier, { kind: 'btn', btn: b }); input.pressedBtn[b.id] = true; press(b.action); continue; }
-      const inGame = p.gx >= 0 && p.gx < W && p.gy >= 0 && p.gy < H;
+      const pad = input.uiMode ? 0 : VX, inGame = p.gx >= -pad && p.gx < W + pad && p.gy >= 0 && p.gy < H;   // the HUD uses the full view, menus the column
       const leftSide = p.sx < view.sw * 0.4;
       if ((!input.uiMode && leftSide || input.uiMode && !input.tapOnly && !inGame && leftSide) && !input.stick.active) {
         touches.set(t.identifier, { kind: 'stick' });
@@ -148,7 +148,7 @@ export function initInput(canvas) {
     if (performance.now() - input.touchAt < 800) return;   // a mouse event emulated from a touch
     input.touchSeen = false;
     const p = clientToScreen(e.clientX, e.clientY); input.pointers = 1;
-    if (p.gx >= 0 && p.gx < W && p.gy >= 0 && p.gy < H) input.taps.push({ x: p.gx, y: p.gy });
+    if (p.gx >= -VX && p.gx < W + VX && p.gy >= 0 && p.gy < H) input.taps.push({ x: p.gx, y: p.gy });
     first();
   });
   addEventListener('mouseup', () => { if (!touches.size) input.pointers = 0; });

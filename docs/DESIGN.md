@@ -32,14 +32,14 @@ XP to next level = `round(30 x L^1.5)`. Bosses pay about 1.1 levels. Thirty-five
 Max 40 + gear + OIL. Sources: thawed Rimed (2-8 each), 0.6/s regen, 8 per 10% of boss HP removed. Skills cost 8-16, cooldowns 2.5-15 s; Firsthearth spends everything (0.22 x ATK per ember). Skill damage uses ATK x power x skill power.
 
 ## Falling
-Kes wakes at the Hollow door with full HP and zero ember. Everything else is kept, thawed Rimed included. The door offers a walk to any lit waylamp. A Spare Wick relights Kes once at 40% HP instead. Rimed refreeze only on re-entry from town.
+Kes wakes at the Hollow door with full HP and zero ember. Everything else is kept, thawed Rimed included. The wake screen offers any lit waylamp, or the Lamp Quarter. The lamp before a Bellkeeper tops Salt Toffees up to 3. A Spare Wick relights Kes once at 40% HP instead. Rimed refreeze only on re-entry from town, and a second thaw in the same chapter gives ember and drops but no XP or coins.
 
 ## Shop and smith
 - **Dunna (shop):** Salt Toffee (30% HP, carry 9), Dockside Pie (65%, 5), Oil Flask (60% ember, 5), Spare Wick (1), plus that chapter's Pole, Coat and Charm. Shared 2 s cooldown. Sell at 40%. A chapter's coins buy the next Pole and Coat plus supplies.
 - **Ibb (smith):** fits one free lantern part per relit bell: Copper Collar (+3 ATK, +10 ember), Iron Cage (+4 ATK, +4 DEF), Silver Reflector (+5 ATK, +3% crit), Gold Wick (+6 ATK, +15 ember), Star Lens (+8 ATK, +4% crit). Light radius grows 56 to 86 px.
 
 ## Gear
-Slots: Pole (ATK), Coat (DEF, HP), Charm (mixed). Rarities: Plain (shop), Fine (chests), Rare (side quests), Bellcast (three late chests). 34 pieces, compared side by side when equipping.
+Slots: Pole (ATK), Coat (DEF, HP), Charm (mixed). Rarities: Plain (shop), Fine (chests), Rare (side quests), Bellcast (three late chests). 36 pieces, compared side by side when equipping.
 
 ## Menu
 Pause tabs: Kes (stats, points), Gear, Pack (quick slot), Lantern (skills, parts), Log (quests), Settings (sound, shake, controls). Title: Continue, New, Settings.

@@ -6,7 +6,7 @@ import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';
 import { W, H, rect } from '../../engine/gfx.js';
 import { text, wrap, fit, measure, FONT5 } from '../../engine/font.js';
-import { panel, row, hint, hot, beginHot, runTaps, itemIcon, skillIcon, drawPortrait, C, RARITY_COL } from '../ui.js';
+import { panel, menuBack, row, hint, hot, beginHot, runTaps, itemIcon, skillIcon, drawPortrait, C, RARITY_COL } from '../ui.js';
 import { sideQuest } from '../quest.js';
 
 const TABS = ['Kes', 'Gear', 'Pack', 'Lantern', 'Log', 'Settings'];
@@ -75,7 +75,7 @@ export function menu(tab = 0, note = null) {
     },
     draw(ctx) {
       beginHot();
-      rect(ctx, 0, 0, W, H, C.ink);
+      menuBack(ctx);
       panel(ctx, 4, 4, W - 8, H - 8);
       // tab bar
       const tw = 62;

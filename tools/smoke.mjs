@@ -43,6 +43,8 @@ const key = async (k, ms) => { if (ms) { await page.keyboard.down(k); await wait
 try {
   await page.goto(`http://127.0.0.1:${port}/index.html?debug=1`);
   ok(await until(async () => (await D('window.__game && window.__game.state')) === 'title'), 'boots to the title screen');
+  ok((await page.title()) === 'SIX DROWNED BELLS', 'the page title is SIX DROWNED BELLS');
+  ok(await D('(() => { const A = window.__game.A; return A.SKILLS.emberwake.name === "Firsthearth" && A.SCRIPT.chapters[5].title === "Firsthearth" && !/emberwake/i.test(JSON.stringify([A.SCRIPT, A.ENDING, A.POSTGAME, A.CREDITS_NOTE])); })()'), 'no player-visible text uses the old name');
   ok((await D('getComputedStyle(document.getElementById("game")).imageRendering')) === 'pixelated', 'canvas is image-rendering: pixelated');
   ok((await S()).scale === 2, '800x480 viewport gives an integer scale of 2');
   await D('try { localStorage.clear() } catch (e) {}'); await page.reload(); await until(async () => (await D('window.__game && window.__game.state')) === 'title');

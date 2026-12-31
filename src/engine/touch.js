@@ -1,6 +1,6 @@
 // SIX DROWNED BELLS engine - on-screen touch controls, drawn as pixel art in screen-buffer px (same density as the game).
 // Sizes follow RESEARCH rule 19: attack >= 60 CSS px, others >= 48, gaps >= 8, controls in the letterbox bars where they exist.
-import { view, disc, ring, bake, W, H } from './gfx.js';
+import { view, disc, ring, bake, W, H, VW } from './gfx.js';
 import { text, FONT5, FONT7, measure } from './font.js';
 
 const ICONS = {
@@ -28,8 +28,8 @@ export function touchLayout() {
     btn('skill', 'skill', right - o / 2, ay - A / 2 - gap - o / 2, o),
     btn('potion', 'potion', right - o - gap - o / 2 - (A - o) / 2, ay - A / 2 - gap - o / 2 + Math.round(o * 0.15), o),
     btn('swap', 'swap', right - o / 2, ay - A / 2 - gap - o - gap - o / 2, o),
-    // with no letterbox bar on the right the menu button drops below the HUD slots instead of covering them
-    btn('menu', 'menu', right - o / 2, v.safe.t + m + o / 2 + ((v.sw - v.gx - W) < o + m && v.gy < v.safe.t + o + m ? 28 : 0), o),
+    // without a wide bar on the right the menu button drops below the HUD slots instead of covering them
+    btn('menu', 'menu', right - o / 2, (v.sw - v.gx - VW) < o + m + v.safe.r && v.gy < v.safe.t + o + m ? Math.max(v.safe.t + m, v.gy + 28) + o / 2 : v.safe.t + m + o / 2, o),
   ];
   const stickR = Math.max(16, px(46));
   const L = { buttons, stickR, knobR: Math.max(8, Math.round(stickR * 0.45)),
@@ -41,7 +41,7 @@ export function touchLayout() {
 /** UI mode shows OK and BACK only: no BACK where it does nothing, no OK where it would cover the dialogue text. */
 function uiShows(b, o) {
   if (b.id === 'dash') return !o.noBack;
-  return b.id === 'attack' && !(o.tapOnly && b.cx - b.r < view.gx + W && b.cy + b.r > view.gy && b.cy - b.r < view.gy + H);
+  return b.id === 'attack' && !(o.tapOnly && b.cx - b.r < view.ux + W && b.cy + b.r > view.gy && b.cy - b.r < view.gy + H);
 }
 /** Which button (if any) is under a screen-buffer point. In UI mode only OK / BACK exist. */
 export function hitButton(L, sx, sy, uiMode, o = {}) {

@@ -72,10 +72,13 @@ export const ITEMS = {
   boat_cloak:      gear('Odile\'s Boat Cloak', 'coat', 'rare', 5, 480, { def: 25, hp: 95, ember: 10 }, 'Navy wool. Smells of salt and toffee.', 'coat_cloak', { unique: true }),
   seven_hook_chime: gear('Seven-Hook Chime', 'charm', 'bellcast', 5, 600, { atk: 8, ember: 20, crit: 0.05 }, 'A sliver of old bell bronze. It hums.', 'charm_chime', { unique: true }),
 
+  harbour_knot:    gear('Harbour Knot', 'charm', 'fine', 5, 520, { def: 9, hp: 80, spd: 4 }, 'Tied by the ferry crews. It has never once slipped.', 'charm_bead'),
+
   // ---------------------------------------------------------------- chapter 6 gear
   whalebone_pole:   gear('Whalebone Pole', 'pole', 'plain', 6, 430, { atk: 39 }, 'Pale, light, and older than the terraces.', 'pole_bone'),
   tideproof_coat:   gear('Tideproof Coat', 'coat', 'plain', 6, 360, { def: 24, hp: 95 }, 'Tarred and double-sewn against the deep.', 'coat_long'),
   starless_pearl:   gear('Starless Pearl', 'charm', 'plain', 6, 330, { ember: 20, crit: 0.03 }, 'Black pearl from a pool with no sky in it.', 'charm_pearl'),
+  soundings_lead:   gear('Soundings Lead', 'charm', 'fine', 6, 680, { atk: 12, hp: 40, crit: 0.07 }, 'It finds the bottom every time. So will you.', 'charm_weight'),
   whale_rib_coat:   gear('Whale-Rib Coat', 'coat', 'fine', 6, 520, { def: 29, hp: 115, ember: 8 }, 'Boned like an arch. Holds under pressure.', 'coat_leather'),
   wick_trimmer:     gear('Thrum\'s Wick Trimmer', 'charm', 'rare', 6, 560, { atk: 10, crit: 0.06 }, 'Old Silver issue. It still works.', 'charm_trimmer', { unique: true }),
   hearthkeepers_pole: gear('Hearthkeeper\'s Pole', 'pole', 'bellcast', 6, 900, { atk: 52, crit: 0.05, ember: 10 }, 'A founder\'s lamp pole, bronze-shod and warm.', 'pole_bronze', { unique: true }),
@@ -88,8 +91,8 @@ export const SHOP = {
   2: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'kelp_hook', 'glasshouse_smock', 'lemonwood_bead'],
   3: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'tally_rod', 'clerks_greatcoat', 'brass_paperweight'],
   4: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'stokers_rake', 'foundry_apron', 'clinker_charm'],
-  5: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'fleet_gaff', 'fog_oilskin', 'net_float'],
-  6: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'whalebone_pole', 'tideproof_coat', 'starless_pearl'],
+  5: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'fleet_gaff', 'fog_oilskin', 'net_float', 'harbour_knot'],
+  6: ['salt_toffee', 'dockside_pie', 'oil_flask', 'spare_wick', 'whalebone_pole', 'tideproof_coat', 'starless_pearl', 'soundings_lead'],
 };
 
 // Ibb Tace fits one lantern part for free when the chapter's bell is relit (key = chapter just cleared).

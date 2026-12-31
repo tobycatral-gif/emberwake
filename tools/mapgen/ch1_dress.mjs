@@ -22,7 +22,7 @@ export function dress(A, B, C, P) {
     washhouse_a 6,15.8; boiler 11.6,16.6; hook_lamp 9.2,16.6 3.4,16.8; soap_stack 13.4,16.8;
     linen_line 6.4,26; basket 4.6,24 13,25.4; wash_tub 12.6,19; linen_heap 11,26; mangle 4,19.2; bucket 13.4,19.4 9,26.4; ice_cluster 5.4,19.2; barrel 14,24; washboard 3.6,25; hook_lamp 4.2,18.4 14.2,19.2; foam_pile 8,24.6;
     linen_mast 20.4,13.6; hook_lamp 22.4,13; washhouse_b 30.6,13; barrel 33.4,13.2;
-    pump 27.4,15.6; linen_line 21,28.6 29.6,27.6; mangle 31.4,18.4; wash_tub 19.4,20.4 32,21; linen_heap 19.6,18.2 32.4,26.6; basket 20,27 27,29.4; soap_stack 24.6,29.8 31,16.6; barrel 18.6,18.9; bucket 29.4,15.8 23,28.8; ice_cluster 32.6,19.2; hook_lamp 28.6,16.4 22,19.6; washboard 25.8,29.6; foam_pile 26,25;
+    pump 27.4,15.1; linen_line 21,28.6 29.6,27.6; mangle 31.4,18.4; wash_tub 19.4,20.4 32,21; linen_heap 19.6,18.2 32.4,26.6; basket 20,27 27,29.4; soap_stack 24.6,29.8 31,16.6; barrel 18.6,18.9; bucket 29.9,15.3 23,28.8; ice_cluster 32.6,19.2; hook_lamp 29.1,16.4 22,19.6; washboard 25.8,29.6; foam_pile 26,25;
     washhouse_a 24.6,2.7; hook_lamp 20.4,3.4 28.6,3.4; linen_heap 21,8.2; soap_stack 29.6,6.4; ice_cluster 20.2,6; barrel 21.4,7.6; basket 28,8.4; bucket 22.4,8.6;
     washhouse_a 37.4,2.6; boiler 43.6,3.2; hook_lamp 40.6,3.4 34.2,3.4; washhouse_b 47,2.8;
     linen_line 36,8.6; pump 38.6,6.8; wash_tub 35,12.6; basket 44.4,14 36.4,14; soap_stack 45.6,7.2; linen_heap 43.4,14.4 34.6,10; mangle 46.2,13; barrel 46.6,7.8; hook_lamp 42.4,14.6 37.4,14.6; bucket 40.6,6.8; washboard 34.4,8.4; ice_cluster 34,13.6;

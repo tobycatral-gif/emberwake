@@ -1,7 +1,7 @@
 // UI pieces. Source for src/art/ui.js (run tools/artgen/build.mjs ui).
 // Look: lantern bronze frames (z y Y L) around deep-blue glass (u U b) or parchment (t T). Ink outline '0'.
-import { P, Cv, anim, still, scale2x } from './lib.mjs';
-import { FONT } from './fx.mjs';
+import { P, Cv, anim, still } from './lib.mjs';
+import { logo } from './logo.mjs';
 
 const chk = (part, w, h, name) => { if (part.length !== h) throw new Error(`${name}: ${part.length} rows, want ${h}`); part.forEach((r, i) => { if (r.length !== w) throw new Error(`${name} row ${i}: ${r.length} wide, want ${w}: ${r}`); }); return part; };
 const sp = (g, extra = {}) => ({ w: g[0].length, h: g.length, ax: 0, ay: 0, ...extra, anims: { idle: still(g) } });
@@ -349,54 +349,6 @@ const flame = P(`
   .nEYL6YEn
   .nEoYYoEn
   ..nnnnnn.`);
-
-// ------------------------------------------------------------------ title logo: EMBER (fire) WAKE (tide), lantern at the left, ember trail beneath
-function logo() {
-  const W = 160, Hh = 40, A = new Cv(W, Hh), text = 'SIX DROWNED BELLS';
-  const glyphs = [...text].map(ch => scale2x(FONT[ch]));
-  const total = glyphs.reduce((s, g) => s + g[0].length, 0) + (text.length - 1) * 2;
-  let x = 24 + Math.floor((W - 24 - total) / 2) - 2; const y0 = 6;
-  const warm = ['6', 'L', 'Y', 'o', 'E'], cool = ['6', 'F', 'f', 'B', 'b'];
-  const spans = [];
-  glyphs.forEach((g, n) => { const ramp = n < 5 ? warm : cool, lift = [0, -1, 0, 1, 0, 1, 0, -1, 0][n];
-    spans.push([x, x + g[0].length, n < 5]);
-    g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'X') {
-      const band = j < 2 ? 0 : j < 6 ? 1 : j < 11 ? 2 : j < 15 ? 3 : 4; A.set(x + i, y0 + lift + j, ramp[band]); } });
-    x += g[0].length + 2; });
-  // bevel: a lit left edge on every stroke
-  const B = new Cv(W, Hh); B.put(A.grid());
-  for (let y = 0; y < Hh; y++) for (let xx = 1; xx < W; xx++) { const c = A.get(xx, y); if (c !== '.' && A.get(xx - 1, y) === '.' && A.get(xx, y - 1) !== '.' && c !== '6') { const warmSide = xx < spans[5][0]; B.set(xx, y, warmSide ? (c === 'E' ? 'o' : c === 'o' ? 'Y' : 'L') : (c === 'b' ? 'B' : c === 'B' ? 'f' : 'F')); } }
-  const cv = new Cv(W, Hh), is = (xx, yy) => A.get(xx, yy) !== '.';
-  const near = (xx, yy, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (is(xx + i, yy + j)) return true; return false; };
-  for (let y = 0; y < Hh; y++) for (let xx = 0; xx < W; xx++) { if (near(xx, y - 2, 1) || near(xx - 1, y - 2, 1)) cv.set(xx, y, '0'); }          // drop shadow
-  for (let y = 0; y < Hh; y++) for (let xx = 0; xx < W; xx++) { if (near(xx, y, 1)) cv.set(xx, y, xx < spans[5][0] - 1 ? 'n' : 'u'); }           // coloured outline
-  cv.put(B.grid());
-  // lantern motif
-  cv.put(P(`
-    ......zzzz......
-    .....zz..zz.....
-    .....z....z.....
-    ....zzzzzzzz....
-    ...zyYYYYYYyz...
-    ..zzzzzzzzzzzz..
-    ..zYz..EE..zyz..
-    ..zYz.EooE.zyz..
-    ..zYz.EoYoEzyz..
-    ..zYzEoYLYoEyz..
-    ..zYzEoL6LoEyz..
-    ..zYzEoYLYoEyz..
-    ..zYz.EoooE.yz..
-    ..zYz..EEE.zyz..
-    ..zzzzzzzzzzzz..
-    ...zyYYYYYYyz...
-    ....zzzzzzzz....`), 4, 5);
-  for (const [xx, yy, c] of [[2, 12, 'L'], [21, 10, 'L'], [1, 18, 'Y'], [22, 17, 'Y'], [11, 2, 'L'], [3, 7, 'Y'], [20, 5, 'Y']]) cv.set(xx, yy, c);   // glow sparks
-  // the wake: a rippling tide line with embers riding it
-  for (let xx = 8; xx < 154; xx++) { const t = (xx - 8) / 146, yy = 33 + Math.round(Math.sin(xx * 0.33) * 1.4);
-    cv.set(xx, yy, t < 0.45 ? 'o' : 'f'); cv.set(xx, yy + 1, t < 0.45 ? 'E' : 'B'); if (xx % 4 === 0) cv.set(xx, yy + 2, t < 0.45 ? 'r' : 'b'); }
-  for (const [xx, yy, c] of [[14, 30, 'Y'], [30, 37, 'L'], [47, 30, 'o'], [66, 38, 'Y'], [84, 30, 'L'], [103, 38, 'f'], [122, 30, 'F'], [140, 38, 'f'], [152, 30, '6']]) cv.set(xx, yy, c);
-  return cv.grid();
-}
 
 export const SPRITES = {
   // 9-slice: corners 8x8, edges stretch/tile, centre fills. gfx.nine(ctx, img, x, y, w, h, 8)

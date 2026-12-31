@@ -52,7 +52,7 @@ Each boss changes phase at 50% HP. Each skill unlocks at the chapter midpoint (C
 
 ### 3. The Bells Are Asking: Fourth Bell "the Reckoner"
 - **Hollow:** The Ledger Stacks. Cliff-high shelves, paper snow, ink rivers, brass scales. Sepia, ink blue, brass.
-- **Enemies:** Blotling (swarm; small ink blobs). Quillback (ranged quill volleys; spiny grey fish). Waxward (front-shielded, hit from behind; red wax seal).
+- **Enemies:** Blotling (swarm; a spilled inkwell scuttling on pen nibs, one paper-label eye, ink jagging out behind). Quillback (ranged quill volleys; spiny grey fish). Waxward (front-shielded, hit from behind; red wax seal).
 - **Boss: Foolscap.** Octopus clerk in a green visor with eight pens. Quill Fan (five-way spread), Ink Pools (slowing puddles under Kes), Stamp Slam (marks a square, then hits it). *Phase 2:* floods the room with dark so only lantern light shows; calls Blotlings; double stamps.
 - **Beats:** *Midpoint:* Tavi barges in and his lantern snuffs Kes's; he retreats; Kes finds the Tenders' Roll: "Carry fire to it. Never from it." One page is cut out. *Hook:* Odile begs Kes not to come; what do Gold lanterns burn?
 - **Earns:** Wickguard, Silver licence, Silver Reflector.

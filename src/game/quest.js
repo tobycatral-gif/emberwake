@@ -179,11 +179,15 @@ export function runTrigger(t) {
   } else if (t.run === 'toast' && t.text) G.toast(t.text);
 }
 
+const REST_TOFFEES = 3;
+/** How many toffees the last lamp before a Bellkeeper still owes Kes (0 at every other lamp). */
+export function toffeesShort(l) { return l.id.endsWith('_pre') ? Math.max(0, REST_TOFFEES - (G.pd.items.salt_toffee || 0)) : 0; }
 export function touchWaylamp(l, quiet) {
   const pd = G.pd, pl = G.player, first = !pd.waylamps[l.id];
   pd.waylamps[l.id] = true; pl.hp = pl.st.hp;
   if (!quiet || first) { audio.sfx('save'); G.world.burst(l.x, l.y - 24, 12, ['#fff39a', '#f7c42e', '#f39038'], { min: 20, max: 70, g: -50, life: 600 }); }
-  saveGame(); if (!quiet) G.toast(first ? 'Waylamp lit. HP restored. Saved.' : 'HP restored. Saved.');
+  const short = toffeesShort(l); if (short) giveItem('salt_toffee', short);
+  saveGame(); if (!quiet) G.toast(short ? 'HP restored. Toffees topped up to ' + REST_TOFFEES + '.' : first ? 'Waylamp lit. HP restored. Saved.' : 'HP restored. Saved.');
 }
 export function openChest(c) {
   const pd = G.pd; if (pd.chests[c.id]) return;
@@ -265,7 +269,7 @@ function walkHome(n, endingFn) {
         audio.sfx('levelup');
         if (n >= A.SCRIPT.chapters.length) { pd.stage = 'end'; saveGame(); endingFn(); return; }
         if (pd.quest.done && !pd.quest.claimed) paySideQuest(n);      // finished on the way to the keeper: the task is over, the reward is not lost
-        pd.chapter = n + 1; pd.stage = 'intro'; pd.quest = { count: 0, done: false, claimed: false }; pd.waylamps = {};
+        pd.chapter = n + 1; pd.stage = 'intro'; pd.quest = { count: 0, done: false, claimed: false }; pd.waylamps = {}; pd.paid = {};
         saveGame(); loadChapter(pd.chapter);
         chapterIntro(() => audio.music('town'));
       }, n >= A.SCRIPT.chapters.length ? { backdrop: stairScene } : {});

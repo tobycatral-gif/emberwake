@@ -2,7 +2,7 @@
 import { G } from '../game.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';
-import { W, H, rect } from '../../engine/gfx.js';
+import { W, H, VX, VW, cover, rect } from '../../engine/gfx.js';
 import { text, wrap, FONT5 } from '../../engine/font.js';
 import { panel, C } from '../ui.js';
 
@@ -15,9 +15,9 @@ export function card(o) {
     skip() { G.pop(); o.onDone && o.onDone(); },
     update(dt) { t += dt; if (t > (o.minMs || 700) && (input.confirm() || input.taps.length)) { audio.sfx('menu_confirm'); G.pop(); o.onDone && o.onDone(); } },
     draw(ctx) {
-      rect(ctx, 0, 0, W, H, C.ink);
+      cover(ctx, C.ink);
       // drifting embers
-      for (let i = 0; i < 26; i++) { const x = (i * 67 + Math.floor(t / 40) * (1 + i % 3)) % W, y = H - ((i * 41 + Math.floor(t / 30) * (1 + i % 2)) % H); rect(ctx, x, y, 1 + (i % 2), 1, i % 3 ? C.bronze : C.orange); }
+      for (let i = 0; i < 26; i++) { const x = (i * 67 + Math.floor(t / 40) * (1 + i % 3)) % VW - VX, y = H - ((i * 41 + Math.floor(t / 30) * (1 + i % 2)) % H); rect(ctx, x, y, 1 + (i % 2), 1, i % 3 ? C.bronze : C.orange); }
       const body = o.body ? wrap(o.body, 300) : [];
       const h = 58 + body.length * 11 + (o.sub ? 12 : 0), y = ((H - h) >> 1) - 6;
       panel(ctx, 40, y, W - 80, h);

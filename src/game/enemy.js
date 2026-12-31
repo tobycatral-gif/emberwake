@@ -47,8 +47,10 @@ export class Enemy {
     const full = !this.summoned;
     if (full || R.ember) { let em = d.ember || 0; while (em > 0) { const n = Math.min(em, 3); world.drop('ember', this.x, this.y, { n }); em -= n; } }
     if (full) {
-      giveXp(d.xp || 0);
-      const c = d.coins ? rndInt(d.coins[0], d.coins[1]) : 0;
+      // XP and coins are paid once per Rimed per chapter; after a refreeze the same one gives ember (and drops) only
+      const paid = pd.paid[world.id] = pd.paid[world.id] || [], again = this.idx != null && paid.includes(this.idx);
+      if (!again) { giveXp(d.xp || 0); if (this.idx != null) paid.push(this.idx); }
+      const c = d.coins && !again ? rndInt(d.coins[0], d.coins[1]) : 0;
       if (c > 0) { const k = c > 6 ? 3 : c > 2 ? 2 : 1; let left = c; for (let i = 0; i < k; i++) { const n = i === k - 1 ? left : Math.floor(c / k); world.drop('coin', this.x, this.y, { n }); left -= n; } }
       for (const dr of (d.drops || [])) if (Math.random() < dr.chance) world.drop('item', this.x, this.y, { id: dr.item });
       if (this.idx != null) { (pd.thawed[world.id] = pd.thawed[world.id] || []).push(this.idx); }

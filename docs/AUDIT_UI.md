@@ -4,6 +4,8 @@
 Views: 844x390 @3, 667x375 @2, 915x412 @2.6, tablet 1024x768 @2, desktop 1280x800.
 
 ## Open: needs a decision
+**Update:** O1 to O5 are done. The game is SIX DROWNED BELLS, the First Bell, chapter 6 and last skill are Firsthearth, the credits are reworded, Blotling and the title are redrawn, and the world now extends up to 520 px wide (844x390 fills 67%). No trademark check has been made.
+
 | # | Severity | Finding | Suggested change |
 |---|---|---|---|
 | O1 | **Critical** | **The title "Emberwake" is already used by several games.** A pixel-art one with RPG tags is on sale on [Steam](https://store.steampowered.com/app/3239340/Emberwake/) (Nov 2024). itch.io has a [top-down action RPG](https://kuchris.itch.io/emberwake) and a [lantern-keeper survival game](https://ltd-creator.itch.io/emberwake) whose boss is the "Hollow Warden" (we have Hollows, wardens and lanterns). | Rename before publishing: logo, page title, chapter 6, First Bell, last skill, credits. A quick search found no game called "Six Drowned Bells" or "Bells of Saltern". That is not a trademark check. |

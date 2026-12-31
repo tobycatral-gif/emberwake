@@ -115,7 +115,7 @@ export const BALANCE = {
   bossTelegraphMinMs: 500,
   bossPunishWindowMs: 1100,  // minimum idle after each big boss pattern
   sellFrac: 0.4,
-  startingCoins: 20,
+  startingCoins: 60,
   startingItems: { salt_toffee: 3 },
   startingGear: { pole: 'carrying_pole', coat: 'patched_coat', charm: null },
 

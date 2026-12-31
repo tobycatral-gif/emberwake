@@ -155,7 +155,7 @@
       if (t !== 'play' || !w) move(0, 0);
       if (t === 'dialogue') { const s = G.top(), ln = s.lines[s.index]; if (!ln) { yield; continue; } const ms = B.cfg.skim ? 60 : ln.text.length / 40 * 1000 + 500; yield* waitT(Math.ceil(ms / DTT)); if (G.top() === s) yield* press('confirm', 5); }
       else if (t === 'card') { yield* waitT(70); if (top() === 'card') yield* press('confirm', 8); }
-      else if (t === 'wake') { yield* waitT(50); ev('wake'); yield* press('confirm', 40); }
+      else if (t === 'wake') { yield* waitT(50); ev('wake'); if (B.cfg.homeEvery && B.cur && B.cur.bossTries % B.cfg.homeEvery === 0 && B.wentHome !== B.cur.bossTries) { B.wentHome = B.cur.bossTries; B.townDone = null; ev('chooseTown'); yield* press('down', 8); } yield* press('confirm', 40); }
       else if (t === 'menu') { yield* spendAndEquip(true); }
       else if (t === 'shop' || t === 'smith') { yield* press('cancel', 8); }
       else if (t === 'ending') { B.sawEnding = true; yield* waitT(100); if (top() === 'ending') yield* press('confirm', 20); }

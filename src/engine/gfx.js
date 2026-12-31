@@ -1,7 +1,10 @@
 // SIX DROWNED BELLS engine - graphics: palette baking, sprite drawing, pixel primitives, 9-slice, camera, display.
-// Everything is drawn at 1 game pixel into a 400x240 buffer and presented at a whole-number device-pixel scale.
+// Everything is drawn at 1 game pixel into a buffer 240 high and 400 to 520 wide, presented at a whole-number device-pixel scale.
+// W is the width menus, dialogue and the HUD centre are laid out in; VW is the width of the world on screen (wide phones see more);
+// VX is the margin on each side of the W column. States draw in column space (x from -VX to W + VX); the world draws in view space.
 
-export const W = 400, H = 240, TILE = 16;
+export const W = 400, H = 240, TILE = 16, VMAX = 520;
+export let VW = W, VX = 0;
 
 export const buf = document.createElement('canvas');
 buf.width = W; buf.height = H;
@@ -104,6 +107,10 @@ export function drawSprite(ctx, sheet, animName, t, x, y, opts) {
 }
 
 // ---------------------------------------------------------------- pixel primitives (no anti-aliasing)
+/** Cover the whole view (all of VW) from column space. */
+export function cover(ctx, color) { ctx.fillStyle = color; ctx.fillRect(-VX, 0, VW, H); }
+/** Left and right edges of the view in column px, inside the phone's notch area. */
+export function edges() { return { l: -VX + Math.max(0, view.safe.l - view.gx), r: W + VX - Math.max(0, view.safe.r - (view.sw - view.gx - VW)) }; }
 export function rect(ctx, x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x | 0, y | 0, w | 0, h | 0); }
 export function frame(ctx, x, y, w, h, color) {
   ctx.fillStyle = color; x |= 0; y |= 0; w |= 0; h |= 0;
@@ -202,8 +209,8 @@ export function nine(ctx, img, x, y, w, h, b) {
 export const cam = { x: 0, y: 0, rx: 0, ry: 0, shakeMs: 0, shakePx: 0, sx: 0, sy: 0 };
 /** Centre the camera on (x,y) clamped to the map; rounds to whole pixels (rx, ry). */
 export function camFollow(x, y, mapW, mapH, snap) {
-  let tx = x - W / 2, ty = y - H / 2;
-  tx = mapW <= W ? (mapW - W) / 2 : Math.max(0, Math.min(mapW - W, tx));
+  let tx = x - VW / 2, ty = y - H / 2;
+  tx = mapW <= VW ? (mapW - VW) / 2 : Math.max(0, Math.min(mapW - VW, tx));
   ty = mapH <= H ? (mapH - H) / 2 : Math.max(0, Math.min(mapH - H, ty));
   if (snap) { cam.x = tx; cam.y = ty; } else { cam.x += (tx - cam.x) * 0.18; cam.y += (ty - cam.y) * 0.18; }
   if (Math.abs(tx - cam.x) < 0.05) cam.x = tx;
@@ -223,7 +230,7 @@ export function camTick(dt, enabled) {
 }
 
 // ---------------------------------------------------------------- display (integer device-pixel scaling)
-export const view = { scale: 1, dpr: 1, ox: 0, oy: 0, gx: 0, gy: 0, sw: W, sh: H, devW: W, devH: H, cssPerPx: 1,
+export const view = { scale: 1, dpr: 1, ox: 0, oy: 0, gx: 0, gy: 0, ux: 0, sw: W, sh: H, devW: W, devH: H, cssPerPx: 1,
   safe: { l: 0, r: 0, t: 0, b: 0 }, portrait: false };
 let canvas = null, out = null, dctx = null;
 export const screen = document.createElement('canvas');   // full-viewport buffer in game-pixel units (game + letterbox)
@@ -256,12 +263,15 @@ export function resize() {
   const scale = Math.max(1, Math.floor(Math.min(devW / W, devH / H)));
   canvas.width = devW; canvas.height = devH;
   canvas.style.width = (devW / dpr) + 'px'; canvas.style.height = (devH / dpr) + 'px';
-  const ox = Math.max(0, Math.floor((devW - W * scale) / 2)), oy = Math.max(0, Math.floor((devH - H * scale) / 2));
+  // give spare width at the sides to the world, an even number of px so the column stays centred
+  const vw = Math.max(W, Math.min(VMAX, Math.floor(devW / scale))) & ~1;
+  if (vw !== VW) { VW = vw; VX = (vw - W) / 2; buf.width = vw; g.imageSmoothingEnabled = false; }
+  const ox = Math.max(0, Math.floor((devW - VW * scale) / 2)), oy = Math.max(0, Math.floor((devH - H * scale) / 2));
   const gx = Math.ceil(ox / scale), gy = Math.ceil(oy / scale);
-  const sw = gx + W + Math.ceil((devW - ox - W * scale) / scale), sh = gy + H + Math.ceil((devH - oy - H * scale) / scale);
-  screen.width = Math.max(W, sw); screen.height = Math.max(H, sh);
+  const sw = gx + VW + Math.ceil((devW - ox - VW * scale) / scale), sh = gy + H + Math.ceil((devH - oy - H * scale) / scale);
+  screen.width = Math.max(VW, sw); screen.height = Math.max(H, sh);
   sg.imageSmoothingEnabled = false;
-  Object.assign(view, { scale, dpr, ox, oy, gx, gy, sw: screen.width, sh: screen.height, devW, devH, cssPerPx: scale / dpr,
+  Object.assign(view, { scale, dpr, ox, oy, gx, gy, ux: gx + VX, sw: screen.width, sh: screen.height, devW, devH, cssPerPx: scale / dpr,
     portrait: chh > cw });
   const s = document.getElementById('safe');
   if (s) {
@@ -269,11 +279,11 @@ export function resize() {
     view.safe = { l: f(cs.paddingLeft), r: f(cs.paddingRight), t: f(cs.paddingTop), b: f(cs.paddingBottom) };
   }
 }
-/** Client (CSS px) -> screen-buffer px and game px. */
+/** Client (CSS px) -> screen-buffer px (sx, sy) and column px (gx, gy; the world view spans gx -VX to W + VX). */
 export function clientToScreen(cx, cy) {
   const dx = cx * view.dpr, dy = cy * view.dpr;
   const sx = (dx - (view.ox - view.gx * view.scale)) / view.scale, sy = (dy - (view.oy - view.gy * view.scale)) / view.scale;
-  return { sx, sy, gx: sx - view.gx, gy: sy - view.gy };
+  return { sx, sy, gx: sx - view.ux, gy: sy - view.gy };
 }
 /** Copy the game buffer into the screen buffer, let `overlay(sg, view)` draw letterbox UI, then scale to the display. */
 export function present(overlay) {

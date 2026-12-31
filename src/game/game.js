@@ -31,7 +31,7 @@ export function newPlayerData() {
     v: 1, chapter: 1, stage: 'intro', level: 1, xp: 0, alloc: { flame: 0, glass: 0, oil: 0 }, points: 0,
     coins: B.startingCoins || 0, items: { ...(B.startingItems || {}) }, gear, owned: Object.values(gear).filter(Boolean),
     parts: [], skills: [], skill: null, quick: 'salt_toffee', tier: 'Tin',
-    flags: {}, chests: {}, waylamps: {}, thawed: {}, talked: {},
+    flags: {}, chests: {}, waylamps: {}, thawed: {}, paid: {}, talked: {},
     quest: { count: 0, done: false, claimed: false }, map: 'town', x: null, y: null, hp: null, ember: 0, playMs: 0,
   };
 }
@@ -90,6 +90,7 @@ export function saveGame() {
 export function loadGame() {
   const d = save.load(); if (!d || d.v !== 1) return null;
   const base = newPlayerData();
+  if (!d.paid) d.paid = JSON.parse(JSON.stringify(d.thawed || {}));      // saves from before `paid`: what is thawed now was paid for
   return { ...base, ...d, alloc: { ...base.alloc, ...d.alloc }, gear: { ...base.gear, ...d.gear }, quest: { ...base.quest, ...d.quest } };
 }
 export function applySettings() { audio.setMuted(!G.settings.sound); }

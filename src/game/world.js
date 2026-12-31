@@ -8,7 +8,7 @@
 //   ambient:"foam"  arena:{x,y,w,h} (tile rect, boss rooms)  props[].use:"shop"|"smith"|"save"  props[].over:true (drawn above actors)
 import { A, sprite } from './assets.js';
 import { G, DT, clamp, rnd, lightRadius } from './game.js';
-import { W, H, TILE, g, cam, bake, drawSprite, getAnim, animIndex, disc, ring, line, poly, shadow, drawDir } from '../engine/gfx.js';
+import { VW as W, H, TILE, g, cam, bake, drawSprite, getAnim, animIndex, disc, ring, line, poly, shadow, drawDir } from '../engine/gfx.js';
 import { text, FONT5, FONT7, measure, wrap } from '../engine/font.js';
 import { audio } from '../engine/audio.js';
 import { TERRAIN } from '../art/terrain.js';
@@ -103,6 +103,15 @@ export class World {
       if (sy) { if (!this.blocked(a.x, a.y - 3 + sy, hw, hh, fly)) a.y += sy; else res.hitY = true; }
     }
     return res;
+  }
+  /** move() for Kes on foot: walking straight into the last few px of a corner slides round it instead of stopping dead. */
+  walk(a, dx, dy) {
+    const r = this.move(a, dx, dy); if (!(dx ? r.hitX && !dy : r.hitY)) return r;
+    const hw = a.hw || 5, sx = Math.sign(dx), sy = Math.sign(dy), free = (x, y) => !this.blocked(x, y - 3, hw, 3, false);
+    const open = d => { for (let n = 1; n <= 4; n++) { const x = a.x + (dy ? d * n : 0), y = a.y + (dx ? d * n : 0); if (!free(x, y)) return 9; if (free(x + sx * 2, y + sy * 2)) return n; } return 9; };
+    const p = open(1), m = open(-1), n = Math.min(p, m); if (n > 4) return r;
+    const k = (p <= m ? 1 : -1) * Math.min(n, Math.abs(dx || dy)); if (dx) this.move(a, 0, k); else this.move(a, k, 0);
+    return r;
   }
   /** Clear straight path between two points (walls only)? */
   clearLine(x0, y0, x1, y1) {
@@ -366,7 +375,7 @@ export function zoneHits(z, px, py, pr = 5) {
 
 // ---------------------------------------------------------------- darkness helpers (hard-edged, dithered; no gradients)
 let darkCv = null; const masks = {};
-function darkLayer() { if (!darkCv) { darkCv = document.createElement('canvas'); darkCv.width = W; darkCv.height = H; } return darkCv; }
+function darkLayer() { if (!darkCv) { darkCv = document.createElement('canvas'); darkCv.height = H; } if (darkCv.width !== W) darkCv.width = W; return darkCv; }
 function lightMask(r) {
   r = Math.max(8, Math.round(r));
   if (masks[r]) return masks[r];

@@ -32,7 +32,7 @@ Six chapters, six bosses, one continuous story, playable start to finish on phon
 - No build step. `index.html` + ES modules under `src/`. No external libraries, no network requests,
   no external fonts or images. All art is generated in code from palette-indexed pixel data.
   All audio is WebAudio synthesis.
-- Internal resolution 400x240, landscape, integer-scaled with nearest-neighbour. 16x16 tiles.
+- Internal resolution 400x240 (the world widens to 520 on wide screens), landscape, integer-scaled with nearest-neighbour. 16x16 tiles.
   Characters about 20-24 px tall. 4 facing directions.
 - Input: keyboard (arrows/WASD, J attack, K skill, L dash, I/Esc menu, Enter confirm) AND touch
   (virtual stick left, action buttons right). Must be comfortable on a phone held sideways.

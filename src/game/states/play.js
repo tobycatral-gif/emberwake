@@ -3,14 +3,14 @@ import { A } from '../assets.js';
 import { G, DT, saveGame, clamp, DIRS, stats } from '../game.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';
-import { W, H, g, cam, camFollow, camTick, rect, TILE } from '../../engine/gfx.js';
+import { W, H, VW, VX, cover, g, cam, camFollow, camTick, rect, TILE } from '../../engine/gfx.js';
 import { text, FONT5, measure } from '../../engine/font.js';
 import { hitEnemy, hurtPlayer } from '../combat.js';
 import { updateShots } from '../enemy.js';
 import { updateZones } from '../boss.js';
 import { updateSkillFx, drawSkillFx } from '../skills.js';
 import { drawHud, drawBanner, drawToasts, chip, C, beginHot, runTaps } from '../ui.js';
-import { useExit, runTrigger, touchWaylamp, openChest, talkTo, questLine, bossSettled, enterMap } from '../quest.js';
+import { useExit, runTrigger, touchWaylamp, toffeesShort, openChest, talkTo, questLine, bossSettled, enterMap } from '../quest.js';
 import { menu } from './menu.js';
 import { shop, smith } from './shop.js';
 import { wake } from './wake.js';
@@ -34,6 +34,8 @@ function drawLoading(ctx, t) {
   for (let i = 0; i < 3; i++) rect(ctx, W / 2 - 11 + i * 9, H / 2 + 11, 4, 4, Math.floor(t / 220) % 3 === i ? C.glint : C.bronzeD);
 }
 function nearest(pl, list, max) { let best = null, bd = max; for (const o of list) { const d = Math.hypot(o.x - pl.x, (o.y - 4) - pl.y); if (d < bd) { bd = d; best = o; } } return best; }
+/** An awake Rimed within a few steps: the swing button swings (Enter still opens and rests). */
+const inFight = (w, pl) => w.enemies.some(e => e.aggro && !e.dead && Math.hypot(e.x - pl.x, e.y - pl.y) < 56);
 function findInteract(w, pl) {
   const n = nearest(pl, w.npcs, 26); if (n) return { o: n, label: 'TALK', kind: 'npc' };
   const c = nearest(pl, w.chests.filter(c => !c.open), 22); if (c) return { o: c, label: 'OPEN', kind: 'chest' };
@@ -60,11 +62,12 @@ export function play() {
       pl.frozen = !!w.cutscene || !!fade;
       // interaction takes the confirm / attack press when something is in reach
       act = (!w.cutscene && !pl.dead && !pl.attack && !pl.dash) ? findInteract(w, pl) : null;
-      w.promptActive = !!act;
-      if (act && (input.pressed('attack') || input.pressed('confirm')) && !fade) {
+      if (act && ((input.pressed('attack') && !inFight(w, pl)) || input.pressed('confirm')) && !fade) {
         input.buffered('attack', 400); this.interact(act);
         if (G.top() !== st) return;
       }
+      if (act && inFight(w, pl)) act = null;       // no prompt while the button means "swing"
+      w.promptActive = !!act;
       pl.update(dt, w);
       for (const e of w.enemies) e.update(dt, w, pl);
       w.enemies = w.enemies.filter(e => !e.dead);
@@ -78,7 +81,7 @@ export function play() {
       camFollow(pl.x, pl.y - 8, w.pw, w.ph);
       if (!fade && !pl.dead && !w.cutscene) {
         // waylamps light and heal on touch
-        for (const l of w.waylamps) if (!l.touched && Math.hypot(l.x - pl.x, l.y - pl.y) < 20) { l.touched = true; if (!l.lit || pl.hp < pl.st.hp) touchWaylamp(l); } else if (l.touched && Math.hypot(l.x - pl.x, l.y - pl.y) > 40) l.touched = false;
+        for (const l of w.waylamps) if (!l.touched && Math.hypot(l.x - pl.x, l.y - pl.y) < 20) { l.touched = true; if (!l.lit || pl.hp < pl.st.hp || toffeesShort(l)) touchWaylamp(l); } else if (l.touched && Math.hypot(l.x - pl.x, l.y - pl.y) > 40) l.touched = false;
         const tx = pl.x / TILE, ty = (pl.y - 3) / TILE;
         if (!w.locked) for (const ex of w.exits) if (tx >= ex.x && tx < ex.x + (ex.w || 1) && ty >= ex.y && ty < ex.y + (ex.h || 1)) { useExit(ex); break; }
         for (const t of w.triggers) if (!t.spent && tx >= t.x && tx < t.x + (t.w || 1) && ty >= t.y && ty < t.y + (t.h || 1)) { runTrigger(t); if (G.top() !== st) return; }
@@ -101,28 +104,30 @@ export function play() {
       else if (a.kind === 'shop') shop(); else if (a.kind === 'smith') smith();
     },
     draw(ctx) {
-      const w = G.world, pl = G.player; if (!w || !pl) { rect(ctx, 0, 0, W, H, C.ink); return; }
+      const w = G.world, pl = G.player; if (!w || !pl) { cover(ctx, C.ink); return; }
       beginHot();
+      ctx.save(); ctx.translate(-VX, 0);            // the world is drawn in view space, the HUD in column space
       w.draw(ctx, pl);
       drawSkillFx(ctx, w, cam.rx, cam.ry);
       // ambient drifting foam
       if (w.def.ambient) {
-        if (amb.length < 26) amb.push({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 10, p: Math.random() * 6 });
-        for (const a of amb) { const x = Math.round((a.x - cam.rx * 0.3 + Math.sin(w.time / 900 + a.p) * 6 + 4000) % W), y = Math.round((a.y + w.time * a.v / 1000 - cam.ry * 0.3 + 4000) % H); ctx.globalAlpha = 0.55; rect(ctx, x, y, a.p > 3 ? 2 : 1, 1, C.white); ctx.globalAlpha = 1; }
+        if (amb.length < 26) amb.push({ x: Math.random() * VW, y: Math.random() * H, v: 6 + Math.random() * 10, p: Math.random() * 6 });
+        for (const a of amb) { const x = Math.round((a.x - cam.rx * 0.3 + Math.sin(w.time / 900 + a.p) * 6 + 4000) % VW), y = Math.round((a.y + w.time * a.v / 1000 - cam.ry * 0.3 + 4000) % H); ctx.globalAlpha = 0.55; rect(ctx, x, y, a.p > 3 ? 2 : 1, 1, C.white); ctx.globalAlpha = 1; }
       }
+      ctx.restore();
       const top = G.top();
       const hudOn = top === st || top.name === 'dialogue';
       if (hudOn && !(w.cutscene && top.name === 'dialogue')) {
         drawHud(ctx, pl, w, { questLine: questLine(), skillHint: !G.pd.flags.usedSkill });
         if (act && top === st && !pl.dead) {
-          const o = act.o, x = Math.round(o.x - cam.rx), y = Math.round(o.y - cam.ry) - (o.sh ? o.sh.ay : 24) - 12, lw = measure(act.label, FONT5) + 8;
+          const o = act.o, x = Math.round(o.x - cam.rx) - VX, y = Math.round(o.y - cam.ry) - (o.sh ? o.sh.ay : 24) - 12, lw = measure(act.label, FONT5) + 8;
           chip(ctx, x - (lw >> 1), y, lw, 9, 0.85); text(ctx, act.label, x, y + 2, { font: FONT5, color: C.glint, align: 'center' });
         }
         if (G.banner) { G.banner.t += DT; if (G.banner.t < 2600) drawBanner(ctx, G.banner.title, G.banner.sub, G.banner.t); else G.banner = null; }
         drawToasts(ctx, DT);
       }
-      if (pl.dead) { const k = clamp((pl.deadT - 500) / 1000, 0, 1); ctx.globalAlpha = Math.round(k * 5) / 5 * 0.8; rect(ctx, 0, 0, W, H, C.ink); ctx.globalAlpha = 1; }
-      if (fade) { const k = fade.phase === 'out' ? fade.t / 220 : fade.phase === 'in' ? 1 - fade.t / 220 : 1; ctx.globalAlpha = Math.round(clamp(k, 0, 1) * 5) / 5; rect(ctx, 0, 0, W, H, C.ink); ctx.globalAlpha = 1; if (fade.phase === 'wait' && fade.t > 420) drawLoading(ctx, fade.t); }
+      if (pl.dead) { const k = clamp((pl.deadT - 500) / 1000, 0, 1); ctx.globalAlpha = Math.round(k * 5) / 5 * 0.8; cover(ctx, C.ink); ctx.globalAlpha = 1; }
+      if (fade) { const k = fade.phase === 'out' ? fade.t / 220 : fade.phase === 'in' ? 1 - fade.t / 220 : 1; ctx.globalAlpha = Math.round(clamp(k, 0, 1) * 5) / 5; cover(ctx, C.ink); ctx.globalAlpha = 1; if (fade.phase === 'wait' && fade.t > 420) drawLoading(ctx, fade.t); }
       if (G.debug) {
         const s = `FPS ${G.fps}  E ${w.enemies.length}  P ${w.parts.length}  Z ${w.zones.length}  ${w.id} ${Math.round(pl.x)},${Math.round(pl.y)}`;
         chip(ctx, 2, H - 16, measure(s, FONT5) + 8, 9, 0.8); text(ctx, s, 6, H - 14, { font: FONT5, color: C.green });

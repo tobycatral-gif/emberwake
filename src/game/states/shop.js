@@ -5,7 +5,7 @@ import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';
 import { W, H, rect } from '../../engine/gfx.js';
 import { text, wrap, fit, FONT5 } from '../../engine/font.js';
-import { panel, row, hint, hot, beginHot, runTaps, itemIcon, drawPortrait, C, RARITY_COL } from '../ui.js';
+import { panel, menuBack, row, hint, hot, beginHot, runTaps, itemIcon, drawPortrait, C, RARITY_COL } from '../ui.js';
 import { statLine } from './menu.js';
 
 const fmt = (k, v) => (k === 'crit' ? Math.round(v * 100) + '%' : String(Math.round(v)));
@@ -46,7 +46,7 @@ export function shop() {
       if (input.confirm()) confirm();
     },
     draw(ctx) {
-      beginHot(); rect(ctx, 0, 0, W, H, C.ink); panel(ctx, 4, 4, W - 8, H - 8);
+      beginHot(); menuBack(ctx); panel(ctx, 4, 4, W - 8, H - 8);
       drawPortrait(ctx, 'Dunna', 12, 10);
       text(ctx, "Dunna Pike's Chandlery", 58, 14, { color: C.glint });
       text(ctx, 'Coins: ' + pd.coins, 384, 14, { color: C.gold, align: 'right' });
@@ -95,7 +95,7 @@ export function smith() {
     name: 'smith', overlay: false,
     update() { runTaps(); if (G.top().name !== 'smith') return; if (input.cancel()) { audio.sfx('menu_cancel'); G.pop(); return; } if (input.confirm()) { if (pd.flags.partReady) fit_(); else { audio.sfx('menu_cancel'); G.pop(); } } },
     draw(ctx) {
-      beginHot(); rect(ctx, 0, 0, W, H, C.ink); panel(ctx, 40, 24, W - 80, H - 62);
+      beginHot(); menuBack(ctx); panel(ctx, 40, 24, W - 80, H - 62);
       drawPortrait(ctx, 'Ibb', 50, 32);
       text(ctx, "Ibb Tace's Lantern Bench", 96, 36, { color: C.glint });
       text(ctx, pd.tier + ' licence.  Light ' + lightRadius() + ' px.', 96, 48, { color: C.pale });
