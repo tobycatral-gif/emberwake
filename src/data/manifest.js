@@ -25,9 +25,15 @@ export const MANIFEST = {
   ],
   "maps": [
     "ch1",
+    "ch2",
+    "ch4",
+    "ch6",
     "town"
   ],
   "bosses": [
-    "ch1"
+    "ch1",
+    "ch2",
+    "ch4",
+    "ch6"
   ]
 };
