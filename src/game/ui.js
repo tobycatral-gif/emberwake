@@ -119,9 +119,13 @@ export function drawHud(ctx, pl, world, o = {}) {
   coinIcon(ctx, 80, 15); text(ctx, pd.coins, 90, 16, { font: FONT5, color: C.white, outline: C.ink });
   text(ctx, Math.ceil(pl.hp) + '/' + st.hp, 46, 4, { font: FONT5, color: C.white, outline: C.ink, align: 'center' });
   // quest line
-  // quest tracker: one line, clipped to its own 224 px, hidden while the area banner or a toast is up
+  // quest tracker: up to two lines, 200 px wide, hidden while the area banner or a toast is up
   const q = o.questLine;
-  if (q && !G.banner && !G.toasts.length) { const s = fit(q, 224); chip(ctx, 2, 28, measure(s) + 12, 11, 0.4); rect(ctx, 5, 32, 3, 3, C.gold); text(ctx, s, 10, 30, { color: C.white, outline: C.ink }); }
+  if (q && !G.banner && !G.toasts.length) {
+    const ls = wrap(q, 200); if (ls.length > 2) { ls[1] = fit(ls.slice(1).join(' '), 200); ls.length = 2; }
+    chip(ctx, 2, 28, Math.max(...ls.map(l => measure(l))) + 12, 1 + ls.length * 10, 0.4); rect(ctx, 5, 32, 3, 3, C.gold);
+    ls.forEach((l, i) => text(ctx, l, 10, 30 + i * 10, { color: C.white, outline: C.ink }));
+  }
   // skill + quick item, top-right
   const sx = W - 46, qx = W - 22, sy = 5;
   slot(ctx, sx, sy);
