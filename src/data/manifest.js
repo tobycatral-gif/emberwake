@@ -28,6 +28,7 @@ export const MANIFEST = {
     "ch2",
     "ch3",
     "ch4",
+    "ch5",
     "ch6",
     "town"
   ],
@@ -36,6 +37,7 @@ export const MANIFEST = {
     "ch2",
     "ch3",
     "ch4",
+    "ch5",
     "ch6"
   ]
 };

@@ -10,6 +10,11 @@ const INK = ['#24337a', '#93d4ff', '#1a1528'], PAPER = ['#fdfbf0', '#d5dde6', '#
 const inside = (a, x, y, m = 16) => ({ x: Math.max(a.x + m, Math.min(a.x + a.w - m, x)), y: Math.max(a.y + m, Math.min(a.y + a.h - 8, y)) });
 const tile = (x, y) => [(x - 8) / 16, (y - 16) / 16];
 
+/** Distance from (x, y) along angle g to the edge of the floor (one tile past the arena rect at the sides and top). */
+function toWall(a, x, y, g) {
+  const c = Math.cos(g), s = Math.sin(g), tx = c > 0 ? (a.x + a.w + 16 - x) / c : c < 0 ? (a.x - 16 - x) / c : 999, ty = s > 0 ? (a.y + a.h - y) / s : s < 0 ? (a.y - 16 - y) / s : 999;
+  return Math.max(20, Math.min(230, tx, ty));
+}
 /** Foolscap keeps a clerk's distance: it glides to a spot `want` px from Kes, on the side nearer the middle of the room. */
 function* takeStation(boss, api, want, speed) {
   const a = api.arena(), p = api.player(), d = Math.hypot(boss.x - p.x, boss.y - p.y) || 1;
@@ -26,7 +31,11 @@ function* fan(boss, api) {
     const p = api.player(); api.face(boss, p.x);
     // odd volleys aim straight at Kes, even ones straddle: standing still is right every other time
     const ang = Math.atan2(p.y - 4 - (boss.y - 8), p.x - boss.x) + (v % 2 ? step / 2 : 0), sx = boss.x, sy = boss.y - 8;
-    let m = null; for (let i = 0; i < n; i++) m = api.marker({ kind: 'line', x: sx + Math.cos(ang + (i - (n - 1) / 2) * step) * 18, y: sy + 4 + Math.sin(ang + (i - (n - 1) / 2) * step) * 18, angle: ang + (i - (n - 1) / 2) * step, len: 200, width: 9, delay: v ? 620 : 800 });
+    let m = null;
+    for (let i = 0; i < n; i++) {
+      const g = ang + (i - (n - 1) / 2) * step, x = sx + Math.cos(g) * 18, y = sy + 4 + Math.sin(g) * 18;
+      m = api.marker({ kind: 'line', x, y, angle: g, len: toWall(api.arena(), x, y, g), width: 9, delay: v ? 620 : 800 });
+    }
     yield* api.tell(boss, 'tell1', v ? 500 : 700);
     while (m.t < m.delay) yield;
     api.anim(boss, 'atk1');
