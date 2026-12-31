@@ -48,13 +48,14 @@ async function tryImport(path, label) {
 /** Load a real art module from src/art/<name>.js if the manifest lists it. Resolves true if it was merged.
  *  Safe to call many times and concurrently: each module is imported once. */
 const artLoads = {};
+const artTries = {};
 export function loadArt(name) {
   if (artLoads[name]) return artLoads[name];
   artLoads[name] = (async () => {
     A.mods[name] = null;
     if (!has('art', name)) return false;
-    const m = await tryImport(`../art/${name}.js`, 'art/' + name);
-    if (!m) return false;
+    const m = await tryImport(`../art/${name}.js${artTries[name] ? '?retry=' + artTries[name] : ''}`, 'art/' + name);
+    if (!m) { artTries[name] = (artTries[name] || 0) + 1; delete artLoads[name]; return false; }
     if (m.PAL) { A.PAL = m.PAL; setPalette(m.PAL); }
     mergeArt(m, false);
     A.mods[name] = m;

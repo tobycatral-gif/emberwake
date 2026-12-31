@@ -225,16 +225,29 @@ export function camTick(dt, enabled) {
 // ---------------------------------------------------------------- display (integer device-pixel scaling)
 export const view = { scale: 1, dpr: 1, ox: 0, oy: 0, gx: 0, gy: 0, sw: W, sh: H, devW: W, devH: H, cssPerPx: 1,
   safe: { l: 0, r: 0, t: 0, b: 0 }, portrait: false };
-let canvas = null, dctx = null;
+let canvas = null, out = null, dctx = null;
 export const screen = document.createElement('canvas');   // full-viewport buffer in game-pixel units (game + letterbox)
 export const sg = screen.getContext('2d');
 
 export function setupDisplay(cv) {
-  canvas = cv; dctx = cv.getContext('2d', { alpha: false });
+  // #game spans the window and takes the input; it is never painted. The picture is a small canvas on top of it, one canvas
+  // pixel per game pixel, that the browser scales by a whole number of device pixels. Painting millions of upscaled pixels
+  // by hand every frame cost about 10 ms on a 3x phone screen.
+  canvas = cv; out = document.createElement('canvas'); out.id = 'view'; cv.after(out);
+  out.style.cssText = 'position:absolute;display:block;pointer-events:none;image-rendering:crisp-edges;image-rendering:pixelated';
+  dctx = out.getContext('2d', { alpha: false });
   resize();
   addEventListener('resize', resize);
   addEventListener('orientationchange', () => setTimeout(resize, 120));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+}
+/** Size the visible canvas to w x h game px, drawn k device px per game px with its corner at device px (x, y). */
+let placed = '', behind = '';
+function backdrop(c) { if (c !== behind) { behind = c; canvas.style.background = c; } }
+function place(w, h, k, x, y) {
+  const key = [w, h, k, x, y, view.dpr].join(); if (key === placed) return; placed = key;
+  out.width = w; out.height = h; const st = out.style, d = view.dpr;
+  st.left = x / d + 'px'; st.top = y / d + 'px'; st.width = w * k / d + 'px'; st.height = h * k / d + 'px';
 }
 export function resize() {
   const dpr = window.devicePixelRatio || 1;
@@ -255,7 +268,6 @@ export function resize() {
     const cs = getComputedStyle(s), f = v => Math.ceil((parseFloat(v) || 0) * dpr / scale);
     view.safe = { l: f(cs.paddingLeft), r: f(cs.paddingRight), t: f(cs.paddingTop), b: f(cs.paddingBottom) };
   }
-  dctx.imageSmoothingEnabled = false;
 }
 /** Client (CSS px) -> screen-buffer px and game px. */
 export function clientToScreen(cx, cy) {
@@ -268,9 +280,8 @@ export function present(overlay) {
   sg.fillStyle = '#000'; sg.fillRect(0, 0, screen.width, screen.height);
   sg.drawImage(buf, view.gx, view.gy);
   if (overlay) overlay(sg, view);
-  dctx.imageSmoothingEnabled = false;
-  dctx.fillStyle = '#000'; dctx.fillRect(0, 0, canvas.width, canvas.height);
-  dctx.drawImage(screen, view.ox - view.gx * view.scale, view.oy - view.gy * view.scale, screen.width * view.scale, screen.height * view.scale);
+  backdrop('#000'); place(screen.width, screen.height, view.scale, view.ox - view.gx * view.scale, view.oy - view.gy * view.scale);
+  dctx.drawImage(screen, 0, 0);
 }
 
 // ---------------------------------------------------------------- 90-degree rotations (pixel exact, used for slash arcs)
@@ -301,12 +312,8 @@ export function drawDir(ctx, sheet, animName, t, x, y, dir, alpha) {
 
 /** Full-screen card drawn at its own whole-number scale (used for the "turn your phone" hint, where the 400x240 view would be tiny).
  *  draw(ctx, w, h) paints a w x h buffer that is centred on a cleared display. */
-let cardBuf = null;
 export function presentCard(w, h, draw) {
-  if (!cardBuf) cardBuf = document.createElement('canvas');
-  if (cardBuf.width !== w || cardBuf.height !== h) { cardBuf.width = w; cardBuf.height = h; }
-  const c = cardBuf.getContext('2d'); c.imageSmoothingEnabled = false; draw(c, w, h);
-  const k = Math.max(1, Math.floor(Math.min(canvas.width / w, canvas.height / h)));
-  dctx.imageSmoothingEnabled = false; dctx.fillStyle = '#1a1528'; dctx.fillRect(0, 0, canvas.width, canvas.height);
-  dctx.drawImage(cardBuf, Math.floor((canvas.width - w * k) / 2), Math.floor((canvas.height - h * k) / 2), w * k, h * k);
+  const k = Math.max(1, Math.floor(Math.min(view.devW / w, view.devH / h)));
+  backdrop('#1a1528'); place(w, h, k, Math.floor((view.devW - w * k) / 2), Math.floor((view.devH - h * k) / 2));
+  dctx.imageSmoothingEnabled = false; draw(dctx, w, h);
 }

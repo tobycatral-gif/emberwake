@@ -1,6 +1,6 @@
 // EMBERWAKE - Dunna's shop (buy / sell) and Ibb's lantern bench (fit the free part for each relit bell).
 import { A } from '../assets.js';
-import { G, stats, itemCount, carryCap, giveItem, saveGame, lightRadius } from '../game.js';
+import { G, stats, itemCount, carryCap, giveItem, saveGame, lightRadius, partDue } from '../game.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';
 import { W, H, rect } from '../../engine/gfx.js';
@@ -89,7 +89,7 @@ export function smith() {
   const pd = G.pd, pl = G.player; let done = '';
   const fit_ = () => {
     const id = pd.flags.partReady; if (!id) { audio.sfx('deny'); return; }
-    giveItem(id); delete pd.flags.partReady; pl.refresh(); audio.sfx('save'); done = A.ITEMS[id].name + ' fitted. ' + statLine(A.ITEMS[id]); saveGame();
+    giveItem(id); delete pd.flags.partReady; const next = partDue(pd.chapter - 1); if (next) pd.flags.partReady = next; pl.refresh(); audio.sfx('save'); done = A.ITEMS[id].name + ' fitted. ' + statLine(A.ITEMS[id]); saveGame();
   };
   return G.push({
     name: 'smith', overlay: false,

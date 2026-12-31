@@ -46,6 +46,8 @@ export function gearStats(pd = G.pd, override) {
 }
 /** The player's full stat sheet (BALANCE.playerStats). override = { slot: itemId } to preview gear. */
 export function stats(override) { return A.BALANCE.playerStats(G.pd.level, G.pd.alloc, gearStats(G.pd, override)); }
+/** The oldest lantern part earned from chapters 1..upTo that is not fitted yet, or null (parts never overwrite each other). */
+export function partDue(upTo, pd = G.pd) { for (let n = 1; n <= upTo; n++) { const id = A.LANTERN_UPGRADES[n]; if (id && !pd.parts.includes(id)) return id; } return null; }
 export function lightRadius() { const r = A.BALANCE.lightRadius; return r[Math.min(r.length - 1, G.pd.parts.length)]; }
 export function chapterScript(n = G.pd.chapter) { return A.SCRIPT.chapters[n - 1] || null; }
 

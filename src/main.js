@@ -26,9 +26,10 @@ canvas.addEventListener('mouseup', () => audio.start());
 loadAssets().then(() => {
   audio.setMusicData(A.MUSIC);
   loadSettings();
-  ready = true;
+  ready = true; hideBoot();
   G.set(title());
-}).catch(e => { bootError = e; console.error(e); });
+}).catch(e => { bootError = e; hideBoot(); console.error(e); });
+function hideBoot() { const b = document.getElementById('boot'); if (b) b.remove(); }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { audio.suspend(); if (G.pd && G.world && G.top() && G.top().name === 'play') saveGame(); input.releaseAll && input.releaseAll(); }

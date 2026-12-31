@@ -10,6 +10,7 @@ import { MANIFEST } from '../data/manifest.js';
 import { A, loadArt } from './assets.js';
 
 const loaded = {};      // n -> Promise<{ ok, maps, boss }>
+const tries = {};       // n -> failed attempts; a browser never refetches a module that failed, so a retry needs a new URL
 export const MAPS = {}; // every map def loaded so far, by id
 
 /** Does the manifest list both the maps and the boss script of chapter n? */
@@ -18,18 +19,19 @@ export function chapterAvailable(n) { return MANIFEST.maps.includes('ch' + n) &&
 /** Load chapter n (maps, boss script, art). Resolves to { ok:false } when files are missing or fail to import. */
 export function loadChapter(n) {
   if (loaded[n]) return loaded[n];
-  loaded[n] = (async () => {
+  const q = tries[n] ? '?retry=' + tries[n] : '';
+  const p = loaded[n] = (async () => {
     if (!chapterAvailable(n)) return { ok: false };
     try {
-      const [m, b] = await Promise.all([import(`../data/maps/ch${n}.js`), import(`./bosses/ch${n}.js`), loadArt('ch' + n)]);
+      const [m, b] = await Promise.all([import(`../data/maps/ch${n}.js${q}`), import(`./bosses/ch${n}.js${q}`), loadArt('ch' + n)]);
+      if (!A.mods['ch' + n]) throw new Error('art did not load');
       Object.assign(MAPS, m.MAPS);
       const res = { ok: !!(m.MAPS && m.MAPS[`ch${n}_a`] && b.default), maps: m.MAPS, boss: b.default };
-      loaded[n].value = res;
       return res;
-    } catch (e) { console.warn('[chapters] chapter ' + n + ' failed to load: ' + e.message); return { ok: false, error: e.message }; }
+    } catch (e) { console.warn('[chapters] chapter ' + n + ' failed to load: ' + e.message); tries[n] = (tries[n] || 0) + 1; return { ok: false, error: e.message }; }
   })();
-  loaded[n].then(v => { loaded[n].value = v; });
-  return loaded[n];
+  p.then(v => { p.value = v; if (v.error && loaded[n] === p) delete loaded[n]; });      // a dropped connection may be tried again at the door
+  return p;
 }
 /** Synchronous view of a chapter that has finished loading (or null). */
 export function chapterNow(n) { return loaded[n] && loaded[n].value ? loaded[n].value : null; }

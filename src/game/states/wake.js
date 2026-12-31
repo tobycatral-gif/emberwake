@@ -7,6 +7,7 @@ import { audio } from '../../engine/audio.js';
 import { W, H, rect, TILE } from '../../engine/gfx.js';
 import { text } from '../../engine/font.js';
 import { panel, row, hint, beginHot, runTaps, C } from '../ui.js';
+import { prepareMap } from '../world.js';
 import { enterMap } from '../quest.js';
 import { mapDef, mapChapter } from '../chapters.js';
 
@@ -17,7 +18,8 @@ export function wake() {
   let sel = spots.length - 1, t = 0;
   const go = () => {
     const s = spots[sel]; audio.sfx('wake'); G.pop();
-    G.fadeTo(() => {
+    G.fadeTo(async () => {
+      await prepareMap(s.map, mapDef(s.map));
       enterMap(s.map, s.start ? null : s.x, s.start ? null : s.y, { fresh: true, noSave: true, face: 'down' });
       G.player.hp = G.player.st.hp; G.player.ember = 0; G.player.invuln = 1200; saveGame();
     });

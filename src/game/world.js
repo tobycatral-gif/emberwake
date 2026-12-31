@@ -12,15 +12,19 @@ import { W, H, TILE, g, cam, bake, drawSprite, getAnim, animIndex, disc, ring, l
 import { text, FONT5, FONT7, measure, wrap } from '../engine/font.js';
 import { audio } from '../engine/audio.js';
 import { TERRAIN } from '../art/terrain.js';
-import { buildTerrain, drawTerrain, drawLight, drawStrings } from './terrain.js';
+import { buildTerrain, prepareTerrain, drawTerrain, drawLight, drawStrings } from './terrain.js';
 
 const VOID = '#1a1528';
 function cellHash(x, y) { let n = (x * 374761393 + y * 668265263) | 0; n = (n ^ (n >> 13)) * 1274126177 | 0; return (n ^ (n >> 16)) >>> 0; }
 /** A prop's animation and light right now (`animAfter` swaps them once a story flag is set). */
 function propNow(o) { const a = o.def.animAfter; return a && G.pd && G.pd.flags[a.flag] ? { anim: a.anim || o.anim, light: a.light != null ? a.light : o.light } : o; }
 
+/** Paint a map's ground before entering it, without freezing the screen. Maps that are already painted return at once. */
+export async function prepareMap(id, def, ready) { const R = def && def.terrain && TERRAIN[def.terrain]; if (R) await prepareTerrain(new World(id, def, true), R, ready); }
+
 export class World {
-  constructor(id, def) {
+  /** dry = only the layout (tiles, props), for prepareMap */
+  constructor(id, def, dry) {
     this.id = id; this.def = def; this.name = def.name || id;
     this.rows = def.ground; this.h = this.rows.length; this.w = Math.max(...this.rows.map(r => r.length));
     this.pw = this.w * TILE; this.ph = this.h * TILE;
@@ -40,6 +44,7 @@ export class World {
     }
     for (const p of (def.props || [])) this.addProp(p);
     const recipe = def.terrain && TERRAIN[def.terrain];
+    if (dry) return;
     if (recipe) { this.terrain = buildTerrain(this, recipe); this.ground = this.terrain.ground; this.shore = []; this.animTiles = []; } else this.buildGround();
     const a = def.arena;
     this.arenaRect = a ? { x: a.x * TILE, y: a.y * TILE, w: a.w * TILE, h: a.h * TILE } : { x: TILE, y: TILE, w: this.pw - 2 * TILE, h: this.ph - 2 * TILE };

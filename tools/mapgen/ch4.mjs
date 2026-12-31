@@ -64,8 +64,10 @@ const B = { ground: b.rows(), props: [], strings: [] };
 const c = new Terraces(42, 29, 91);
 c.court(4, 7, 28, 16, { amp: 0.7, round: 3 }); c.rect(5, 8, 26, 14, '.'); c.up(7, 4, 22, 3, { seed: 3, tall: 2, amp: 0.5, round: 2 });
 c.court(35, 11, 5, 7, { seed: 5, amp: 0.4, round: 2.4 });
-c.rect(1, 14, 5, 3, '.'); c.rect(1, 14, 3, 3, 'D'); c.tidy();
+c.rect(3, 14, 3, 3, '.'); c.rect(3, 14, 2, 3, 'D'); c.tidy();
 c.rect(6, 9, 2, 13, 'w').rect(28, 9, 2, 13, 'w'); c.rect(6, 14, 2, 3, 'm');   // bronze channels bound the lanes on both sides
+for (const y of [12, 13, 17, 18]) c.rect(1, y, 5, 1, ' ');                      // the doorstep stands apart from the side ledges
+for (const x of [6, 28]) c.rect(x, 7, 2, 2, 'S').rect(x, 21, 2, 3, 'S');       // drifts close the ends of the channels
 c.patch(16, 20, 4, 2, 'g', '.', 5).patch(24, 20, 4, 2, 'g', '.', 7);
 c.rect(14, 8, 1, 14, ':').rect(21, 8, 1, 14, ':');
 const C = { ground: c.rows(), props: [], strings: [] };
@@ -89,11 +91,11 @@ const ch4_b = { name: 'The Heartcoal Vault', sub: 'The Cinder Vaults', ...base, 
   spawns: [ { t: 'cindermoth', x: 39, y: 23 }, { t: 'cindermoth', x: 40, y: 27 }, { t: 'cindermoth', x: 43, y: 27 }, { t: 'cindermoth', x: 44, y: 24 }, { t: 'slagsnail', x: 50, y: 24 }, { t: 'slagsnail', x: 37, y: 27 },
     { t: 'bellowback', x: 25, y: 22 }, { t: 'bellowback', x: 13, y: 25 }, { t: 'bellowback', x: 12, y: 20 }, { t: 'cindermoth', x: 20, y: 20 }, { t: 'cindermoth', x: 25, y: 28 }, { t: 'cindermoth', x: 18, y: 28 }, { t: 'cindermoth', x: 15, y: 21 },
     { t: 'slagsnail', x: 18, y: 8 }, { t: 'bellowback', x: 21, y: 7 }, { t: 'slagsnail', x: 8, y: 38 }, { t: 'slagsnail', x: 16, y: 40 }, { t: 'bellowback', x: 14, y: 43 }, { t: 'bellowback', x: 7, y: 42 } ],
-  exits: [{ x: 56, y: 8, w: 2, h: 3, to: 'ch4_a', tx: 3, ty: 9, face: 'right' }, { x: 56, y: 41, w: 2, h: 3, to: 'ch4_boss', tx: 4, ty: 15, face: 'right' }],
+  exits: [{ x: 56, y: 8, w: 2, h: 3, to: 'ch4_a', tx: 3, ty: 9, face: 'right' }, { x: 56, y: 41, w: 2, h: 3, to: 'ch4_boss', tx: 5, ty: 15, face: 'right' }],
   triggers: [{ id: 'mid', x: 46, y: 5, w: 2, h: 10, once: true, run: 'midpoint' }], start: { x: 54, y: 9 } };
 const ch4_boss = { name: 'The Casting Floor', sub: "Brazen Nan's Keeper", ...base, terrain: 'ch4_boss', ...C, spawns: [],
-  exits: [{ x: 1, y: 14, w: 2, h: 3, to: 'ch4_b', tx: 54, ty: 42, face: 'left' }], triggers: [{ id: 'boss', x: 10, y: 8, w: 2, h: 14, once: false, run: 'bossIntro' }],
-  arena: { x: 8, y: 9, w: 20, h: 12 }, boss: { x: 21, y: 15 }, start: { x: 4, y: 15 } };
+  exits: [{ x: 3, y: 14, w: 1, h: 3, to: 'ch4_b', tx: 54, ty: 42, face: 'left' }], triggers: [{ id: 'boss', x: 10, y: 8, w: 2, h: 14, once: false, run: 'bossIntro' }],
+  arena: { x: 8, y: 9, w: 20, h: 12 }, boss: { x: 21, y: 15 }, start: { x: 5, y: 15 } };
 for (const d of [ch4_a, ch4_b, ch4_boss]) settle(d.ground, d, { walk: '.,Fgfe', fly: ['c4_arch', 'c4_bollard', 'c4_sluice', 'c4_bell'] });
 // Room for the tall buildings on the back ledges: every map gets extra open bronze above it.
 const lower = (d, n) => { d.ground = [...Array(n).fill(' '.repeat(d.ground[0].length)), ...d.ground]; for (const k of ['props', 'spawns', 'chests', 'waylamps', 'signs', 'exits', 'triggers']) (d[k] || []).forEach(o => { o.y = Math.round((o.y + n) * 100) / 100; }); d.strings.forEach(s => { s.y0 += n; s.y1 += n; }); for (const o of [d.start, d.arena, d.boss]) if (o) o.y += n; };

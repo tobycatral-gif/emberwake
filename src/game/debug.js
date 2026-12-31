@@ -8,7 +8,7 @@ import { hitEnemy } from './combat.js';
 import { audio } from '../engine/audio.js';
 import { view } from '../engine/gfx.js';
 import { simulate } from '../engine/input.js';
-import { zoneHits } from './world.js';
+import { zoneHits, prepareMap } from './world.js';
 
 export function installDebug() {
   const dbg = {
@@ -17,6 +17,7 @@ export function installDebug() {
       if (!G.pd) return false;
       await loadTown(); const n = mapChapter(mapId); if (n) { const c = await loadChapter(n); if (!c.ok) return false; }
       if (!mapDef(mapId)) return false;
+      await prepareMap(mapId, mapDef(mapId));
       while (G.stack.length > 1) G.pop();
       if (n && !G.pd.flags['enter' + n]) { G.pd.flags['enter' + n] = true; unlockSkill(chapterSkill(n, 'hollowEnter')); }
       const ok = enterMap(mapId, tx, ty, { noSave: true }); if (G.world) G.world.cutscene = false; return ok;

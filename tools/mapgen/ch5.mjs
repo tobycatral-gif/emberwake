@@ -59,8 +59,8 @@ const B = { ground: b.rows(), props: [], strings: [] };
 const c = new Terraces(40, 30, 151);
 hull(c, 8, 7, 20, 15, '', 9); c.rect(8, 9, 20, 12, '.'); raised(c, 9, 4, 18, 3, 1);
 hull(c, 30, 8, 8, 14, 'r', 8);                                 // her bow, broken away
-hull(c, 1, 18, 6, 4, ''); hull(c, 2, 8, 5, 4, '');             // two work rafts by the gangplank
-c.rect(1, 13, 7, 3, 'p'); c.rect(0, 13, 2, 3, 'D');
+hull(c, 1, 18, 6, 4, ''); hull(c, 1, 8, 6, 4, '');             // two work rafts by the gangplank
+c.rect(4, 13, 4, 3, 'p'); c.rect(3, 13, 2, 3, 'D');
 c.patch(9, 19, 4, 2, 'f', '.', 2).patch(31, 10, 3, 4, 'f', '.', 3).patch(24, 19, 4, 2, 'o', '.', 4).patch(9, 9, 3, 2, 'o', '.', 5);
 c.path([[8, 13], [10, 13]]);
 const C = { ground: c.rows(), props: [], strings: [] };
@@ -79,9 +79,9 @@ const ch5_b = { name: 'The Oldest Boat', sub: 'The Becalmed Fleet', ...base, ...
   signs: [{ x: 33, y: 35, text: 'Tollring: ring the lamp when they crowd you. Everything it touches stands still.' }, { x: 53, y: 25, text: 'FLAGSHIP. Her rails are gone. Mind the edges when the wind gets up.' }],
   spawns: [ { t: 'bilgerat', x: 35, y: 34 }, { t: 'bilgerat', x: 39, y: 37 }, { t: 'bilgerat', x: 32, y: 38 }, { t: 'bilgerat', x: 39, y: 40 }, { t: 'prowhead', x: 41, y: 36 }, { t: 'netwright', x: 27, y: 24 }, { t: 'netwright', x: 37, y: 21 }, { t: 'prowhead', x: 26, y: 19 }, { t: 'netwright', x: 10, y: 21 },
     { t: 'bilgerat', x: 22, y: 9 }, { t: 'bilgerat', x: 18, y: 7 }, { t: 'bilgerat', x: 20, y: 6 }, { t: 'bilgerat', x: 17, y: 11 }, { t: 'netwright', x: 11, y: 7 }, { t: 'netwright', x: 14, y: 6 }, { t: 'prowhead', x: 37, y: 6 }, { t: 'prowhead', x: 44, y: 9 }, { t: 'netwright', x: 48, y: 6 }, { t: 'prowhead', x: 50, y: 38 } ],
-  exits: [{ x: 0, y: 35, w: 2, h: 3, to: 'ch5_a', tx: 54, ty: 8, face: 'left' }, { x: 56, y: 22, w: 2, h: 3, to: 'ch5_boss', tx: 3, ty: 14, face: 'right' }], triggers: [{ id: 'mid', x: 11, y: 32, w: 3, h: 10, once: true, run: 'midpoint' }], start: { x: 3, y: 36 } };
-const ch5_boss = { name: 'The Flagship', sub: "Farewell's Keeper", ...base, ...C, spawns: [], exits: [{ x: 0, y: 13, w: 2, h: 3, to: 'ch5_b', tx: 54, ty: 23, face: 'left' }],
-  triggers: [{ id: 'boss', x: 10, y: 8, w: 2, h: 14, once: false, run: 'bossIntro' }], arena: { x: 8, y: 9, w: 20, h: 12 }, boss: { x: 21, y: 15 }, start: { x: 3, y: 14 } };
+  exits: [{ x: 0, y: 35, w: 2, h: 3, to: 'ch5_a', tx: 54, ty: 8, face: 'left' }, { x: 56, y: 22, w: 2, h: 3, to: 'ch5_boss', tx: 5, ty: 14, face: 'right' }], triggers: [{ id: 'mid', x: 11, y: 32, w: 3, h: 10, once: true, run: 'midpoint' }], start: { x: 3, y: 36 } };
+const ch5_boss = { name: 'The Flagship', sub: "Farewell's Keeper", ...base, ...C, spawns: [], exits: [{ x: 3, y: 13, w: 1, h: 3, to: 'ch5_b', tx: 54, ty: 23, face: 'left' }],
+  triggers: [{ id: 'boss', x: 10, y: 8, w: 2, h: 14, once: false, run: 'bossIntro' }], arena: { x: 8, y: 9, w: 20, h: 12 }, boss: { x: 21, y: 15 }, start: { x: 5, y: 14 } };
 for (const d of [ch5_a, ch5_b, ch5_boss]) settle(d.ground, d, { walk: '.,Ffo', fly: ['c5_oar_arch', 'c5_bollard', 'c5_bell'] });
 // Room for masts and roofs on the raised decks: every map gets extra open water above it.
 const lower = (d, n) => { d.ground = [...Array(n).fill(' '.repeat(d.ground[0].length)), ...d.ground]; for (const k of ['props', 'spawns', 'chests', 'waylamps', 'signs', 'exits', 'triggers']) (d[k] || []).forEach(o => { o.y = Math.round((o.y + n) * 100) / 100; }); d.strings.forEach(s => { s.y0 += n; s.y1 += n; }); for (const o of [d.start, d.arena, d.boss]) if (o) o.y += n; };

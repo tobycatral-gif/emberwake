@@ -256,7 +256,7 @@
       while (toff() < 3 && pd.coins >= 12) if (!(yield* buy('salt_toffee'))) break;
       const wish = st.filter(id => A.ITEMS[id].type === 'gear' && !pd.owned.includes(id)).filter(id => { const it = A.ITEMS[id], cur = pd.gear[it.slot] && A.ITEMS[pd.gear[it.slot]]; return score(it) > score(cur); }).sort((a, b) => ({ pole: 0, coat: 1, charm: 2 })[A.ITEMS[a].slot] - ({ pole: 0, coat: 1, charm: 2 })[A.ITEMS[b].slot]);
       B.cur.shopWish = wish.map(id => id + ':' + A.ITEMS[id].price);
-      for (const id of wish) if (pd.coins >= A.ITEMS[id].price) yield* buy(id);
+      for (const slot of ['pole', 'coat', 'charm']) { const id = wish.filter(i => A.ITEMS[i].slot === slot && A.ITEMS[i].price <= pd.coins).sort((p, q) => score(A.ITEMS[q]) - score(A.ITEMS[p]))[0]; if (id) yield* buy(id); }
       if (pd.chapter > 1 && !(pd.items.spare_wick > 0) && pd.coins > 300) yield* buy('spare_wick');
       while (toff() < 9 && pd.coins >= 12) if (!(yield* buy('salt_toffee'))) break;
       while (pd.chapter > 1 && (pd.items.dockside_pie || 0) < 5 && pd.coins >= 145) if (!(yield* buy('dockside_pie'))) break;
@@ -269,7 +269,7 @@
     if (B.townDone === key) return; B.townDone = key;
     const talkers = G.world.npcs.map(n => n.id).filter(id => id !== 'shop' && id !== 'smith');
     for (const id of talkers) { if (yield* talk(id)) yield* closeAll(); }
-    if (!B.cfg.skipSmith) { const before = pd.parts.length, ready = pd.flags.partReady; if (yield* talk('smith')) { yield* throughDialogue(); if (top() === 'smith') { if (pd.flags.partReady) { yield* press('confirm', 10); } yield* closeAll(); } else ev('SMITH_NOT_OPEN'); if (ready && pd.parts.length <= before) ev('PART_NOT_FITTED', { ready }); else if (ready) ev('fitted', { part: ready }); } }
+    if (!B.cfg.skipSmith) { const before = pd.parts.length, ready = pd.flags.partReady; if (yield* talk('smith')) { yield* throughDialogue(); if (top() === 'smith') { for (let k = 0; k < 6 && pd.flags.partReady; k++) { yield* press('confirm', 10); } yield* closeAll(); } else ev('SMITH_NOT_OPEN'); if (ready && pd.parts.length <= before) ev('PART_NOT_FITTED', { ready }); else if (ready) ev('fitted', { part: ready }); } }
     yield* shopping(); yield* spendAndEquip(false); yield* settle();
     const sq = questNow(); if (sq && !pd.quest.accepted) ev('QUEST_NOT_ACCEPTED');
     // ring the save bell
@@ -310,7 +310,7 @@
   }
   function nextGoal() {
     const w = G.world, pd = G.pd, F = fieldFromKes(), list = [], fk = (k) => w.id + ':' + k;
-    for (const c of w.chests) if (!c.open && !(fails[fk(c.id)] >= 2)) list.push({ kind: 'chest', key: fk(c.id), name: 'chest ' + c.id, x: c.x, y: c.y - 4, r: 20, o: c, d: pathLen(F, c.x, c.y - 4, 20) * 0.8 });
+    for (const c of w.chests) if (!c.open && !(fails[fk(c.id)] >= 2)) list.push({ kind: 'chest', key: fk(c.id), name: 'chest ' + c.id, x: c.x, y: c.y - 4, r: 16, o: c, d: pathLen(F, c.x, c.y - 4, 20) * 0.8 });
     if (!B.cfg.rush) for (const e of w.enemies) if (!e.dead && !(fails[fk('e' + e.idx)] >= 2)) list.push({ kind: 'enemy', key: fk('e' + e.idx), name: e.type + '#' + e.idx, x: e.x, y: e.y, r: 24, o: e, d: pathLen(F, e.x, e.y, 28) });
     for (const l of w.waylamps) if (!visited[l.id + pd.chapter] && !(fails[fk(l.id)] >= 2)) list.push({ kind: 'lamp', key: fk(l.id), name: 'waylamp ' + l.id, x: l.x, y: l.y, r: 18, o: l, d: pathLen(F, l.x, l.y, 18) });
     for (const s of w.signs) { const k = 'sign' + s.x + ',' + s.y; if (!visited[w.id + k] && !(fails[fk(k)] >= 1)) list.push({ kind: 'sign', key: fk(k), name: k, x: s.x, y: s.y, r: 22, vk: w.id + k, d: pathLen(F, s.x, s.y, 22) + 30 }); }
@@ -318,7 +318,7 @@
     return list.filter(x => x.d < 1e8).sort((a, b) => a.d - b.d)[0] || null;
   }
   const ORDER = ['a', 'b', 'c', 'boss'];
-  function nextExit() { const w = G.world, id = w.id; if (id === 'town') return w.exits.find(e => e.to === 'hollow'); const cur = ORDER.indexOf(id.split('_')[1]); return w.exits.filter(e => ORDER.indexOf((e.to.split('_')[1])) > cur)[0]; }
+  function nextExit() { const w = G.world, id = w.id; if (B.backing && id !== 'town') { const cur = ORDER.indexOf(id.split('_')[1]); return w.exits.find(e => e.to === 'town') || w.exits.find(e => ORDER.indexOf(e.to.split('_')[1]) < cur); } if (id === 'town') return w.exits.find(e => e.to === 'hollow'); const cur = ORDER.indexOf(id.split('_')[1]); return w.exits.filter(e => ORDER.indexOf((e.to.split('_')[1])) > cur)[0]; }
   function* leave(ex) { const w = G.world; const r = yield* walkTo({ name: 'exit ' + ex.to, x: (ex.x + (ex.w || 1) / 2) * 16, y: (ex.y + (ex.h || 1) / 2) * 16 + 3, r: 10, exit: ex }); if (G.world === w && r !== 'died') { for (let i = 0; i < 60 && G.world === w; i++) { const e = ex, dx = (e.x + (e.w || 1) / 2) * 16 - G.player.x, dy = (e.y + (e.h || 1) / 2) * 16 + 3 - G.player.y; move(Math.abs(dx) > 3 ? dx : 0, Math.abs(dy) > 3 ? dy : 0); yield; } } return r; }
   function* main() {
     while (true) {
@@ -326,17 +326,17 @@
       B.started = true; yield* settle(); if (B.done) return; if (top() === 'title') continue;
       newChapter(); if (B.cfg.stopAt && G.pd.chapter >= B.cfg.stopAt) { B.done = 'stopAt'; return; }
       const w = G.world;
-      if (w.id === 'town') { yield* townChores(); if (G.world !== w) continue; const r = yield* leave(nextExit()); if (r === 'stuck' || r === 'unreachable') { ev('EXIT_' + r); B.done = r; return; } continue; }
+      if (w.id === 'town') { if (B.backing) { B.backing = false; B.townDone = null; ev('backInTown', { quest: { ...G.pd.quest } }); } yield* townChores(); if (G.world !== w) continue; const r = yield* leave(nextExit()); if (r === 'stuck' || r === 'unreachable') { ev('EXIT_' + r); B.done = r; return; } continue; }
       if (w.boss && !w.boss.dead) { yield* boss(); continue; }
       if (G.pd.points > 0 && !w.enemies.some(e => e.aggro)) { yield* spendAndEquip(false); }
       if (['pole', 'coat', 'charm'].some(s => bestOwned(s) && bestOwned(s) !== G.pd.gear[s]) && !w.enemies.some(e => e.aggro)) yield* spendAndEquip(false);
       if (quickWish() !== G.pd.quick && !w.enemies.some(e => e.aggro)) yield* spendAndEquip(false);
-      const go = nextGoal();
+      const go = B.backing ? null : nextGoal();
       if (go) {
         const r = yield* walkTo({ ...go, until: go.kind === 'enemy' ? () => go.o.dead || (go.d > 200 && Math.hypot(go.o.x - go.x, go.o.y - go.y) > 40) : null }); if (B.done) return;
         if (G.world !== w) continue;
         if (r === 'ok') {
-          if (go.kind === 'chest') { yield* waitT(3); if (!go.o.open) yield* press('confirm', 8); if (go.o.open) ev('chest', { id: go.o.id, spare: { ...G.pd.items } }); else fails[go.key] = (fails[go.key] || 0) + 1; yield* waitT(40); }
+          if (go.kind === 'chest') { yield* waitT(3); if (!go.o.open) yield* press('confirm', 8); if (go.o.open) ev('chest', { id: go.o.id, spare: { ...G.pd.items } }); else { fails[go.key] = (fails[go.key] || 0) + 1; ev('CHEST_NOT_OPENED', { id: go.o.id, chest: [go.o.x, go.o.y], d: Math.hypot(go.o.x - G.player.x, go.o.y - 4 - G.player.y), top: top(), atk: !!G.player.attack, cast: !!G.player.cast }); } yield* waitT(40); }
           else if (go.kind === 'lamp') { yield* waitT(6); visited[go.o.id + G.pd.chapter] = 1; if (!go.o.lit) ev('LAMP_UNLIT', { id: go.o.id }); else ev('lamp', { id: go.o.id }); }
           else if (go.kind === 'sign') visited[go.vk] = 1;
           else if (!go.o.dead) { B.eTry = (B.eTry || 0) + 1; const k = go.key; if (!G.world.enemies.includes(go.o)) continue; fails[k] = (fails[k] || 0) + 0.25; const v = stepToward(w, G.player, go.o.x, go.o.y); let n = 0; while (!go.o.dead && n++ < 90 && G.world === w && !G.player.dead && top() === 'play') { const wish = fightWish(w, G.player, go.o) || quant({ x: go.o.x - G.player.x, y: go.o.y - G.player.y }); act(w, G.player, wish); yield; } if (fails[k] >= 2) B.failed.push({ ...snap(), goal: go.name, why: 'could not reach to hit', at: [Math.round(go.o.x), Math.round(go.o.y)] }); }
@@ -344,7 +344,7 @@
         continue;
       }
       const ex = nextExit(); if (!ex) { B.done = 'no exit'; return; }
-      if (ex.to.endsWith('_boss')) ev('preboss', { quest: { ...G.pd.quest }, left: w.enemies.length });
+      if (ex.to.endsWith('_boss')) { ev('preboss', { quest: { ...G.pd.quest }, left: w.enemies.length }); if (B.cfg.back && B.backed !== G.pd.chapter) { B.backed = G.pd.chapter; B.backing = true; continue; } }
       const r = yield* leave(ex); if ((r === 'stuck' || r === 'unreachable') && G.world === w) { ev('EXIT_' + r); B.exitFail = (B.exitFail || 0) + 1; if (B.exitFail > 4) { B.done = 'exit ' + r; return; } }
     }
   }
@@ -353,6 +353,8 @@
   B.tick = () => {
     if (!B.on || B.done) return; g = window.__game; if (!g) return; G = g.G; A = g.A; if (!G.top()) return; B.now += DTT;
     for (const t of tapQ.slice()) if (--t.n <= 0) { key(t.a, false); tapQ.splice(tapQ.indexOf(t), 1); }
+    // cfg.hide: switch to another tab every so many ms of play (the game autosaves wherever Kes is), then come straight back
+    if (B.cfg.hide && B.now - (B.hidT || 0) > B.cfg.hide) { B.hidT = B.now; Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); B.reset(); }
     if (!it) it = main();
     try { if (it.next().done && !B.done) B.done = 'script ended'; } catch (e) { B.done = 'bot error ' + e.stack; }
     if (B.now > B.cfg.maxMs) B.done = 'time limit';

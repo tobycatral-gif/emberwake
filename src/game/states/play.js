@@ -28,6 +28,11 @@ function stepFade(dt) {
   if (fade.phase === 'out' && fade.t >= 220) { fade.phase = 'wait'; const f = fade; Promise.resolve().then(() => f.fn()).catch(e => console.error(e)).then(() => { f.phase = 'in'; f.t = 0; }); }
   else if (fade.phase === 'in' && fade.t >= 220) fade = null;
 }
+/** Shown while the next map is painted: three embers that light up in turn. */
+function drawLoading(ctx, t) {
+  text(ctx, 'Lighting the way...', W / 2, H / 2 - 4, { color: C.gold, align: 'center' });
+  for (let i = 0; i < 3; i++) rect(ctx, W / 2 - 11 + i * 9, H / 2 + 11, 4, 4, Math.floor(t / 220) % 3 === i ? C.glint : C.bronzeD);
+}
 function nearest(pl, list, max) { let best = null, bd = max; for (const o of list) { const d = Math.hypot(o.x - pl.x, (o.y - 4) - pl.y); if (d < bd) { bd = d; best = o; } } return best; }
 function findInteract(w, pl) {
   const n = nearest(pl, w.npcs, 26); if (n) return { o: n, label: 'TALK', kind: 'npc' };
@@ -117,7 +122,7 @@ export function play() {
         drawToasts(ctx, DT);
       }
       if (pl.dead) { const k = clamp((pl.deadT - 500) / 1000, 0, 1); ctx.globalAlpha = Math.round(k * 5) / 5 * 0.8; rect(ctx, 0, 0, W, H, C.ink); ctx.globalAlpha = 1; }
-      if (fade) { const k = fade.phase === 'out' ? fade.t / 220 : fade.phase === 'in' ? 1 - fade.t / 220 : 1; ctx.globalAlpha = Math.round(clamp(k, 0, 1) * 5) / 5; rect(ctx, 0, 0, W, H, C.ink); ctx.globalAlpha = 1; }
+      if (fade) { const k = fade.phase === 'out' ? fade.t / 220 : fade.phase === 'in' ? 1 - fade.t / 220 : 1; ctx.globalAlpha = Math.round(clamp(k, 0, 1) * 5) / 5; rect(ctx, 0, 0, W, H, C.ink); ctx.globalAlpha = 1; if (fade.phase === 'wait' && fade.t > 420) drawLoading(ctx, fade.t); }
       if (G.debug) {
         const s = `FPS ${G.fps}  E ${w.enemies.length}  P ${w.parts.length}  Z ${w.zones.length}  ${w.id} ${Math.round(pl.x)},${Math.round(pl.y)}`;
         chip(ctx, 2, H - 16, measure(s, FONT5) + 8, 9, 0.8); text(ctx, s, 6, H - 14, { font: FONT5, color: C.green });

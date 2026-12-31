@@ -1,8 +1,8 @@
 // EMBERWAKE - chapter flow: intro -> town -> Hollow areas -> midpoint -> boss -> outro -> next chapter.
 // Also map entry (spawning), triggers, waylamps, chests, the side-quest counter and skill unlocks.
 import { A, sprite } from './assets.js';
-import { G, newPlayerData, chapterScript, saveGame, giveXp, giveItem, stats, rnd, rndInt } from './game.js';
-import { World } from './world.js';
+import { G, newPlayerData, chapterScript, saveGame, giveXp, giveItem, partDue, stats, rnd, rndInt } from './game.js';
+import { World, prepareMap } from './world.js';
 import { Player } from './player.js';
 import { Enemy } from './enemy.js';
 import { Boss } from './boss.js';
@@ -13,6 +13,7 @@ import { dialogue } from './states/dialogue.js';
 import { card } from './states/card.js';
 import { text } from '../engine/font.js';
 import { stairScene } from './states/scenes.js';
+import { ending } from './states/ending.js';
 
 const NPC_NAMES = { shop: 'Dunna Pike', smith: 'Ibb Tace', mentor: 'Old Thrum', official: 'Assayer Vess', rival: 'Tavi Strand', ferry: 'Bram Oake', kid: 'Minnow', odile: 'Odile Marlow' };
 const SHORT = { shop: 'Dunna', smith: 'Ibb', mentor: 'Thrum', official: 'Vess', rival: 'Tavi', ferry: 'Bram', kid: 'Minnow', odile: 'Odile' };
@@ -65,6 +66,7 @@ export function enterMap(id, tx, ty, opts = {}) {
   G.banner = { title: def.name || id, sub: def.sub || null, t: 0 };
   pd.map = id;
   if (!opts.noSave && !(w.boss)) { saveGame(); }
+  prepareNext();
   return true;
 }
 
@@ -107,6 +109,13 @@ function makeRoller(h) {
 }
 
 // ---------------------------------------------------------------- travel
+/** Paint the next area quietly while the player explores this one (skipped on devices that are already short of frames). */
+function prepareNext() {
+  const w = G.world, ready = () => (G.world !== w ? null : G.fps >= 50);
+  const go = id => { const d = mapDef(id); if (d) prepareMap(id, d, ready).catch(e => console.warn('[quest] prepare ' + id + ': ' + e.message)); };
+  if (w.id === 'town') { const n = G.pd.chapter; if (chapterScript(n) && G.pd.stage !== 'end' && chapterAvailable(n)) loadChapter(n).then(c => { if (c.ok && G.world === w) go(`ch${n}_a`); }); }
+  else { const ex = w.exits.find(e => e.to !== 'town' && e.to !== 'hollow' && e.to > w.id); if (ex) go(ex.to); }
+}
 /** Use an exit. Handles the Hollow door (to:"hollow"), chapters that are not built yet, and the walk back to town. */
 export function useExit(ex) {
   const pd = G.pd;
@@ -115,9 +124,10 @@ export function useExit(ex) {
     if (pd.stage === 'end' || !chapterScript(n)) { pushBack(); G.toastOnce('The bells are quiet.'); return; }
     G.fadeTo(async () => {
       const c = await loadChapter(n);
-      if (!c.ok) { pushBack(); toBeContinued(n); return; }
+      if (!c.ok) { pushBack(); if (c.error) G.toastOnce('The Hollow did not load. Check your connection and try again.'); else toBeContinued(n); return; }
       pd.thawed = {};                                  // Rimed refreeze only on re-entry from town
       const first = !pd.flags['enter' + n];
+      await prepareMap(`ch${n}_a`, mapDef(`ch${n}_a`));
       enterMap(`ch${n}_a`, null, null, { face: 'up' });
       lightWaylampsNear(true);
       if (first) {
@@ -130,6 +140,7 @@ export function useExit(ex) {
   }
   G.fadeTo(async () => {
     if (ex.to === 'town') await loadTown();
+    await prepareMap(ex.to, mapDef(ex.to));
     enterMap(ex.to, ex.tx, ex.ty, { face: ex.face });
     if (ex.to !== 'town') lightWaylampsNear(false);
   }, 'door');
@@ -194,6 +205,11 @@ G.onEnemyThawed = (e) => {
   if (sq && q.accepted && !q.done && e.d.name === sq.enemy) { q.count++; if (q.count >= sq.count) { q.done = true; G.toast(sq.title + ': done! See ' + (SHORT[sq.giver] || 'the giver') + '.'); audio.sfx('pickup'); } }
 };
 
+/** Pay out chapter n's finished side quest. */
+function paySideQuest(n) {
+  G.pd.quest.claimed = true; const r = A.QUEST_REWARDS[n] || {};
+  if (r.coins) G.pd.coins += r.coins; for (const id of (r.items || [])) { giveItem(id); G.toast('Received ' + A.ITEMS[id].name, id); } if (r.xp) giveXp(r.xp);
+}
 /** Talk to a town NPC: chapter lines, then side-quest hand-in / offer, then the shop or the smith. */
 export function talkTo(npc, openShop, openSmith) {
   const pd = G.pd, cs = chapterScript(), end = pd.stage === 'end', cast = end ? A.POSTGAME : cs && cs.town && cs.town.npcs, entry = cast && cast.find(n => n.id === npc.id);
@@ -206,7 +222,7 @@ export function talkTo(npc, openShop, openSmith) {
     if (!q.accepted) { lines = lines.concat([{ who: 'Narrator', text: 'New task: ' + sq.title + '. ' + sq.objective + '.' }]); after = () => { q.accepted = true; audio.sfx('pickup'); G.toast('Task added to your Log.'); }; }
     else if (q.done && !q.claimed) {
       lines = [{ who: 'Narrator', text: sq.title + ' is done. ' + sq.rewardText }];
-      after = () => { q.claimed = true; const r = A.QUEST_REWARDS[pd.chapter] || {}; if (r.coins) pd.coins += r.coins; for (const id of (r.items || [])) { giveItem(id); G.toast('Received ' + A.ITEMS[id].name, id); } if (r.xp) giveXp(r.xp); audio.sfx('chest'); saveGame(); };
+      after = () => { paySideQuest(pd.chapter); audio.sfx('chest'); saveGame(); };
     }
   }
   const service = () => { if (after) after(); if (npc.id === 'shop') openShop(); else if (npc.id === 'smith') openSmith(); };
@@ -226,35 +242,40 @@ export function chapterIntro(done) {
 export function bossSettled(endingFn) {
   const pd = G.pd, w = G.world, n = mapChapter(w.id), cs = chapterScript(n), b = w.boss;
   w.cutscene = true; audio.music('victory');
-  dialogue(named(cs.bossDefeat || []), () => {
-    pd.flags['boss' + n] = true;
-    const data = b.data || {};
-    if (data.coins) pd.coins += data.coins;
-    if (data.xp) giveXp(data.xp);
+  // the win is banked and saved before the talking starts: closing the game from here on resumes at the outro (stage 'outro')
+  const data = b.data || {};
+  pd.flags['boss' + n] = true; pd.stage = 'outro'; if (data.coins) pd.coins += data.coins; if (data.xp) giveXp(data.xp);
+  saveGame();
+  dialogue(named(cs.bossDefeat || []), () => walkHome(n, endingFn), { onLine: i => { b.settleLine = i; } });
+}
+/** Fade to town, play chapter n's outro, hand out the licence and lantern part, then begin the next chapter (or the ending). */
+function walkHome(n, endingFn) {
+    const pd = G.pd, cs = chapterScript(n);
     G.fadeTo(async () => {
       await loadTown();
       pd.thawed = {};
+      await prepareMap('town', mapDef('town'));
       enterMap('town', null, null, { noSave: true });
       G.player.hp = G.player.st.hp; G.world.cutscene = true;
       dialogue(named(cs.outro || []), () => {
         G.world.cutscene = false;
         const up = cs.unlock || {};
         if (up.tier) { pd.tier = up.tier; G.toast(up.tier + ' licence granted'); }
-        const part = A.LANTERN_UPGRADES[n]; if (part && !pd.parts.includes(part)) pd.flags.partReady = part;
+        const part = partDue(n); if (part) pd.flags.partReady = part;
         audio.sfx('levelup');
         if (n >= A.SCRIPT.chapters.length) { pd.stage = 'end'; saveGame(); endingFn(); return; }
+        if (pd.quest.done && !pd.quest.claimed) paySideQuest(n);      // finished on the way to the keeper: the task is over, the reward is not lost
         pd.chapter = n + 1; pd.stage = 'intro'; pd.quest = { count: 0, done: false, claimed: false }; pd.waylamps = {};
         saveGame(); loadChapter(pd.chapter);
         chapterIntro(() => audio.music('town'));
       }, n >= A.SCRIPT.chapters.length ? { backdrop: stairScene } : {});
     }, 'bell');
-  }, { onLine: i => { b.settleLine = i; } });
 }
 
 /** Start a brand new game. */
 export async function newGame(playState) {
   G.pd = newPlayerData(); G.player = null; G.world = null;
-  await loadTown(); loadChapter(1);
+  await loadTown(); loadChapter(1); await prepareMap('town', mapDef('town'));
   G.set(playState()); enterMap('town', null, null, { fresh: true, noSave: true });
   G.world.cutscene = true;
   chapterIntro(() => { G.world.cutscene = false; });
@@ -262,13 +283,17 @@ export async function newGame(playState) {
 /** Continue from the autosave. */
 export async function continueGame(playState, pd) {
   G.pd = pd; G.player = null; G.world = null;
-  if (pd.stage !== 'end') delete pd.flags['boss' + pd.chapter];      // closed during the walk home: the keeper can be met again
+  { const due = partDue(pd.chapter - 1); if (due) pd.flags.partReady = due; }      // also returns parts that older saves lost by skipping Ibb
+  if (pd.stage !== 'end' && pd.stage !== 'outro') delete pd.flags['boss' + pd.chapter];      // saves from before stage 'outro': the keeper can be met again
+  if (pd.hp === 0 && mapChapter(pd.map)) { pd.map = `ch${mapChapter(pd.map)}_a`; pd.x = pd.hp = null; pd.ember = 0; }      // closed while fallen: wake at the Hollow door
+  if (pd.stage === 'outro') { pd.map = 'town'; pd.x = pd.hp = null; }
   await loadTown(); const n = mapChapter(pd.map) || pd.chapter; const c = await loadChapter(n); if (n !== pd.chapter) loadChapter(pd.chapter);
-  G.set(playState());
   let id = pd.map, opts = { fresh: true, fromSave: true, noSave: true };
   if (!mapDef(id) || (mapChapter(id) && !c.ok)) { id = 'town'; } else if (pd.x != null) { opts.px = pd.x; opts.py = pd.y; }
   // saved in a Bellkeeper's room: resume by the last waylamp of the last area before it (chapter 6 has an area c)
   if (id.endsWith('_boss')) { id = ['_c', '_b', '_a'].map(s => id.replace('_boss', s)).find(mapDef); delete opts.px; delete opts.py; const d = mapDef(id); const wl = d && (d.waylamps || []).slice(-1)[0]; if (wl) { opts.px = wl.x * TILE + 8; opts.py = wl.y * TILE + 30; } }
-  enterMap(id, null, null, opts);
+  await prepareMap(id, mapDef(id));
+  G.set(playState()); enterMap(id, null, null, opts);
+  if (pd.stage === 'outro') { G.world.cutscene = true; walkHome(pd.chapter, () => ending()); return; }
   if (pd.stage === 'intro') { G.world.cutscene = true; chapterIntro(() => { G.world.cutscene = false; }); }
 }

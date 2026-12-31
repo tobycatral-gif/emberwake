@@ -63,9 +63,29 @@ const PATTERNS = {
 const cache = new Map();       // the last few painted maps, so walking back and forth does not repaint them
 export function buildTerrain(world, R) {
   const hit = cache.get(world.def); if (hit) { cache.delete(world.def); cache.set(world.def, hit); hit.motes = []; return hit; }
-  const T = paintTerrain(world, R); cache.set(world.def, T); if (cache.size > 3) cache.delete(cache.keys().next().value); return T;
+  const job = paintTerrain(world, R); let s; do s = job.next(); while (!s.done);
+  return keep(world.def, s.value);
 }
-function paintTerrain(world, R) {
+function keep(def, T) { cache.set(def, T); if (cache.size > 3) cache.delete(cache.keys().next().value); return T; }
+const jobs = new Map();        // def -> { gen, quiet, done }: maps being painted right now
+/** Paint a map ahead of time in short slices, so the loading screen keeps moving and nothing freezes.
+ *  ready() = background mode: about 3 ms per frame, and only in frames where ready() is true (null = give up). Asking again without it hurries the same job. */
+export function prepareTerrain(world, R, ready) {
+  const def = world.def; if (cache.has(def)) return Promise.resolve();
+  let j = jobs.get(def); if (j) { if (!ready) j.ready = null; return j.done; }
+  j = { gen: paintTerrain(world, R), ready }; jobs.set(def, j);
+  j.done = (async () => {
+    for (;;) {
+      if (cache.has(def)) break;                       // painted in one go meanwhile
+      const go = j.ready ? j.ready() : true; if (go === null) break;
+      if (go) { const t0 = performance.now(), ms = j.ready ? 3 : 40; let s; do s = j.gen.next(); while (!s.done && performance.now() - t0 < ms); if (s.done) { keep(def, s.value); break; } }
+      await new Promise(r => setTimeout(r, j.ready ? 16 : 0));
+    }
+  })().finally(() => jobs.delete(def));
+  return j.done;
+}
+/** Generator: every `yield` is a point where the painter may pause. */
+function* paintTerrain(world, R) {
   const { w, h, rows, pw, ph, set } = world, N = pw * ph, C = R.chars, ind = {};
   const tile = (x, y) => (rows[Math.max(0, Math.min(h - 1, y))] || '')[Math.max(0, Math.min(w - 1, x))] || ' ';
   const has = (list, c) => !!list && list.includes(c);
@@ -82,13 +102,15 @@ function paintTerrain(world, R) {
     }
     return F;
   };
+  yield;
   const isLand = c => c !== ' ' && !has(C.pool, c) && !has(C.ledge, c) && !has(C.bridge, c) && !!set[c];
   const land = field(isLand), poolF = C.pool ? field(c => has(C.pool, c)) : null, ledgeF = C.ledge ? field(c => has(C.ledge, c)) : null;
   const pathF = C.path ? field(c => has(C.path, c)) : null, turfF = C.turf ? field(c => has(C.turf, c)) : null;
   const wetF = C.wet ? field(c => has(C.wet, c)) : null, rimeF = C.rime ? field(c => has(C.rime, c)) : null, sudsF = C.suds ? field(c => has(C.suds, c)) : null;
+  yield;
   // ---- 2. class per pixel
   const cls = new Uint8Array(N), wob = R.wobble == null ? 0.2 : R.wobble;
-  for (let y = 0, k = 0; y < ph; y++) for (let x = 0; x < pw; x++, k++) {
+  for (let y = 0, k = 0; y < ph; y++) { if ((y & 15) === 0) yield; for (let x = 0; x < pw; x++, k++) {
     const f = land[k]; let c;
     if (f >= 0.999) c = LAND;
     else {
@@ -97,7 +119,8 @@ function paintTerrain(world, R) {
       else { const p = poolF ? poolF[k] : 0, l = ledgeF ? ledgeF[k] : 0, v = 1 - f - p - l; c = l > 0 && l >= p && l + 0.12 >= v ? LEDGE : p > v ? POOL : VOID; }
     }
     cls[k] = c;
-  }
+  } }
+  yield;
   // ---- 3. distances: `up` = px below the nearest land edge above; dIn = depth of a land pixel behind a drop or bank; dOut = distance from land
   const up = new Uint16Array(N).fill(999), sinceLedge = new Uint8Array(N).fill(255), toLedge = new Uint8Array(N).fill(255);
   for (let x = 0; x < pw; x++) {
@@ -109,7 +132,7 @@ function paintTerrain(world, R) {
     for (let y = 0, k = 0; y < ph; y++) for (let x = 0; x < pw; x++, k++) { let d = D[k]; if (!d) continue; if (x) d = Math.min(d, D[k - 1] + 2); if (y) { d = Math.min(d, D[k - pw] + 2); if (x) d = Math.min(d, D[k - pw - 1] + 3); if (x < pw - 1) d = Math.min(d, D[k - pw + 1] + 3); } D[k] = d; }
     for (let y = ph - 1, k = N - 1; y >= 0; y--) for (let x = pw - 1; x >= 0; x--, k--) { let d = D[k]; if (!d) continue; if (x < pw - 1) d = Math.min(d, D[k + 1] + 2); if (y < ph - 1) { d = Math.min(d, D[k + pw] + 2); if (x < pw - 1) d = Math.min(d, D[k + pw + 1] + 3); if (x) d = Math.min(d, D[k + pw - 1] + 3); } D[k] = d; }
     return D; };
-  const dIn = chamfer(k => cls[k] === VOID || cls[k] === POOL), dOut = chamfer(k => cls[k] === LAND);
+  yield; const dIn = chamfer(k => cls[k] === VOID || cls[k] === POOL); yield; const dOut = chamfer(k => cls[k] === LAND); yield;
   // ---- 4. paint
   const cv = canvas(pw, ph), cx = cv.getContext('2d'), img = cx.createImageData(pw, ph), D = img.data;
   const keyRgb = {}; const K = k => (typeof k === 'string' ? keyRgb[k] || (keyRgb[k] = rgb(k)) : k);
@@ -127,7 +150,7 @@ function paintTerrain(world, R) {
   };
   const bw = (pw >> 2) + 2, bigN = new Float32Array(bw * ((ph >> 2) + 2)); for (let j = 0, k = 0; j < (ph >> 2) + 2; j++) for (let i = 0; i < bw; i++, k++) bigN[k] = noise(i * 4, j * 4, 74, seed + 9) * 0.65 + noise(i * 4, j * 4, 27, seed + 10) * 0.35;
   const tallN = new Uint8Array(N); for (let k = N - pw - 1; k >= 0; k--) if (cls[k] === LEDGE) tallN[k] = Math.min(90, cls[k + pw] === LEDGE ? tallN[k + pw] + 1 : 1);
-  for (let y = 0, k = 0; y < ph; y++) for (let x = 0; x < pw; x++, k++) {
+  for (let y = 0, k = 0; y < ph; y++) { if ((y & 7) === 0) yield; for (let x = 0; x < pw; x++, k++) {
     const c = cls[k], i = k * 4; let col = null, m = 1, a = 255;
     if (c === LAND) {
       const ch = tile(x >> 4, y >> 4), big = bigN[(y >> 2) * bw + (x >> 2)], dith = BAYER[(x & 3) + (y & 3) * 4];
@@ -203,13 +226,15 @@ function paintTerrain(world, R) {
       }
     }
     if (col) { D[i] = Math.min(255, col[0] * m); D[i + 1] = Math.min(255, col[1] * m); D[i + 2] = Math.min(255, col[2] * m); D[i + 3] = a; }
-  }
-  cx.putImageData(img, 0, 0);
+  } }
+  cx.putImageData(img, 0, 0); yield;
   // ---- 5. bridges, decals, spouts
   scatterDecals(cx, world, R, { tile, stairs: C.stairs || '', cls, dIn, up, toLedge, sinceLedge, pathF, turfF, wetF, rimeF, sudsF, spots, drop });
-  if (C.bridge) paintBridges(cx, world, C, R, tile, has, K);
+  yield; if (C.bridge) paintBridges(cx, world, C, R, tile, has, K);
+  yield;
   if (R.light) bakeLight(cv, paintLight(world, R), rgb0(R.light.ambient), rgb0(R.light.warm), R.light.glow);
-  return { ground: cv, lit: !!R.light, back: paintBackdrop(world, R), spots, R, motes: [], drop };
+  yield; const back = yield* paintBackdrop(world, R);
+  return { ground: cv, lit: !!R.light, back, spots, R, motes: [], drop };
 }
 
 function paintBridges(cx, world, C, R, tile, has, K) {
@@ -272,13 +297,13 @@ const rgb0 = h => hexRgb(h);
 
 // ------------------------------------------------------------------------------------------------ backdrop: tide, lower roofs, far lamps
 export const PAR = 0.72;       // backdrop scroll speed relative to the ground
-function paintBackdrop(world, R) {
+function* paintBackdrop(world, R) {
   const B = R.sea, bw = Math.ceil(W + Math.max(0, world.pw - W) * PAR) + 8, bh = Math.ceil(H + Math.max(0, world.ph - H) * PAR) + 8, cv = canvas(bw, bh), x = cv.getContext('2d'), im = x.createImageData(bw, bh), D = im.data, sd = (R.seed || 1) * 7;
   const top = rgb(B.top), mid = rgb(B.mid), deep = rgb(B.deep), hi = rgb(B.glint);
-  for (let j = 0, k = 0; j < bh; j++) for (let i = 0; i < bw; i++, k += 4) {
+  for (let j = 0, k = 0; j < bh; j++) { if ((j & 15) === 0) yield; for (let i = 0; i < bw; i++, k += 4) {
     const n = noise(i, j * 1.9, 60, sd) * 0.65 + noise(i, j * 2.4, 21, sd + 1) * 0.35, v = Math.floor((n * 1.25 - 0.12) * 5 + BAYER[(i & 3) + (j & 3) * 4]) / 5; let c = v > 0.5 ? mix(mid, top, Math.min(1, (v - 0.5) * 2)) : mix(deep, mid, Math.max(0, v * 2));
     const arc = (i + Math.round(Math.sin(i * 0.21 + (j >> 3)) * 1.6) + (j >> 3) * 29) % 46; if ((j + Math.round(Math.sin(i * 0.28) * 1.2)) % 8 === 0 && arc < 9 && n > 0.45) c = mix(c, hi, 0.3);
-    D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255; }
+    D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255; } }
   x.putImageData(im, 0, 0);
   const lamps = [], glint = []; for (let i = 0; i < bw * bh / 700; i++) glint.push([Math.floor(hash(i, 1, sd) * bw), Math.floor(hash(i, 2, sd) * bh), hash(i, 3, sd) * 6.28]);
   const r = (a, b, w, h, k, al = 1) => { x.fillStyle = css(typeof k === 'string' ? rgb(k) : k, al); x.fillRect(Math.round(a), Math.round(b), w, h); };
