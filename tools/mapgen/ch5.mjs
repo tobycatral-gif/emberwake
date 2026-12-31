@@ -66,16 +66,16 @@ c.scatter(',', 10, 13);
 const maps = {
   ch5_a: { name: 'The Becalmed Fleet', sub: 'Second Bell, Farewell', ...base, ground: a.rows(),
     props: [
-      p('c5_mast', 7, 32), p('c5_fog_lamp', 16, 29), p('c5_fish_crate', 14, 28), p('c5_capstan', 6, 28.5), p('c5_fish_crate', 13, 33),
-      p('c5_mast', 26, 31), p('c5_fog_lamp', 33, 32), p('c5_net_rack', 31, 33), p('c5_fish_crate', 22, 34), p('c5_dinghy', 32, 26.4),
+      p('c5_mast', 7, 32), p('c5_fog_lamp', 16, 29), p('c5_fish_crate', 9, 28), p('c5_capstan', 6, 28.5), p('c5_fish_crate', 13, 33),
+      p('c5_mast', 32.6, 29), p('c5_fog_lamp', 33, 32), p('c5_net_rack', 31, 33), p('c5_fish_crate', 22, 34), p('c5_dinghy', 24, 32),
       p('c5_mast', 43, 32.6), p('c5_net_rack', 47, 28.6), p('c5_fish_crate', 45, 33),
-      p('c5_mast', 20, 18.4), p('c5_capstan', 34, 18.6), p('c5_fog_lamp', 27, 14), p('c5_fish_crate', 19, 14),
+      p('c5_mast', 22, 15.4), p('c5_capstan', 34, 18.6), p('c5_fog_lamp', 27, 14), p('c5_fish_crate', 19, 14),
       p('c5_net_rack', 5, 17), p('c5_net_rack', 11, 20), p('c5_fog_lamp', 12, 14), p('c5_fish_crate', 3, 20), p('c5_mast', 7, 20),
       p('c5_mast', 13, 5.6), p('c5_dinghy', 6, 9), p('c5_fog_lamp', 15, 9), p('c5_fish_crate', 6, 4), p('c5_net_rack', 13, 9),
       p('c5_mast', 28, 6), p('c5_capstan', 23, 10), p('c5_fog_lamp', 36, 7), p('c5_fog_lamp', 41, 7), p('c5_net_rack', 31, 5), p('c5_fish_crate', 45, 6), p('c5_fish_crate', 24, 3), p('c5_mast', 46, 10), p('c5_dinghy', 29, 10),
       p('c5_mast', 45, 21), p('c5_capstan', 47, 21.6), p('c5_fish_crate', 43, 20),
     ],
-    waylamps: [{ id: 'ch5_door', x: 13, y: 30.0, label: 'The Hollow door' }],
+    waylamps: [{ id: 'ch5_door', x: 13, y: 29, label: 'The Hollow door' }],
     chests: [{ id: 'ch5_c1', x: 41, y: 29 }],
     signs: [
       { x: 22, y: 28.6, text: 'Bilgerats circle first, then two rush. Keep your back to a rail.' },
@@ -83,7 +83,7 @@ const maps = {
       { x: 12, y: 19, text: 'A Netwright lifts its net before the throw. Get caught and you wade.' },
     ],
     spawns: [
-      { t: 'bilgerat', x: 25, y: 29 }, { t: 'bilgerat', x: 28, y: 29 }, { t: 'bilgerat', x: 27, y: 32 }, { t: 'bilgerat', x: 32, y: 30 },
+      { t: 'bilgerat', x: 25, y: 29 }, { t: 'bilgerat', x: 28, y: 29 }, { t: 'bilgerat', x: 27, y: 32 }, { t: 'bilgerat', x: 31, y: 32 },
       { t: 'bilgerat', x: 41, y: 31 }, { t: 'bilgerat', x: 45, y: 31 }, { t: 'bilgerat', x: 44, y: 29 }, { t: 'bilgerat', x: 46, y: 32 },
       { t: 'prowhead', x: 27, y: 16 }, { t: 'prowhead', x: 19, y: 16 },
       { t: 'netwright', x: 5, y: 19 }, { t: 'netwright', x: 11, y: 15 },
@@ -95,7 +95,7 @@ const maps = {
   ch5_b: { name: 'The Oldest Boat', sub: 'The Becalmed Fleet', ...base, ground: b.rows(),
     props: [
       p('c5_bell_frame', 9.5, 28.3), p('c5_fog_lamp', 14, 28), p('c5_fish_crate', 16, 33), p('c5_dinghy', 14, 34),
-      p('c5_mast', 24, 30), p('c5_capstan', 22, 32), p('c5_fog_lamp', 25, 24.4), p('c5_net_rack', 23, 25.6), p('c5_fish_crate', 28, 33), p('c5_fish_crate', 21, 33),
+      p('c5_mast', 21.6, 30), p('c5_capstan', 29, 28.4), p('c5_fog_lamp', 25, 24.4), p('c5_net_rack', 23, 25.6), p('c5_fish_crate', 28, 33), p('c5_fish_crate', 21, 33),
       p('c5_mast', 33, 18.4), p('c5_net_rack', 24, 16), p('c5_fog_lamp', 28, 19), p('c5_fog_lamp', 32, 13), p('c5_capstan', 22, 17.6), p('c5_fish_crate', 27, 13),
       p('c5_mast', 9, 18.6), p('c5_net_rack', 11, 15.6), p('c5_fish_crate', 5, 18), p('c5_fog_lamp', 13, 17),
       p('c5_mast', 27, 5.6), p('c5_net_rack', 22, 4), p('c5_net_rack', 25, 8), p('c5_fog_lamp', 33, 5), p('c5_capstan', 20, 5.4), p('c5_fish_crate', 32, 3),
@@ -111,7 +111,7 @@ const maps = {
     ],
     spawns: [
       { t: 'bilgerat', x: 23, y: 29 }, { t: 'bilgerat', x: 28, y: 29 }, { t: 'bilgerat', x: 27, y: 27 }, { t: 'bilgerat', x: 25, y: 33 }, { t: 'prowhead', x: 27, y: 25 },
-      { t: 'netwright', x: 23, y: 19 }, { t: 'netwright', x: 33, y: 16 }, { t: 'prowhead', x: 31, y: 14 },
+      { t: 'netwright', x: 23, y: 19 }, { t: 'netwright', x: 33, y: 19 }, { t: 'prowhead', x: 31, y: 14 },
       { t: 'netwright', x: 7, y: 16 },
       { t: 'bilgerat', x: 28, y: 7 }, { t: 'bilgerat', x: 25, y: 6 }, { t: 'bilgerat', x: 31, y: 5 }, { t: 'bilgerat', x: 32, y: 7 }, { t: 'netwright', x: 23, y: 7 }, { t: 'netwright', x: 30, y: 4 },
       { t: 'prowhead', x: 42, y: 7 }, { t: 'prowhead', x: 46, y: 10 }, { t: 'netwright', x: 47, y: 8 },

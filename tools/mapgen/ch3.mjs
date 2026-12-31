@@ -73,7 +73,7 @@ sorting hall, the ink weir, the closed stacks (chest), the wax court and the rea
     chests: [{ id: 'ch3_c1', x: 46, y: 22 }],
     signs: [{ x: 10, y: 28, text: 'Blotlings leap two at a time. Flare Arc sweeps the whole gang.' }, { x: 17, y: 12, text: 'A Waxward\'s brass seal stops every blow in front. Get behind it.' },
       { x: 23, y: 23, text: 'A Quillback fires three quills in a fan. Step between them or close in.' }],
-    spawns: spawns(`blotling 7,12 9,13 11,11 8,10; waxward 20,14; quillback 22,30; blotling 19,24 24,24 20,23; waxward 18,29
+    spawns: spawns(`blotling 7,12 9,13 11,11 8,10; waxward 20,14; quillback 21,24; blotling 22,30 23,31 20,32; waxward 18,29
       ; quillback 38,29 ; waxward 33,32 ; quillback 32,23 ; blotling 33,12 36,10 37,12 ; quillback 36,13 ; quillback 45,24 ; waxward 44,31 ; waxward 46,11`),
     exits: [{ x: 7, y: 36, w: 3, h: 2, to: 'town', tx: 20, ty: 7, face: 'down' }, { x: 49, y: 9, w: 1, h: 3, to: 'ch3_b', tx: 2, ty: 10, face: 'right' }],
     triggers: [], start: { x: 8, y: 33 } },

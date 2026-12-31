@@ -3,3 +3,13 @@
 - [audio] `src/game/quest.js`, `runTrigger`, `bossIntro`: change `audio.music('boss')` to `audio.music(n === 6 ? 'finalboss' : 'boss')` (`n` is already in scope there). Chapters 1-5 keep `boss`.
 - [audio] `src/game/states/ending.js`, `enter()`: change `audio.music('victory')` to `audio.music('ending')`.
 - [audio] `tools/smoke.mjs`, music loop-length check: add the seven new names to the `['title', 'town', 'hollow1', 'boss', 'victory']` list.
+- [ch6] `src/game/world.js` drawDark: only Kes, lit waylamps and circle zones cut the darkness. Please honour an optional prop field `light: <px>` so lit `c6_lamp` props glow as real beacons (at dark 0.85 they only show as dim gold dots).
+- [ch6] `c6_odile_kneel` in ch6_c keeps her gold lantern lit after the midpoint, where she puts it out. Please add a prop field such as `animAfter: { flag: "mid6", anim: "dark" }`.
+- [ch6] `src/game/quest.js` continueGame: a save whose map is `ch6_boss` resumes in `ch6_b`, because `_boss` is replaced by `_b`. Chapter 6 has a third area, so prefer `_c` when that map exists. Found by reading the code, not reproduced.
+- [ch6] `tools/bot.mjs` fights chapter 6 in Chapter 1 gear with no lantern parts, has no answer to `ring` zones, and flees sideways (never out) from half-arena `line` zones, so it loses to Old Fathom. Equip `EXPECTED_GEAR[chapter]`, dash through rings, and leave wide lines along their angle.
+- [ending] No dead end and no errors: defeat, outro, 18 ENDING lines, credits, title, Continue (town, Tender) all work, and all text fits. The items below are polish.
+- [ending] Boss scripts have no hook when the keeper settles, so the arena stays dark while the text says "Emberwake catches. Light runs up the Rode". Please add an optional `onSettle(boss, api)` (chapter 6 would raise the light and set the lamps to `lit`).
+- [ending] The ENDING lines play over a plain dark screen with sparks. A lit-town backdrop would suit the epilogue. The outro on the stair also plays over bright daytime town, and Odile is not visible there.
+- [ending] The 18 lines can only be skipped one press at a time. Please let Esc / hold skip the whole ENDING, and show a small "Enter: skip" hint during credits (Enter already skips them after 1.5 s).
+- [ending] Credits list role names with nobody credited under them, and "The end." stands alone for about 9 s before the title returns. Shorten it, or show a prompt.
+- [ending] After the ending, townsfolk still say their pre-finale lines ("They'll all want lighting again after"), and the "The bells are quiet." toast stacks three times at the Hollow door. Please add post-game lines and toast once.
