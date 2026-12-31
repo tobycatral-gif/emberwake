@@ -1,4 +1,4 @@
-// EMBERWAKE - Chapter 1 Bellkeeper: COPPERTUB (lead engineer). Scripting API: src/game/boss.js. Story: docs/STORY.md.
+// SIX DROWNED BELLS - Chapter 1 Bellkeeper: COPPERTUB (lead engineer). Scripting API: src/game/boss.js. Story: docs/STORY.md.
 // A giant hermit crab under a copper wash-tub, with a washing paddle.
 //   Phase 1: Paddle Slam (marked circle), Suds Wave (rolling foam line), Tub Charge (straight dash; stuns itself on walls).
 //   Phase 2 (50% HP): hides in the tub and ricochets three times; hanging sheets hide the markers; waves come in pairs.

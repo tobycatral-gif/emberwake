@@ -1,4 +1,4 @@
-// EMBERWAKE - balance constants and formulas (game designer).
+// SIX DROWNED BELLS - balance constants and formulas (game designer).
 // Every number here matches docs/DESIGN.md and is checked by tools/balance_sim.mjs.
 // Units: ms for time, px for distance, px/s for speed, frames (60 Hz) for hit-stop.
 

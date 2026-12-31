@@ -1,4 +1,4 @@
-# EMBERWAKE — Research: why late-2000s mobile pixel action RPGs feel right
+# SIX DROWNED BELLS — Research: why late-2000s mobile pixel action RPGs feel right
 
 Craft principles only. Nothing here describes or permits copying any game's sprites, tiles, UI art, names or text.
 

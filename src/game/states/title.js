@@ -1,4 +1,4 @@
-// EMBERWAKE - title screen: Continue, New, Settings (docs/DESIGN.md).
+// SIX DROWNED BELLS - title screen: Continue, New, Settings (docs/DESIGN.md).
 import { A } from '../assets.js';
 import { G, loadGame, saveSettings } from '../game.js';
 import { save } from '../../engine/save.js';
@@ -54,7 +54,7 @@ export function title() {
       const logo = A.sprites.logo;
       const ly = 22 + Math.round(Math.sin(t / 700) * 1.5);
       if (logo) { const a = logo.anims[Object.keys(logo.anims)[0]]; ctx.drawImage(bake(a.frames[0], logo.pal), (W - logo.w) >> 1, ly); }
-      else text(ctx, 'EMBERWAKE', W / 2, ly + 14, { color: C.gold, outline: C.ink, align: 'center' });
+      else text(ctx, 'SIX DROWNED BELLS', W / 2, ly + 14, { color: C.gold, outline: C.ink, align: 'center' });
       text(ctx, 'A lantern, six drowned bells, and a long way down.', W / 2, ly + 48, { color: C.pale, outline: C.ink, align: 'center' });
       const y0 = 122;
       if (mode === 'main') {

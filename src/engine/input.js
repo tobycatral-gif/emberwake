@@ -1,4 +1,4 @@
-// EMBERWAKE engine - input. Keyboard and touch are unified into named actions.
+// SIX DROWNED BELLS engine - input. Keyboard and touch are unified into named actions.
 // Actions: up down left right attack skill dash potion swap menu confirm cancel mute
 // - held(a)            is the action down right now
 // - pressed(a)         went down since the last tick (edge)

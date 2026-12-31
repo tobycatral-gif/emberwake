@@ -1,5 +1,5 @@
 // Copy of tools/bot.mjs for chapters 4 and 5: Kes wears the chapter's expected gear, carries the chapter's toffees, dashes through
-// rings and leaves a lane by the side that is open floor. Original header: EMBERWAKE balance bot (lead engineer). Plays the chapter boss with a simple, honest strategy through the normal
+// rings and leaves a lane by the side that is open floor. Original header: SIX DROWNED BELLS balance bot (lead engineer). Plays the chapter boss with a simple, honest strategy through the normal
 // input actions: walk to the Bellkeeper, swing, step or dash out of marked areas, eat a toffee under 40% HP, cast the
 // skill when ember allows. It never reads hidden state a player could not see (only on-screen markers).
 // usage: node tools/bot.mjs [--level 4] [--chapter 1] [--react 250] [--runs 3] [--shot /tmp/bot.png]

@@ -1,4 +1,4 @@
-// EMBERWAKE balance simulation. usage: node tools/balance_sim.mjs [--md] [--builds]
+// SIX DROWNED BELLS balance simulation. usage: node tools/balance_sim.mjs [--md] [--builds]
 // Imports the real data files, validates them, and prints one block per chapter:
 //   player sheet at the expected level with expected gear, hits-to-thaw per mob, hits Kes can take,
 //   boss time-to-settle at 60% attack uptime, and main-path XP versus XP needed for the exit level.

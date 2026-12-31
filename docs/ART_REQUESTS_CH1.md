@@ -1,4 +1,4 @@
-# EMBERWAKE - Art requests for Town and Chapter 1 (from the lead engineer)
+# SIX DROWNED BELLS - Art requests for Town and Chapter 1 (from the lead engineer)
 
 These are the exact names the maps and code use. They are stable. Until the art lands the game shows
 stand-ins from `src/_tmp/`; the real files replace them with no code change.

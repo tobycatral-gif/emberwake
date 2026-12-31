@@ -1,4 +1,4 @@
-// EMBERWAKE - Chapter 5 Bellkeeper: MOURNSAIL. A sail-winged albatross, grey with frost. API: src/game/boss.js. Story: docs/STORY.md.
+// SIX DROWNED BELLS - Chapter 5 Bellkeeper: MOURNSAIL. A sail-winged albatross, grey with frost. API: src/game/boss.js. Story: docs/STORY.md.
 //   Phase 1: Wing Gust (shoves Kes toward a deck edge where a marked swell breaks), Dive (a shadow follows Kes, locks, then the marked
 //            landing), Feather Darts (seven-way fan inside a marked wedge).
 //   Phase 2 (50% HP): fog; two decoy shadows per Dive (only the true one gets a red ring); a second, offset fan of darts;

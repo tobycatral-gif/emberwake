@@ -1,4 +1,4 @@
-# EMBERWAKE — Technical Contract (binding; written by the director)
+# SIX DROWNED BELLS — Technical Contract (binding; written by the director)
 
 Everyone builds against these formats so parallel work fits together. If something here blocks you,
 note it in your final report instead of silently changing the contract.

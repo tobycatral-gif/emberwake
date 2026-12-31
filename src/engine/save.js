@@ -1,4 +1,4 @@
-// EMBERWAKE engine - persistence. One autosave slot + settings. Every call is safe if storage is unavailable.
+// SIX DROWNED BELLS engine - persistence. One autosave slot + settings. Every call is safe if storage is unavailable.
 const KEY = 'emberwake.save.v1', SKEY = 'emberwake.settings.v1';
 let memory = {};   // fallback when localStorage throws (private mode, blocked storage)
 

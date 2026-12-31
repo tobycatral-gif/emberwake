@@ -1,4 +1,4 @@
-// EMBERWAKE engine - bitmap fonts generated from code.
+// SIX DROWNED BELLS engine - bitmap fonts generated from code.
 // FONT7: proportional, 7px caps, 2px descenders, full printable ASCII. Line pitch 10px.
 // FONT5: 5px caps, digits + capitals + a few symbols, for numerals and short labels only.
 

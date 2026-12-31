@@ -1,4 +1,4 @@
-// EMBERWAKE - pause menu. Tabs per docs/DESIGN.md: Kes (stats, points), Gear, Pack (quick slot), Lantern (skills, parts),
+// SIX DROWNED BELLS - pause menu. Tabs per docs/DESIGN.md: Kes (stats, points), Gear, Pack (quick slot), Lantern (skills, parts),
 // Log (quests), Settings. Keyboard: left/right change tab, up/down move, Enter/J confirm, Esc/L back. Touch: tap anything.
 import { A } from '../assets.js';
 import { G, stats, gearStats, itemCount, saveGame, saveSettings, lightRadius, chapterScript } from '../game.js';

@@ -1,4 +1,4 @@
-// EMBERWAKE - UI drawing: panels (9-slice from src/art/ui.js), HUD, dialogue box, toasts, banners, tap regions.
+// SIX DROWNED BELLS - UI drawing: panels (9-slice from src/art/ui.js), HUD, dialogue box, toasts, banners, tap regions.
 // Look follows docs/ART.md: bronze lantern frame around blue glass (menus) or paper (dialogue).
 import { A, sprite } from './assets.js';
 import { G, stats, itemCount, chapterScript } from './game.js';

@@ -1,4 +1,4 @@
-// EMBERWAKE - Chapter 4 Bellkeeper: COLDFORGE. A furnace-salamander burning blue. API: src/game/boss.js. Story: docs/STORY.md.
+// SIX DROWNED BELLS - Chapter 4 Bellkeeper: COLDFORGE. A furnace-salamander burning blue. API: src/game/boss.js. Story: docs/STORY.md.
 //   Phase 1: Hammer Ring (marked slam, then an expanding ring to dash through), Pour (one of three floor lanes floods),
 //            Spark Rain (marked circles that walk after Kes).
 //   Phase 2 (50% HP): rings in pairs, two lanes per Pour with a gust that shoves Kes toward the flood, blue fire that slows on touch.

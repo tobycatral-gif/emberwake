@@ -1,4 +1,4 @@
-// EMBERWAKE - Dunna's shop (buy / sell) and Ibb's lantern bench (fit the free part for each relit bell).
+// SIX DROWNED BELLS - Dunna's shop (buy / sell) and Ibb's lantern bench (fit the free part for each relit bell).
 import { A } from '../assets.js';
 import { G, stats, itemCount, carryCap, giveItem, saveGame, lightRadius, partDue } from '../game.js';
 import { input } from '../../engine/input.js';

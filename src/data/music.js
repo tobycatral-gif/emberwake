@@ -1,4 +1,4 @@
-// EMBERWAKE - music (lead engineer). Original chiptune loops for the tracker in src/engine/audio.js.
+// SIX DROWNED BELLS - music (lead engineer). Original chiptune loops for the tracker in src/engine/audio.js.
 // Format: { bpm, div (steps per beat, default 4), vol:{lead,harm,bass,drum}, patterns:{ name:{lead,harm,bass,drum} }, order:[names] }
 // Each channel is a string of steps: a note ("C4", "F#3", "Bb2"), "-" = hold the previous note, "." = rest.
 // Drum steps: k kick, s snare, h closed hat, o open hat, t tom. A channel shorter than the pattern repeats inside it.

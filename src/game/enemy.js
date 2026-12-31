@@ -1,4 +1,4 @@
-// EMBERWAKE - the Rimed (regular enemies). All eleven AI archetypes from docs/TECH.md; every attack has a telegraph
+// SIX DROWNED BELLS - the Rimed (regular enemies). All eleven AI archetypes from docs/TECH.md; every attack has a telegraph
 // (pose + blink + "!" + where useful a ground lane) of at least BALANCE.mobTelegraphMinMs.
 import { A, sprite } from './assets.js';
 import { G, rnd, rndInt, clamp, angDiff, lightRadius, giveXp, giveItem } from './game.js';

@@ -1,4 +1,4 @@
-// EMBERWAKE - full-screen story scenes drawn in code: the long stair (chapter 6 outro) and Saltern relit (ENDING, credits).
+// SIX DROWNED BELLS - full-screen story scenes drawn in code: the long stair (chapter 6 outro) and Saltern relit (ENDING, credits).
 // People, houses, lamps, the boat and the quay paving are the game's own art, so new art shows up here without changes.
 // Still pictures (sky, city, stonework) are painted once per time of day and cached; only water, lamps, folk and sparks move.
 // The dialogue box covers y 167..240, so everything that matters stays above that.

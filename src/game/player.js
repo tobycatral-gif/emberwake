@@ -1,4 +1,4 @@
-// EMBERWAKE - Kes: 8-way movement, 3-hit combo, dash with i-frames, lantern skills, quick item, hurt, falling.
+// SIX DROWNED BELLS - Kes: 8-way movement, 3-hit combo, dash with i-frames, lantern skills, quick item, hurt, falling.
 import { A, sprite } from './assets.js';
 import { G, DT, stats, clamp, rnd, angDiff, DIRS, DIR_ANGLE, itemCount, giveItem, lightRadius } from './game.js';
 import { input } from '../engine/input.js';

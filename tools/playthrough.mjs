@@ -1,4 +1,4 @@
-// EMBERWAKE full playthrough (gameplay audit). A bot walks every area with the Rimed alive, using only key events, and carries one save.
+// SIX DROWNED BELLS full playthrough (gameplay audit). A bot walks every area with the Rimed alive, using only key events, and carries one save.
 // usage: node tools/playthrough.mjs [--port 8600] [--root DIR] [--real] [--until N] [--cfg '{"react":230}'] [--load save.json] [--out DIR] [--max minutes]
 // Default clock: the page's own 60 Hz loop driven as fast as the machine allows (same fixed step; drawing skipped). --real uses the true clock.
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';

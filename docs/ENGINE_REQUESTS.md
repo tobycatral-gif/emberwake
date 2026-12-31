@@ -18,7 +18,7 @@
   - **DONE**: 3/3 wins at level 29, about 138 s.
 - [ending] No dead end and no errors: defeat, outro, 18 ENDING lines, credits, title, Continue (town, Tender) all work, and all text fits. The items below are polish.
   - **NOTED**.
-- [ending] Boss scripts have no hook when the keeper settles, so the arena stays dark while the text says "Emberwake catches. Light runs up the Rode". Please add an optional `onSettle(boss, api)` (chapter 6 would raise the light and set the lamps to `lit`).
+- [ending] Boss scripts have no hook when the keeper settles, so the arena stays dark while the text says "Firsthearth catches. Light runs up the Rode". Please add an optional `onSettle(boss, api)` (chapter 6 would raise the light and set the lamps to `lit`).
   - **DONE**: `onSettle(boss, api)`; chapter 6 lights the lamps on that line.
 - [ending] The ENDING lines play over a plain dark screen with sparks. A lit-town backdrop would suit the epilogue. The outro on the stair also plays over bright daytime town, and Odile is not visible there.
   - **DONE**: src/game/states/scenes.js (Saltern relit; the stair, with Odile, for the outro).

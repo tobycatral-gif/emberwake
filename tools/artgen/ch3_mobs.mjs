@@ -1,50 +1,70 @@
 // Chapter 3 Rimed (enemies). Drawn facing RIGHT. Anims: move, tell, atk, hurt.
-// Read at a glance:  blotling (16x16, anchor 8,14) = small glossy ink drop with big eyes, always in a gang
+// Read at a glance:  blotling (16x16, anchor 8,14) = tipped inkwell scuttling on pen nibs, one round label eye, ink jagging out behind
 //                    quillback (24x24, anchor 12,20) = grey fish hovering, a fan of white quills down its back
 //                    waxward (24x24, anchor 12,20) = red wax blob behind a big brass seal held out in FRONT (the facing side); soft back.
 import { Cv, P, PW, ell, ball, stamp, anim, rnd, mod, prop, put, seg, limb, rime, star, L, putRot } from './c23lib.mjs';
 
 // =================================================================== BLOTLING (swarm)
-// o: cx, cy, rx, ry, eye (n, wide, shut, mad), drip (top curl offset), marks
-function blot(o = {}) {
-  const c = L(16, 16), B = L(16, 16), cx = o.cx ?? 7.5, cy = o.cy ?? 9.5, rx = o.rx ?? 4.6, ry = o.ry ?? 4;
-  ball(B, cx, cy, rx, ry, ['U', 'b', 'B']);
-  // the drop's tail curling off the top
-  const tx = Math.round(cx - 1 + (o.drip || 0)), ty = Math.round(cy - ry);
-  if (o.tail !== false) put(B, [[tx, ty - 1, 'bB'], [tx + (o.drip || 0 ? 1 : 0), ty - 2, 'b']]);
-  // feet: two drips
-  if (o.feet !== false) put(B, [[Math.round(cx - 3), Math.round(cy + ry), 'U'], [Math.round(cx + 2), Math.round(cy + ry), 'U']]);
-  stamp(c, B, 'u');
-  put(c, [[Math.round(cx - rx * 0.5), Math.round(cy - ry * 0.6), 'F'], [Math.round(cx - rx * 0.5) + 1, Math.round(cy - ry * 0.6) - (ry > 3 ? 0 : 0), 'f']]);   // rimed glint
-  const ex = Math.round(cx) - 1 + (o.ex || 0), ey = Math.round(cy) - 1 + (o.ey || 0), k = o.eye || 'n';
-  for (const x of [ex, ex + 3]) {
-    if (k === 'shut') put(c, [[x, ey, 'u'], [x + 1, ey + 1, 'u']]);
-    else if (k === 'wide') put(c, [[x, ey - 1, '66'], [x, ey, '60'], [x, ey + 1, '66']]);
-    else if (k === 'mad') put(c, [[x, ey, x === ex ? 'u6' : '6u'].slice(0, 3), [x, ey + 1, '60']]);
-    else put(c, [[x, ey, '66'], [x, ey + 1, '60']]);
-  }
-  if (o.mouth) put(c, [[ex + 2, ey + 3, 'uu']]);
+// A tipped-over inkwell: square slate glass lying on its side, brass collar pointing BACK (left) with ink jagging out of it,
+// a round paper label for its one eye, and three steel pen nibs for legs.
+const WELL = PW(10, `
+  .00000000.
+  0FF5433320
+  04.....320
+  03.....210
+  03.....210
+  03.....210
+  02.....110
+  0222211110
+  .00000000.`);
+const COLLAR = PW(3, `
+  .00
+  0YY
+  0Ly
+  0yz
+  .00`);
+const LABEL = {
+  n:    PW(5, '.TTT.\nTT00T\nTT60T\nTT00T\n.tTT.'),
+  wide: PW(5, '.TTT.\nT666T\nT606T\nT666T\n.tTT.'),
+  mad:  PW(5, '.000.\nT000T\nTT60T\nTT00T\n.tTT.'),
+  shut: PW(5, '.TTT.\nT0T0T\nTT0TT\nT0T0T\n.tTT.'),
+};
+const NIB = PW(3, '565\n505\n.4.'), NIB_LONG = PW(3, '565\n505\n505\n.4.');
+// the splash: spikes [dx, dy, len] thrown back from the collar; '.' gaps between spikes keep the edge ragged
+const SPLASH = [
+  [[0, -2, 3], [0, -1, 1], [0, 0, 4], [0, 1, 2], [0, 2, 3], [0, 4, 1]],
+  [[0, -3, 1], [0, -2, 2], [0, -1, 4], [0, 0, 2], [0, 1, 4], [0, 2, 1], [0, 3, 3]],
+  [[0, -3, 2], [0, -1, 3], [0, 0, 1], [0, 1, 3], [0, 2, 4], [0, 3, 1]],
+];
+// o: x, y (body corner), legs [[dx, up], ...], long (rearing), splash (0..2), eye, marks
+function well(o = {}) {
+  const c = L(16, 16), x = o.x ?? 6, y = o.y ?? 3;
+  for (const [dx, dy, n] of SPLASH[o.splash || 0]) for (let i = 0; i < n + (o.gush || 0); i++) c.set(x - 3 - i + dx, y + 4 + dy, i === 0 ? 'b' : i === 1 ? 'U' : 'u');
+  (o.legs || [[0, 0], [3, 0], [6, 0]]).forEach(([dx, up]) => c.put(o.long ? NIB_LONG : NIB, x + 1 + dx, y + 9 - up));
+  c.put(COLLAR, x - 2, y + 2); c.put(WELL, x, y); c.put(LABEL[o.eye || 'n'], x + 2, y + 2);
+  if (o.flash) put(c, [[x + 1, y + 1, 'LLL']]);
   if (o.marks) put(c, o.marks);
   return c.grid();
 }
 const blotling = prop(16, 16, 8, 14, null, {
+  // scuttle: the outer nibs and the middle nib step in turn
   move: anim(110, [
-    blot({}),
-    blot({ cy: 10.5, rx: 5.4, ry: 3.2, drip: 1 }),
-    blot({ cy: 7.5, rx: 4, ry: 4.6, feet: false, marks: [[4, 13, 'U'], [10, 14, 'U']] }),
-    blot({ cy: 8.5, rx: 4.4, ry: 4.2, drip: -1, feet: false }),
+    well({ legs: [[-1, 0], [3, 1], [6, 0]], splash: 0 }),
+    well({ y: 2, legs: [[0, 0], [3, 0], [5, 0]], splash: 1 }),
+    well({ legs: [[0, 1], [3, 0], [6, 1]], splash: 2 }),
+    well({ y: 2, legs: [[0, 0], [2, 0], [6, 0]], splash: 1 }),
   ]),
-  // stretches up thin, eyes wide; second frame the tip flashes
+  // rears up on its nibs, eye wide; second frame the glass flashes
   tell: anim(100, [
-    blot({ cy: 8, rx: 3.6, ry: 5.4, eye: 'wide', ey: -1 }),
-    blot({ cy: 7.5, rx: 3.4, ry: 5.8, eye: 'wide', ey: -1, marks: [[6, 0, 'L'], [7, 0, 'L'], [2, 2, 'L'], [13, 3, 'L'], [14, 9, 'L']] }),
+    well({ x: 5, y: 1, long: true, eye: 'wide', splash: 1 }),
+    well({ x: 5, y: 1, long: true, eye: 'wide', splash: 2, flash: true, marks: [[15, 1, 'L'], [15, 5, 'L'], [2, 0, 'L'], [15, 12, 'L']] }),
   ]),
-  // splat-lunge to the right, droplets flying
+  // jabs to the right, ink gushing out behind
   atk: anim(80, [
-    blot({ cx: 9, cy: 10, rx: 5.6, ry: 3.4, eye: 'mad', mouth: true, tail: false, marks: [[1, 8, 'b'], [0, 11, 'U'], [2, 12, 'b']] }),
-    blot({ cx: 9.5, cy: 10.5, rx: 6, ry: 3, eye: 'mad', mouth: true, tail: false, marks: [[0, 9, 'U'], [1, 12, 'b'], [15, 6, 'b'], [15, 13, 'U']] }),
+    well({ x: 6, y: 4, legs: [[-1, 1], [2, 1], [7, 1]], eye: 'mad', splash: 1, gush: 1 }),
+    well({ x: 6, y: 4, legs: [[-2, 1], [2, 1], [7, 1]], eye: 'mad', splash: 2, gush: 2, marks: [[1, 2, 'b'], [0, 12, 'u'], [3, 13, 'b']] }),
   ], { loop: false }),
-  hurt: anim(0, [blot({ cx: 7, cy: 11, rx: 6, ry: 2.6, eye: 'shut', tail: false, feet: false, marks: [[13, 5, 'b'], [14, 7, 'B'], [2, 5, 'U'], [12, 3, '6']] })]),
+  hurt: anim(0, [well({ x: 5, y: 5, legs: [[-2, 1], [3, 1], [7, 1]], eye: 'shut', splash: 1, marks: [[12, 2, 'b'], [14, 3, 'u'], [3, 3, 'u'], [8, 1, '6'], [1, 14, 'b']] })]),
 });
 
 // =================================================================== QUILLBACK (ranged: flings quills)

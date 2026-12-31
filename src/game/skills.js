@@ -1,4 +1,4 @@
-// EMBERWAKE - the six lantern skills. Numbers come from src/data/skills.js; behaviour is keyed by params.kind.
+// SIX DROWNED BELLS - the six lantern skills. Numbers come from src/data/skills.js; behaviour is keyed by params.kind.
 import { A } from './assets.js';
 import { G, stats, DIRS, DIR_ANGLE, angDiff, rnd } from './game.js';
 import { audio } from '../engine/audio.js';
@@ -71,7 +71,7 @@ const FIRE = {
     world.zone({ kind: 'ring', side: 'player', x: pl.x, y: pl.y - 4, r: 4, speed: p.speed, maxR: p.radius, width: p.width, delay: 0, hitSet: new Set(), p, power, sk });
     if (world.boss && world.boss.active) world.boss.onToll && world.boss.onToll(p);
   },
-  // Emberwake: everything at once
+  // Firsthearth: everything at once
   burst(pl, world, sk, p, power) {
     audio.sfx('burst'); shake(p.shake || 3, 300);
     world.zone({ kind: 'circle', side: 'player', x: pl.x, y: pl.y - 4, r: p.radius, delay: 1, t: 1, visual: true });

@@ -1,4 +1,4 @@
-// EMBERWAKE - chapter flow: intro -> town -> Hollow areas -> midpoint -> boss -> outro -> next chapter.
+// SIX DROWNED BELLS - chapter flow: intro -> town -> Hollow areas -> midpoint -> boss -> outro -> next chapter.
 // Also map entry (spawning), triggers, waylamps, chests, the side-quest counter and skill unlocks.
 import { A, sprite } from './assets.js';
 import { G, newPlayerData, chapterScript, saveGame, giveXp, giveItem, partDue, stats, rnd, rndInt } from './game.js';

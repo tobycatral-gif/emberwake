@@ -352,7 +352,7 @@ const flame = P(`
 
 // ------------------------------------------------------------------ title logo: EMBER (fire) WAKE (tide), lantern at the left, ember trail beneath
 function logo() {
-  const W = 160, Hh = 40, A = new Cv(W, Hh), text = 'EMBERWAKE';
+  const W = 160, Hh = 40, A = new Cv(W, Hh), text = 'SIX DROWNED BELLS';
   const glyphs = [...text].map(ch => scale2x(FONT[ch]));
   const total = glyphs.reduce((s, g) => s + g[0].length, 0) + (text.length - 1) * 2;
   let x = 24 + Math.floor((W - 24 - total) / 2) - 2; const y0 = 6;

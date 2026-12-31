@@ -1,4 +1,4 @@
-// EMBERWAKE - Chapter 2 Bellkeeper: TANGLECROWN (level team). Scripting API: src/game/boss.js. Story: docs/STORY.md.
+// SIX DROWNED BELLS - Chapter 2 Bellkeeper: TANGLECROWN (level team). Scripting API: src/game/boss.js. Story: docs/STORY.md.
 // A frost-white sea-stag with kelp antlers full of glass. Coppertub was about dodging a charger; Tanglecrown is about
 // tending the floor: thorn roots race along marked lanes, pods must be trodden on before they hatch, and in phase 2
 // the fallen dome panes are the only cover from the root crosses.

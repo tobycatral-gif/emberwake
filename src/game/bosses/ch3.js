@@ -1,4 +1,4 @@
-// EMBERWAKE - Chapter 3 Bellkeeper: FOOLSCAP (level team). Scripting API: src/game/boss.js. Story: docs/STORY.md.
+// SIX DROWNED BELLS - Chapter 3 Bellkeeper: FOOLSCAP (level team). Scripting API: src/game/boss.js. Story: docs/STORY.md.
 // An octopus clerk with eight pens who fights from its desk. Coppertub charges and Tanglecrown tends the floor; Foolscap
 // is a duel of reading: find the gap in a ruled fan of quills, stay out of wet ink, and see where the great stamp will fall.
 //   Phase 1: Quill Fan (five ruled aim lines, then quills down them, three volleys with shifting gaps),

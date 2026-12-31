@@ -1,4 +1,4 @@
-// EMBERWAKE engine - on-screen touch controls, drawn as pixel art in screen-buffer px (same density as the game).
+// SIX DROWNED BELLS engine - on-screen touch controls, drawn as pixel art in screen-buffer px (same density as the game).
 // Sizes follow RESEARCH rule 19: attack >= 60 CSS px, others >= 48, gaps >= 8, controls in the letterbox bars where they exist.
 import { view, disc, ring, bake, W, H } from './gfx.js';
 import { text, FONT5, FONT7, measure } from './font.js';
@@ -112,6 +112,6 @@ export function drawRotateHint(ctx, w, h, t) {
   ctx.fillStyle = '#f7c42e'; ctx.fillRect(cx - pw / 2, py - ph / 2, pw, ph);
   ctx.fillStyle = '#24337a'; ctx.fillRect(cx - pw / 2 + 2, py - ph / 2 + 2, pw - 4, ph - 4);
   ctx.fillStyle = '#f39038'; ctx.fillRect(cx - 2, py - 2, 4, 4);
-  const lines = ['EMBERWAKE', 'Turn your phone', 'sideways to play.'];
+  const lines = ['SIX DROWNED BELLS', 'Turn your phone', 'sideways to play.'];
   lines.forEach((s, i) => text(ctx, s, cx, cy + 6 + i * 12, { color: i ? '#fdfbf0' : '#f7c42e', align: 'center' }));
 }

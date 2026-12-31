@@ -1,4 +1,4 @@
-// EMBERWAKE - debug / test hooks required by docs/TECH.md: window.__game and ?debug=1.
+// SIX DROWNED BELLS - debug / test hooks required by docs/TECH.md: window.__game and ?debug=1.
 import { A, loadArt } from './assets.js';
 import { Enemy } from './enemy.js';
 import { G, giveXp, saveGame, stats } from './game.js';

@@ -1,4 +1,4 @@
-// EMBERWAKE - terrain painter: turns a tile map into open terraces over water. Opt in with `terrain:"<recipe>"` on a map;
+// SIX DROWNED BELLS - terrain painter: turns a tile map into open terraces over water. Opt in with `terrain:"<recipe>"` on a map;
 // maps without it keep the plain tile renderer. Recipes live in src/art/terrain.js, format in docs/REDESIGN.md.
 //
 // How transitions work: every meeting of two grounds is a "dual grid". For each square between four tile centres the four

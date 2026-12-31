@@ -1,4 +1,4 @@
-// EMBERWAKE - items, shop stock, chests and quest rewards (game designer).
+// SIX DROWNED BELLS - items, shop stock, chests and quest rewards (game designer).
 // type: 'consumable' | 'gear' | 'lantern'.  slot (gear only): 'pole' | 'coat' | 'charm'.
 // rarity: 'plain' | 'fine' | 'rare' | 'bellcast'.  stats add straight onto the player sheet
 // (atk, hp, def, ember = max ember, crit = chance 0..1, spd = px/s).

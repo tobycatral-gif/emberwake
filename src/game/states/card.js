@@ -1,4 +1,4 @@
-// EMBERWAKE - full-screen cards: chapter title, "to be continued", simple notices.
+// SIX DROWNED BELLS - full-screen cards: chapter title, "to be continued", simple notices.
 import { G } from '../game.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';

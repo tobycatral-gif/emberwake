@@ -1,4 +1,4 @@
-# EMBERWAKE Art Guide ("lantern-bright")
+# SIX DROWNED BELLS Art Guide ("lantern-bright")
 
 Chunky big-headed actors with coloured outlines on calm, outline-free ground. Colours: `src/art/palette.js`.
 

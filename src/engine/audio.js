@@ -1,4 +1,4 @@
-// EMBERWAKE engine - WebAudio: synthesised sound effects and a small 4-channel tracker.
+// SIX DROWNED BELLS engine - WebAudio: synthesised sound effects and a small 4-channel tracker.
 // Nothing plays until audio.start() is called from the first key press or tap.
 // Music data lives in src/data/music.js (see the format note there).
 

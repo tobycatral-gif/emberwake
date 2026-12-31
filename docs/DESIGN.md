@@ -1,4 +1,4 @@
-# EMBERWAKE - Game Design
+# SIX DROWNED BELLS - Game Design
 
 Numbers: `src/data/*.js`. Proof: `node tools/balance_sim.mjs` (exit 1 on a miss).
 
@@ -29,7 +29,7 @@ Base: HP 100, ATK 20, DEF 2, ember 40, speed 88 px/s.
 XP to next level = `round(30 x L^1.5)`. Bosses pay about 1.1 levels. Thirty-five kills plus the boss reach every exit level; 45 plus the side quest overshoot by one at most.
 
 ## Ember
-Max 40 + gear + OIL. Sources: thawed Rimed (2-8 each), 0.6/s regen, 8 per 10% of boss HP removed. Skills cost 8-16, cooldowns 2.5-15 s; Emberwake spends everything (0.22 x ATK per ember). Skill damage uses ATK x power x skill power.
+Max 40 + gear + OIL. Sources: thawed Rimed (2-8 each), 0.6/s regen, 8 per 10% of boss HP removed. Skills cost 8-16, cooldowns 2.5-15 s; Firsthearth spends everything (0.22 x ATK per ember). Skill damage uses ATK x power x skill power.
 
 ## Falling
 Kes wakes at the Hollow door with full HP and zero ember. Everything else is kept, thawed Rimed included. The door offers a walk to any lit waylamp. A Spare Wick relights Kes once at 40% HP instead. Rimed refreeze only on re-entry from town.

@@ -1,4 +1,4 @@
-# EMBERWAKE - Art key for Chapter 6, The Undertide (for the map maker and boss scripter)
+# SIX DROWNED BELLS - Art key for Chapter 6, The Undertide (for the map maker and boss scripter)
 
 File: `src/art/ch6.js` exports `TILES = { ch6: {...} }` and `SPRITES` (props, enemies, boss). Sources: `tools/artgen/ch6_*.mjs`
 (rebuild with `node tools/artgen/build_ch6.mjs`). Preview room: `tools/room_ch6.html` (`?dark=1` for lantern light).

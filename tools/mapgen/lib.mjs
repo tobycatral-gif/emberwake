@@ -1,4 +1,4 @@
-// EMBERWAKE map carving helper for chapter teams. Rooms are carved into a solid block, then walls are dressed
+// SIX DROWNED BELLS map carving helper for chapter teams. Rooms are carved into a solid block, then walls are dressed
 // automatically (cap, tall face, ribs, variants) and small floor decals are scattered with a fixed seed.
 // The output is a plain data file in src/data/maps; nothing here ships with the game.
 import fs from 'node:fs'; import path from 'node:path';

@@ -1,4 +1,4 @@
-// EMBERWAKE - lantern skills (game designer). One unlocks per chapter (see script.js `unlock`).
+// SIX DROWNED BELLS - lantern skills (game designer). One unlocks per chapter (see script.js `unlock`).
 // Skill damage = BALANCE.damage(player.atk, power * player.skillPower, target.def). Skills do not crit.
 // cost = ember spent, cooldownMs = per-skill cooldown (HUD clock wipe). Distances in px, hitstop in frames.
 // K casts the selected skill; the player cycles unlocked skills with the swap control (see DESIGN.md).
@@ -39,7 +39,7 @@ export const SKILLS = {
               cancels: ['toll'], cancelWindowMs: 500, castMs: 250, knock: 6, hitstop: 5 },
   },
   emberwake: {
-    name: 'Emberwake', chapter: 6, unlockAt: 'midpoint',
+    name: 'Firsthearth', chapter: 6, unlockAt: 'midpoint',
     cost: 20, cooldownMs: 15000, power: 0.22,
     desc: 'Spend all ember in one great burst around Kes.',
     // cost is the minimum needed to cast; the cast spends ALL stored ember.

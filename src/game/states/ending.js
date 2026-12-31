@@ -1,4 +1,4 @@
-// EMBERWAKE - ending and credits (after the sixth bell).
+// SIX DROWNED BELLS - ending and credits (after the sixth bell).
 import { A, sprite } from '../assets.js';
 import { G } from '../game.js';
 import { input } from '../../engine/input.js';
@@ -39,7 +39,7 @@ function credits(ctx, t) {
   panel(ctx, 50, 26, W - 100, 160);
   const logo = A.sprites.logo && sprite('logo');
   if (logo) ctx.drawImage(bake(logo.anims[Object.keys(logo.anims)[0]].frames[0], logo.pal), (W - logo.w) >> 1, 38);
-  else text(ctx, 'EMBERWAKE', W / 2, 40, { color: C.gold, align: 'center' });
+  else text(ctx, 'SIX DROWNED BELLS', W / 2, 40, { color: C.gold, align: 'center' });
   let y = 38 + Math.max(24, logo ? logo.h : 24) + 8;
   const put = (s, color, gap = 12) => { text(ctx, s, W / 2, y, { color, align: 'center' }); y += gap; };
   rect(ctx, W / 2 - 60, y - 4, 120, 1, C.bronze); y += 4;

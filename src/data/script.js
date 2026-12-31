@@ -1,4 +1,4 @@
-// EMBERWAKE - in-game script (all story text).
+// SIX DROWNED BELLS - in-game script (all story text).
 // Every line is <= 110 characters and plain ASCII so it fits the 3-line dialogue box.
 // NPC ids are stable across chapters: shop, smith, mentor, official, rival, ferry, kid.
 // Optional extras for the builder (safe to ignore): chapter.unlock, sideQuest.enemy.
@@ -472,12 +472,12 @@ export const SCRIPT = {
     // ------------------------------------------------------------------ 6
     {
       id: 6,
-      title: "Emberwake",
-      bell: "First Bell, Emberwake",
+      title: "Firsthearth",
+      bell: "First Bell, Firsthearth",
       hollowName: "The Undertide",
-      unlock: { skill: "Emberwake", skillAt: "midpoint", tier: "Tender", upgrade: "None: the lamp gives it all back" },
+      unlock: { skill: "Firsthearth", skillAt: "midpoint", tier: "Tender", upgrade: "None: the lamp gives it all back" },
       intro: [
-        N("The bay is empty. The First Bell, Emberwake, does not toll. It is too weak to ask any more."),
+        N("The bay is empty. The First Bell, Firsthearth, does not toll. It is too weak to ask any more."),
         N("Kes stands at the top of the Low Stair with a bronze lamp, two tins of toffee, and a city behind."),
         K("Star licence. Highest there is. And the job's the same as Tin: carry something heavy a long way down."),
         L("Thrum", "I have lit Saltern's lamps every dusk for thirty years. Tonight I walk the terraces and put them out."),
@@ -532,7 +532,7 @@ export const SCRIPT = {
         N("Behind the bell, something as old as the bay opens one cold eye."),
       ],
       bossIntro: [
-        N("Old Fathom, Keeper of the First Bell: a turtle like an island, with Emberwake grown into its shell."),
+        N("Old Fathom, Keeper of the First Bell: a turtle like an island, with Firsthearth grown into its shell."),
         N("Odile's light kept it dreaming. Now it wakes in the dark, frozen through, and cannot tell friend from frost."),
         L("Odile", "I can't help you. I've no lantern. Kes, I can't even stand."),
         K("You held it for a year. Sit down. Eat a toffee. It's my shift."),
@@ -542,7 +542,7 @@ export const SCRIPT = {
         L("Old Fathom", "Little seventh. You walked between the six. You came. I had stopped asking."),
         N("Kes lifts the gleaner over the First Bell and tips it. All of it. Every ember from every Hollow."),
         K("It was never mine. I only carried it. That's the job."),
-        N("Emberwake catches. Light runs up the Rode, bell to bell, six hearths answering. Far above, water moves."),
+        N("Firsthearth catches. Light runs up the Rode, bell to bell, six hearths answering. Far above, water moves."),
         N("On Kes's belt the old lamp cools to what it always was: one small, stubborn spark."),
       ],
       outro: [
@@ -555,7 +555,7 @@ export const SCRIPT = {
       ],
       quest: {
         title: "The First Bell",
-        objective: "Descend the Undertide, find Odile, and relight Emberwake before the tide is lost.",
+        objective: "Descend the Undertide, find Odile, and relight Firsthearth before the tide is lost.",
         sideQuest: {
           giver: "mentor",
           title: "A Quiet Road Down",
@@ -587,7 +587,7 @@ export const ENDING = [
   K("People ask if it was lonely. In the Hollows, yes. But a whole city sat in the dark for me."),
   K("You can go alone without being alone. Took me six bells to work that out."),
   L("Dunna", "Supper's on! Both of you! And somebody return my tins!"),
-  N("EMBERWAKE. The end."),
+  N("SIX DROWNED BELLS. The end."),
 ];
 
 // Town lines after the ending (stage "end"). Same shape as chapter.town.npcs.
@@ -619,4 +619,4 @@ export const POSTGAME = [
 ];
 
 export const CREDITS_NOTE =
-  "EMBERWAKE is an original story. Every name, place, creature and line was written for this game.";
+  "SIX DROWNED BELLS is an original story, written and drawn for this game.";

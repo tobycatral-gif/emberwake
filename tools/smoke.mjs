@@ -1,4 +1,4 @@
-// EMBERWAKE smoke test (lead engineer). Boots the game in headless Chrome and plays the critical path with debug hooks:
+// SIX DROWNED BELLS smoke test (lead engineer). Boots the game in headless Chrome and plays the critical path with debug hooks:
 // title -> new game -> town -> ch1_a -> ch1_b (midpoint) -> ch1_boss -> settle the Bellkeeper -> chapter 2 begins ->
 // reload -> Continue from the autosave. Also checks the manifest, map data, script text fit and music loop lengths.
 // usage: node tools/smoke.mjs [--port 8140]      exit code 1 on any page error, console error or failed assertion.

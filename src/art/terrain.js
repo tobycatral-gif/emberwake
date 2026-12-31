@@ -1,4 +1,4 @@
-// EMBERWAKE art: terrain recipes for src/game/terrain.js. One recipe per biome; a map opts in with `terrain:"<name>"`.
+// SIX DROWNED BELLS art: terrain recipes for src/game/terrain.js. One recipe per biome; a map opts in with `terrain:"<name>"`.
 // Values are palette keys unless noted. Field by field explanation: docs/REDESIGN.md.
 const g = s => { const r = s.split('\n').map(v => v.trim()).filter(Boolean), w = Math.max(...r.map(v => v.length)); return r.map(v => v.padEnd(w, '.')); };
 const D = (s, o = {}) => ({ grid: g(s), ...o });

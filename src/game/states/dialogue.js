@@ -1,4 +1,4 @@
-// EMBERWAKE - dialogue overlay: typewriter text (40 chars/s), tap or confirm to complete, then advance.
+// SIX DROWNED BELLS - dialogue overlay: typewriter text (40 chars/s), tap or confirm to complete, then advance.
 import { G } from '../game.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio.js';

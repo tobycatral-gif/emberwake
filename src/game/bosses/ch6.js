@@ -1,4 +1,4 @@
-// EMBERWAKE - Chapter 6 Bellkeeper: OLD FATHOM. Scripting API: src/game/boss.js. Story: docs/STORY.md. Art: docs/ART_KEY_CH6.md.
+// SIX DROWNED BELLS - Chapter 6 Bellkeeper: OLD FATHOM. Scripting API: src/game/boss.js. Story: docs/STORY.md. Art: docs/ART_KEY_CH6.md.
 // An island-sized turtle, frozen through, with the First Bell grown into its shell.
 //   Phase 1: Toll (three shockwave rings on a steady beat: dash through each), Frost Breath (a cone that sweeps across Kes),
 //            Flipper Sweep (half the floor is slammed; the drowned lamps light on the safe side).
@@ -146,7 +146,7 @@ function* onPhase(boss, api, idx) {
   while (t < 900) { t += yield; api.setDark(0.5 + (to - 0.5) * Math.min(1, t / 900)); }
 }
 
-/** Settled: the dark draws back at once; at the line "Emberwake catches" the drowned lamps light in turn and the floor is bright. */
+/** Settled: the dark draws back at once; at the line "Firsthearth catches" the drowned lamps light in turn and the floor is bright. */
 const CATCH_LINE = 4;                                             // index in chapter 6 bossDefeat
 function* onSettle(boss, api) {
   yield* api.easeDark(0.5, 900);

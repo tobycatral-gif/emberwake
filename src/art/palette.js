@@ -1,4 +1,4 @@
-// EMBERWAKE master palette. One global palette for every sprite, tile and UI piece.
+// SIX DROWNED BELLS master palette. One global palette for every sprite, tile and UI piece.
 // Keys are single chars; '.' is transparent. 57 of 62 keys used.
 // Reserved (do not use without asking the art director): e Z 7 8 9
 // Each ramp is listed dark -> light. Outline = the first key of the ramp. See docs/ART.md.

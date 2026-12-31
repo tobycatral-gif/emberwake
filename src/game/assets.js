@@ -1,4 +1,4 @@
-// EMBERWAKE - asset registry. The one place that knows where art and data come from.
+// SIX DROWNED BELLS - asset registry. The one place that knows where art and data come from.
 //
 // Stand-in art from src/_tmp/standins.js is registered first; every real module listed in src/data/manifest.js
 // (regenerate with `node tools/manifest.mjs`) is then imported dynamically and overrides stand-ins by name.

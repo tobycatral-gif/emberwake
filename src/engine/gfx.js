@@ -1,4 +1,4 @@
-// EMBERWAKE engine - graphics: palette baking, sprite drawing, pixel primitives, 9-slice, camera, display.
+// SIX DROWNED BELLS engine - graphics: palette baking, sprite drawing, pixel primitives, 9-slice, camera, display.
 // Everything is drawn at 1 game pixel into a 400x240 buffer and presented at a whole-number device-pixel scale.
 
 export const W = 400, H = 240, TILE = 16;

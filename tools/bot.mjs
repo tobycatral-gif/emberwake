@@ -1,4 +1,4 @@
-// EMBERWAKE balance bot (lead engineer). Plays the chapter boss with a simple, honest strategy through the normal
+// SIX DROWNED BELLS balance bot (lead engineer). Plays the chapter boss with a simple, honest strategy through the normal
 // input actions: walk to the Bellkeeper, swing, step or dash out of marked areas, eat a toffee under 40% HP, cast the
 // skill when ember allows. It never reads hidden state a player could not see (only on-screen markers).
 // Kit: EXPECTED_GEAR of the chapter, the lantern parts and skills earned before its boss, 5 toffees (--gear start = starting kit).

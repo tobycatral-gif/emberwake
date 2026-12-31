@@ -1,4 +1,4 @@
-// EMBERWAKE - world: tile map, collision, props, depth-sorted drawing, zones (ground markers), projectiles,
+// SIX DROWNED BELLS - world: tile map, collision, props, depth-sorted drawing, zones (ground markers), projectiles,
 // pickups, particles, damage numbers, darkness. Map format: docs/TECH.md plus these optional map fields:
 //   npcs:[{id,x,y}]  chests:[{id,x,y}]  waylamps:[{id,x,y,t}]  signs:[{x,y,text}]  hazards:[{t:'roller',x,y,tx,ty,speed}]
 //   liquid:"w"  tile chars that are liquid: they get a shore shadow on their top edge

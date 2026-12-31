@@ -1,4 +1,4 @@
-// EMBERWAKE audit bot (in-page half of tools/playthrough.mjs). Plays through the normal key bindings only: every action is a
+// SIX DROWNED BELLS audit bot (in-page half of tools/playthrough.mjs). Plays through the normal key bindings only: every action is a
 // keydown / keyup DOM event on window. It reads the world to see what a player sees; it never writes game state.
 (() => {
   const CODE = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', attack: 'KeyJ', skill: 'KeyK', dash: 'KeyL', potion: 'KeyH', swap: 'KeyU', menu: 'KeyI', confirm: 'Enter', cancel: 'Escape' };

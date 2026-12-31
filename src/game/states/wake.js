@@ -1,4 +1,4 @@
-// EMBERWAKE - falling in a Hollow (docs/DESIGN.md "Falling"): Kes wakes at the Hollow door with full HP and zero ember.
+// SIX DROWNED BELLS - falling in a Hollow (docs/DESIGN.md "Falling"): Kes wakes at the Hollow door with full HP and zero ember.
 // Nothing else is lost; thawed Rimed stay thawed. The door offers a walk to any lit waylamp.
 import { A } from '../assets.js';
 import { G, saveGame } from '../game.js';

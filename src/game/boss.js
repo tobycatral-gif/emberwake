@@ -1,4 +1,4 @@
-// EMBERWAKE - Bellkeeper (boss) runtime and the boss scripting API from docs/TECH.md.
+// SIX DROWNED BELLS - Bellkeeper (boss) runtime and the boss scripting API from docs/TECH.md.
 //
 // A chapter team writes src/game/bosses/ch<N>.js:
 //   export default { id:"coppertub", name:"Coppertub", sprite:"coppertub", hp:6400, rad:22,

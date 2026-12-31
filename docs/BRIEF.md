@@ -1,4 +1,4 @@
-# EMBERWAKE — Director's Brief (read first; binding on every agent)
+# SIX DROWNED BELLS — Director's Brief (read first; binding on every agent)
 
 ## What we are making
 An ORIGINAL top-down pixel action RPG for the browser (static site, GitHub Pages).

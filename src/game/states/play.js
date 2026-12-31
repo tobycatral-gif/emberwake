@@ -1,4 +1,4 @@
-// EMBERWAKE - the play state: runs the world, handles interaction, exits, triggers, fades, HUD.
+// SIX DROWNED BELLS - the play state: runs the world, handles interaction, exits, triggers, fades, HUD.
 import { A } from '../assets.js';
 import { G, DT, saveGame, clamp, DIRS, stats } from '../game.js';
 import { input } from '../../engine/input.js';

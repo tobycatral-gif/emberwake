@@ -1,6 +1,6 @@
-# EMBERWAKE: Story Bible
+# SIX DROWNED BELLS: Story Bible
 
-All names, terms and events below are original to this game. In-game text lives in `src/data/script.js`.
+The story, terms and events below were written for this game. In-game text lives in `src/data/script.js`.
 
 ## Logline
 A porter whose lantern only burns when nobody else is near walks alone into six frozen pocket-worlds to relight the drowned bells of Saltern and bring a lost sister home.
@@ -71,12 +71,12 @@ Each boss changes phase at 50% HP. Each skill unlocks at the chapter midpoint (C
 - **Beats:** *Midpoint:* a seven-hook bell frame reveals the seventh bell became the gleaners; Kes's lamp rings. *Hook:* the tide leaves and does not return, baring the Rode and a stair; Thrum says the city must go dark.
 - **Earns:** Tollring, Star licence, Star Lens.
 
-### 6. Emberwake: First Bell "Emberwake"
+### 6. Firsthearth: First Bell "Firsthearth"
 - **Hollow:** The Undertide. The first Saltern under the drained bay: drowned terraces, whale-rib arches, the giant chain, black starless pools. Black, deep blue, frost white, ember gold.
 - **Enemies:** Stillwisp (slow homing cold orb; pale blue light). Rodelink (armoured crawler, shielded; rusted chain links). Hushfish (chaser, unseen outside lantern light; black eel shape).
 - **Boss: Old Fathom.** Island-sized turtle with the First Bell grown into its shell. Toll (rhythmic shockwave rings), Frost Breath (sweeping cone), Flipper Sweep (half-arena slam with a marked safe side). *Phase 2:* light shrinks to lantern radius, Still pools spread, Stillwisps join; a well-timed Tollring cancels its Toll.
 - **Beats:** Saltern douses every lamp, Vess's Star last. *Midpoint:* Kes finds Odile; her lantern snuffs the gleaner; she puts it out on trust. *Ending:* the keeper thaws, Kes gives back all the ember, the tide turns, and Kes carries Odile home.
-- **Earns:** Emberwake skill; the Tender licence in the epilogue.
+- **Earns:** Firsthearth skill; the Tender licence in the epilogue.
 
 ## Lantern skills
 1. **Flare Arc:** wide sweep of flame in front of Kes.
@@ -84,7 +84,7 @@ Each boss changes phase at 50% HP. Each skill unlocks at the chapter midpoint (C
 3. **Wickguard:** brief shield that blocks one hit and turns back shots.
 4. **Coalstep:** the dash leaves a burning trail and passes through enemies.
 5. **Tollring:** the lamp rings; an expanding ring stuns everything it touches.
-6. **Emberwake:** spends all stored ember in one large burst around Kes.
+6. **Firsthearth:** spends all stored ember in one large burst around Kes.
 
 ## Licence tiers
 Tin (start) > Copper (after Ch1) > Iron (Ch2) > Silver (Ch3) > Gold (Ch4) > Star (Ch5) > Tender (epilogue; the metal tiers are retired).

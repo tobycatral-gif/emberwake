@@ -1,4 +1,4 @@
-// EMBERWAKE - boot and the fixed 60 Hz loop.
+// SIX DROWNED BELLS - boot and the fixed 60 Hz loop.
 import { g, W, H, setupDisplay, present, presentCard, view, rect } from './engine/gfx.js';
 import { text } from './engine/font.js';
 import { input, initInput } from './engine/input.js';
@@ -47,7 +47,7 @@ function tick(dt) {
   top.update(dt);
 }
 function draw() {
-  if (bootError) { rect(g, 0, 0, W, H, '#1a1528'); text(g, 'EMBERWAKE could not start.', 12, 12, { color: '#f7c42e' }); text(g, String(bootError.message || bootError).slice(0, 60), 12, 28, { color: '#fdfbf0' }); return; }
+  if (bootError) { rect(g, 0, 0, W, H, '#1a1528'); text(g, 'SIX DROWNED BELLS could not start.', 12, 12, { color: '#f7c42e' }); text(g, String(bootError.message || bootError).slice(0, 60), 12, 28, { color: '#fdfbf0' }); return; }
   if (!ready) { rect(g, 0, 0, W, H, '#1a1528'); text(g, 'Lighting the lamp...', W / 2, H / 2 - 4, { color: '#f7c42e', align: 'center' }); return; }
   // draw from the lowest state that is not covered by an opaque one
   let start = G.stack.length - 1; while (start > 0 && G.stack[start].overlay) start--;

@@ -1,4 +1,4 @@
-// EMBERWAKE - shared game object: state stack, persistent player data, derived stats, saving.
+// SIX DROWNED BELLS - shared game object: state stack, persistent player data, derived stats, saving.
 import { A } from './assets.js';
 import { save } from '../engine/save.js';
 import { audio } from '../engine/audio.js';

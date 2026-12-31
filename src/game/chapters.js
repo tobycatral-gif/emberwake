@@ -1,4 +1,4 @@
-// EMBERWAKE - chapter registry and map loader.
+// SIX DROWNED BELLS - chapter registry and map loader.
 //
 // A chapter is three files (plus optional art):
 //   src/data/maps/ch<N>.js      export const MAPS = { ch<N>_a, ch<N>_b, (ch<N>_c), ch<N>_boss }   (format: docs/TECH.md)

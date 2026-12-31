@@ -1,7 +1,7 @@
-# EMBERWAKE - How to add a chapter (lead engineer)
+# SIX DROWNED BELLS - How to add a chapter (lead engineer)
 
 Chapter 1 is the worked example: `src/data/maps/ch1.js`, `src/game/bosses/ch1.js`, `src/art/ch1.js`.
-EMBERWAKE is an original game: every name, map, sprite and tune you add must be our own (see docs/BRIEF.md).
+SIX DROWNED BELLS is an original game: every name, map, sprite and tune you add must be our own (see docs/BRIEF.md).
 
 ## 1. The files
 | File | Exports | Notes |

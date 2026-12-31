@@ -1,4 +1,4 @@
-# EMBERWAKE redesign: terraces over the tide
+# SIX DROWNED BELLS redesign: terraces over the tide
 
 Status: town and chapter 1 converted. Chapters 2-6 still use the old renderer, unchanged, until a map sets `terrain`.
 

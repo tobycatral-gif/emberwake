@@ -1,4 +1,4 @@
-// EMBERWAKE - combat resolution. One damage rule (BALANCE.damage) for every hit; every landed hit fires
+// SIX DROWNED BELLS - combat resolution. One damage rule (BALANCE.damage) for every hit; every landed hit fires
 // flash + knockback + particles + damage number + sound + hit-stop on the same frame.
 import { A } from './assets.js';
 import { G, stats, rnd } from './game.js';

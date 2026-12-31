@@ -1,4 +1,4 @@
-// EMBERWAKE - the Rimed (regular enemies) and the six Bellkeepers (game designer).
+// SIX DROWNED BELLS - the Rimed (regular enemies) and the six Bellkeepers (game designer).
 // Numbers are tuned by tools/balance_sim.mjs; change them there-first, not by feel.
 //
 // Damage to Kes = BALANCE.damage(enemy.atk * (params.dmgMult || 1), 1, player.def).
