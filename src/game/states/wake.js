@@ -40,7 +40,7 @@ export function wake() {
       text(ctx, 'The lamp gutters, then catches again.', W / 2, y + 25, { color: C.white, align: 'center' });
       text(ctx, 'You keep everything but your ember.', W / 2, y + 36, { color: C.pale, align: 'center' });
       text(ctx, 'Wake at:', 84, y + 52, { color: C.frost });
-      spots.forEach((s, i) => row(ctx, 82, y + 62 + i * 16, W - 164, s.label, { sel: sel === i, h: 15, onTap: () => { if (sel === i) go(); else { sel = i; audio.sfx('menu_move'); } } }));
+      spots.forEach((s, i) => row(ctx, 82, y + 62 + i * 16, W - 164, s.label, { sel: sel === i, h: 15, onTap: () => { if (t < 500) return; sel = i; go(); } }));
       if (t > 500) hint(ctx, 'Enter: wake', 'Tap a place to wake there.', y + h + 6);
     },
   });

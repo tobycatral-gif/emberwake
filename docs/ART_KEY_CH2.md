@@ -63,3 +63,7 @@ Frost-white sea-stag: deer forequarters, dorsal fin and fluked tail, kelp antler
 | `hurt` | 1 | Recoil, eyes shut, glass shaken loose. |
 | `phase` | 2, 220 ms | Rears and bellows, eyes glowing, frost and glass bursting off. |
 | `dead` | 2, 900 ms | Thawed: fawn coat, teal tail, antlers in lemon blossom, lying down with a slow blink. |
+
+## Terrain redesign (binding for the current maps)
+Maps use recipes `ch2` / `ch2_boss` in `src/art/terrain.js`, which paint the ground. Changed chars: `s` steps, `T` ledge (solid), `g` lawn, `F` frost; glass shards moved to `x`.
+Set pieces (`tools/artgen/ch2_set.mjs`): `c2_lemon_house c2_palm_dome c2_palm c2_wind_pump c2_fountain c2_rib_arch`. Small: `c2_hedge c2_topiary c2_lamp c2_bench c2_crate c2_barrow c2_cloche c2_shard_heap c2_fern`; on water: `c2_lily_float c2_kelp_float`.

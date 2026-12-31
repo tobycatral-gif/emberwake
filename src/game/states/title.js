@@ -58,15 +58,15 @@ export function title() {
       text(ctx, 'A lantern, six drowned bells, and a long way down.', W / 2, ly + 48, { color: C.pale, outline: C.ink, align: 'center' });
       const y0 = 122;
       if (mode === 'main') {
-        const it = items(); panel(ctx, 130, y0 - 8, 140, it.length * 17 + 15);
-        it.forEach((s, i) => row(ctx, 138, y0 + i * 17, 124, s === 'New Game' && confirmNew ? 'Erase save? Again' : s, { sel: sel === i, h: 15, onTap: () => { if (sel === i) choose(s); else { sel = i; confirmNew = false; audio.sfx('menu_move'); } } }));
+        const it = items(); panel(ctx, 130, y0 - 8, 140, it.length * 21 + 11);
+        it.forEach((s, i) => row(ctx, 138, y0 + i * 21, 124, s === 'New Game' && confirmNew ? 'Erase save? Again' : s, { sel: sel === i, h: 15, hit: 21, onTap: () => { if (sel !== i) { sel = i; confirmNew = false; } choose(s); } }));
       } else {
-        panel(ctx, 110, y0 - 8, 180, 3 * 17 + 15);
-        [['Sound', G.settings.sound ? 'On' : 'Off'], ['Screen shake', G.settings.shake ? 'On' : 'Off'], ['Back', '']].forEach((r, i) => row(ctx, 118, y0 + i * 17, 164, r[0], { sel: sSel === i, h: 15, right: r[1], onTap: () => { sSel = i; toggle(i); } }));
+        panel(ctx, 110, y0 - 8, 180, 3 * 21 + 11);
+        [['Sound', G.settings.sound ? 'On' : 'Off'], ['Screen shake', G.settings.shake ? 'On' : 'Off'], ['Back', '']].forEach((r, i) => row(ctx, 118, y0 + i * 21, 164, r[0], { sel: sSel === i, h: 15, hit: 21, right: r[1], onTap: () => { sSel = i; toggle(i); } }));
       }
       if (busy) text(ctx, 'Lighting the lamp...', W / 2, 200, { color: C.glint, outline: C.ink, align: 'center' });
       else hint(ctx, 'Arrows + Enter.   J swing, K skill, L dash, I menu.', 'Tap to choose.', H - 26);
-      text(ctx, 'An original story. Sound starts on your first key or tap.', W / 2, H - 12, { color: C.mid, align: 'center' });
+      text(ctx, 'An original story. Sound starts on your first key or tap.', W / 2, H - 12, { color: C.light, align: 'center' });
     },
   };
 }

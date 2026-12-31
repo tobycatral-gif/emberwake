@@ -60,6 +60,8 @@ export function shop() {
         row(ctx, 12, 50 + k * 18, 190, it.name + (it.type === 'consumable' ? '  x' + itemCount(id) : ''), { sel: sel === i, icon: id, h: 17, right: owned && mode === 0 ? 'owned' : price, dim: cant, color: RARITY_COL[it.rarity], rightColor: cant ? C.mid : C.gold,
           onTap: () => { if (sel === i) confirm(); else { sel = i; msg = ''; audio.sfx('menu_move'); } } });
       });
+      if (l.length > vis) [['Up', -vis], ['Down', vis]].forEach(([s, d], i) => { const x = 290 + i * 49; rect(ctx, x, 28, 45, 15, C.navy); rect(ctx, x, 28, 45, 1, C.blueL); text(ctx, s, x + 22, 32, { color: C.pale, align: 'center' });
+        hot(x, 24, 47, 22, () => { sel = Math.max(0, Math.min(l.length - 1, sel + d)); top = Math.max(0, Math.min(l.length - vis, top + d)); msg = ''; audio.sfx('menu_move'); }); });
       if (l.length > vis) text(ctx, (top + 1) + '-' + Math.min(l.length, top + vis) + ' / ' + l.length, 200, 34, { font: FONT5, color: C.light, align: 'right' });
       rect(ctx, 208, 48, 1, 148, C.bronzeD);
       const id = l[sel], it = id && A.ITEMS[id];

@@ -152,7 +152,7 @@ TERRAIN.ch3 = {
   floor: { pattern: 'slabs', base: [188, 142, 94], joint: [140, 98, 68], tone: 0.2, warm: [222, 172, 104], cool: [150, 112, 112] },
   path: { pattern: 'slabs', stone: 8, base: [232, 212, 166], joint: [186, 154, 110], tone: 0.1 },
   turf: { light: [250, 240, 214], mid: [234, 216, 178], dark: [204, 176, 134] },
-  wet: { deep: 'u', mid: 'U', edge: 'b' },
+  wet: { deep: [92, 78, 122], mid: [116, 100, 140], edge: [156, 144, 184] },
   steps: { light: 'T', tread: 't', riser: 'W', dark: 'w', wear: 'M' },
   kerb: { outline: 'n', light: 'Y', mid: 'M', dark: 'w' },
   face: { course: 12, light: 't', mid: [100, 62, 48], shade: 'n', moss: 'U' },
@@ -160,7 +160,7 @@ TERRAIN.ch3 = {
   bridge: { light: 't', mid: 'M', dark: 'W', outline: 'n', shadow: 'u' },
   sea: { top: [66, 104, 206], mid: [40, 62, 150], deep: [24, 32, 96], glint: 'f', foam: 'B', haze: 0.3, roofs: { wall: 'M', wallDark: 'w', colors: ['r', 'W', 'c', 'm', 'W'], edge: 'T', outline: '0', stone: 'w', sail: 'T' } },
   light: { ambient: '#bcb0d2', warm: '#fff2d6', glow: [62, 30, 0], props: { c3_lamp: [0, -24, 74, 18], c3_candles: [0, -32, 78, 20], c3_booth: [-8, -30, 72, 18], c3_shelf_tower: [0, -40, 70, 10], c3_great_scale: [0, -30, 80, 12], c3_tally: [0, -30, 64, 12], c3_scale: [0, -18, 44, 9], c3_bell: [0, -20, 74, 16], c3_high_desk: [0, -34, 74, 16], c3_tenders_roll: [0, -20, 60, 14], c3_boat_float: [0, -8, 26, 7], waylamp: [0, -24, 74, 18] } },
-  decals: [R3.PAGE, R3.BLOT2, R3.NIB, R3.PAGE2, R3.TACK, R3.KNOT, R3.BLOT, R3.QUILL, R3.PAGE2, R3.TACK, R3.SEAL, R3.KNOT, R3.PAGE, R3.BLOT2], decalDensity: 0.2,
+  decals: [R3.PAGE, R3.BLOT2, R3.NIB, R3.PAGE2, R3.TACK, R3.KNOT, R3.BLOT, R3.QUILL, R3.PAGE2, R3.TACK, R3.KNOT, R3.PAGE, R3.BLOT2], decalDensity: 0.2,
   shore: [R3.BOOKS, R3.BOOKS2, R3.SCROLL, R3.BOOKS2, R3.DRIFT, R3.BOOKS], spout: R3.SPOUT,
 };
 TERRAIN.ch3_boss = { ...TERRAIN.ch3, floor: { ...TERRAIN.ch3.floor, base: [150, 108, 80], joint: [108, 74, 60], warm: [182, 132, 82], cool: [116, 86, 100] },   // vault floor: darker, so quills and frost read

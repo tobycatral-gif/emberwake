@@ -48,7 +48,7 @@ const c = new Terraces(34, 31, 59);
 c.court(6, 8, 23, 17, { amp: 0.5, round: 2.6 }); c.up(5, 3, 25, 4, { seed: 3, tall: 2, amp: 0.4 });
 c.rect(15, 24, 4, 5, 'm'); c.rect(15, 28, 4, 2, 'D'); c.tidy();
 for (let x = 0; x < 34; x++) for (let y = 9; y < 14; y++) if (c.get(x, y) === 'T') c.set(x, y, '.');
-c.patch(5, 8, 4, 4, 'h', '.', 1).patch(26, 8, 4, 4, 'h', '.', 2).patch(5, 22, 4, 4, 'h', '.', 3).patch(26, 22, 4, 4, 'h', '.', 4);
+c.patch(5, 22, 4, 4, 'h', '.', 3).patch(26, 22, 4, 4, 'h', '.', 4);
 for (let y = 0; y < 31; y++) for (let x = 0; x < 34; x++) { const d = Math.max(Math.abs(x - 16.5) / 1.35, Math.abs(y - 16.5)); if (c.get(x, y) === '.' && ((d > 4 && d < 5.4) || d < 1.8)) c.set(x, y, ':'); }   // brass weighing plate
 const Cm = { ground: c.rows(), props: [], strings: [] };
 
@@ -57,7 +57,7 @@ const sp = s => s.split(';').map(v => v.trim()).filter(Boolean).flatMap(v => { c
 const ch3_a = { name: 'The Ledger Stacks', sub: 'Fourth Bell, the Reckoner', ...base, ...A,
   waylamps: [{ id: 'ch3_door', x: 13, y: 47, label: 'The Hollow door' }], chests: [{ id: 'ch3_c1', x: 9, y: 4 }],
   signs: [{ x: 20, y: 44, text: 'Blotlings leap two at a time. Flare Arc sweeps the whole gang.' }, { x: 50, y: 33, text: "A Waxward's brass seal stops every blow in front. Get behind it." }, { x: 21, y: 29, text: 'A Quillback fires three quills in a fan. Step between them or close in.' }],
-  spawns: sp(`blotling 39,43 41,45 43,42 44,46; waxward 38,29; quillback 13,33; blotling 7,31 11,33 12,28; waxward 6,28; quillback 12,18; waxward 18,15; quillback 20,19; blotling 36,14 38,19 41,18; quillback 45,20; waxward 47,14; quillback 51,13; waxward 13,5`),
+  spawns: sp(`blotling 39,43 41,45 43,42 44,46; waxward 37,31; quillback 13,33; blotling 7,31 11,33 12,28; waxward 6,28; quillback 12,18; waxward 18,15; quillback 20,19; blotling 36,14 38,19 41,18; quillback 45,20; waxward 47,14; quillback 51,13; waxward 13,5`),
   exits: [{ x: 8, y: 53, w: 4, h: 2, to: 'town', tx: 20, ty: 7, face: 'down' }, { x: 58, y: 15, w: 2, h: 3, to: 'ch3_b', tx: 3, ty: 25, face: 'right' }], triggers: [], start: { x: 9, y: 48 } };
 const ch3_b = { name: 'The River Desks', sub: 'The Ledger Stacks', ...base, ...Bm,
   waylamps: [{ id: 'ch3_mid', x: 11, y: 22, label: "The Tenders' Roll" }, { id: 'ch3_pre', x: 54, y: 17, label: 'The reading room' }], chests: [{ id: 'ch3_c2', x: 5, y: 22 }, { id: 'ch3_c3', x: 6, y: 44 }, { id: 'ch3_c4', x: 47, y: 15 }],

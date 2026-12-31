@@ -49,7 +49,7 @@ export function menu(tab = 0, note = null) {
     update(dt) {
       runTaps();
       if (G.top().name !== 'menu') return;
-      if (input.pressed('menu') || (input.cancel() && focus === 0 && !sub)) { close(); return; }
+      if (input.pressed('menu') || (input.cancel() && (focus === 0 || input.touchSeen) && !sub)) { close(); return; }
       if (input.cancel()) { audio.sfx('menu_cancel'); if (sub) sub = null; else focus = 0; quitArm = false; return; }
       const n = rowsCount();
       if (focus === 0) {
@@ -113,11 +113,11 @@ export function menu(tab = 0, note = null) {
     const E = A.BALANCE.statEffects, rowsR = [['FLAME', '+' + E.flame.atk + ' ATK', 'flame'], ['GLASS', '+' + E.glass.hp + ' HP, +' + E.glass.def + ' DEF', 'glass'], ['OIL', '+' + E.oil.ember + ' ember, +' + Math.round(E.oil.skillPower * 100) + '% skills', 'oil']];
     rowsR.forEach((r, i) => {
       const y = 52 + i * 30, on = sel[0] === i;
-      row(ctx, 198, y, 186, r[0], { sel: on, focus: f1, right: pd.alloc[r[2]], h: 14, onTap: tapRow(i) });
+      row(ctx, 198, y, 186, r[0], { sel: on, focus: f1, right: pd.alloc[r[2]], h: 14, hit: 28, onTap: tapRow(i) });
       text(ctx, r[1], 206, y + 17, { color: C.light });
     });
     const n = pd.alloc.flame + pd.alloc.glass + pd.alloc.oil;
-    row(ctx, 198, 146, 186, 'Take all points back', { sel: sel[0] === 3, focus: f1, dim: !inTown || !n, h: 14, onTap: tapRow(3) });
+    row(ctx, 198, 146, 186, 'Take all points back', { sel: sel[0] === 3, focus: f1, dim: !inTown || !n, h: 14, hit: 26, onTap: tapRow(3) });
     text(ctx, inTown ? 'Free while you are in town.' : 'Only in town (free).', 206, 163, { color: C.light });
     if (note) { const l = wrap(note, 180); l.forEach((s, i) => text(ctx, s, 200, 180 + i * 11, { color: C.gold })); }
   }
@@ -166,7 +166,7 @@ export function menu(tab = 0, note = null) {
       text(ctx, lab, x + w / 2, 121, { color: on ? C.ink : C.pale, align: 'center' });
       hot(x, 114, w, 21, () => { focus = 1; act = k; confirm(); });
     });
-    wrap(input.touchSeen ? 'The quick item sits on the flask button.' : 'Left/Right picks the action. H uses the quick item during play.', 172).forEach((l, i) => text(ctx, l, 208, 142 + i * 11, { color: C.light }));
+    wrap(input.touchSeen ? 'The round button beside the flame uses the quick item.' : 'Left/Right picks the action. H uses the quick item during play.', 172).forEach((l, i) => text(ctx, l, 208, 142 + i * 11, { color: C.light }));
   }
   function drawLantern(ctx, st, f1, tapRow) {
     skillsList().forEach((id, i) => {
@@ -184,7 +184,7 @@ export function menu(tab = 0, note = null) {
     text(ctx, 'Gleaner lantern', 208, 106, { color: C.glint });
     text(ctx, pd.tier + ' licence    Light ' + lightRadius() + ' px', 208, 118, { color: C.pale });
     if (!pd.parts.length) text(ctx, 'No parts fitted yet.', 208, 132, { color: C.light });
-    pd.parts.forEach((p, i) => { const it = A.ITEMS[p]; itemIcon(ctx, p, 206, 126 + i * 14); text(ctx, fit(it.name + '  ' + statLine(it), 152), 226, 131 + i * 14, { color: C.white }); });
+    pd.parts.forEach((p, i) => { const it = A.ITEMS[p]; itemIcon(ctx, p, 206, 126 + i * 14); text(ctx, fit(it.name + ' ' + statLine(it).replace(/ {2}/g, ' '), 164), 226, 131 + i * 14, { color: C.white }); });
   }
   function drawLog(ctx) {
     const cs = chapterScript(), sq = sideQuest(), q = pd.quest;
@@ -205,11 +205,11 @@ export function menu(tab = 0, note = null) {
   }
   function drawSettings(ctx, f1, tapRow) {
     const rowsS = [['Sound', G.settings.sound ? 'On' : 'Off'], ['Screen shake', G.settings.shake ? 'On' : 'Off'], ['Back to the game', ''], [quitArm ? 'Press again to save and quit' : 'Save and quit to title', '']];
-    rowsS.forEach((r, i) => row(ctx, 14, 36 + i * 18, 170, r[0], { sel: sel[5] === i, focus: f1, right: r[1], h: 16, onTap: tapRow(i) }));
+    rowsS.forEach((r, i) => row(ctx, 14, 36 + i * 26, 170, r[0], { sel: sel[5] === i, focus: f1, right: r[1], h: 16, hit: 26, onTap: tapRow(i) }));
     rect(ctx, 192, 34, 1, 170, C.bronzeD);
     text(ctx, 'Controls', 200, 37, { color: C.glint });
     const kb = [['Move', 'Arrows / WASD'], ['Swing', 'J'], ['Lantern skill', 'K'], ['Dash', 'L'], ['Quick item', 'H'], ['Swap skill', 'U'], ['Menu', 'I / Esc'], ['Confirm', 'Enter'], ['Sound on/off', 'M']];
-    const tc = [['Move', 'Left thumb, anywhere'], ['Swing', 'Big button'], ['Lantern skill', 'Flame button'], ['Dash', 'Arrow button'], ['Quick item', 'Flask button'], ['Swap skill', 'Tap the skill icon'], ['Menu', 'Top-right button']];
+    const tc = [['Move', 'Left thumb, anywhere'], ['Swing', 'Big button'], ['Lantern skill', 'Flame button'], ['Dash', 'Teal button'], ['Quick item', 'Item button'], ['Swap skill', 'Two-arrow button'], ['Menu', 'Top-right button']];
     (input.touchSeen ? tc : kb).forEach((r, i) => { text(ctx, r[0], 200, 50 + i * 11, { color: C.frost }); text(ctx, r[1], 384, 50 + i * 11, { color: C.white, align: 'right' }); });
     wrap(A.CREDITS_NOTE || '', 180).slice(0, 4).forEach((l, i) => text(ctx, l, 200, 158 + i * 10, { color: C.light }));
   }

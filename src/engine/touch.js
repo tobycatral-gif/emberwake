@@ -1,7 +1,7 @@
 // EMBERWAKE engine - on-screen touch controls, drawn as pixel art in screen-buffer px (same density as the game).
 // Sizes follow RESEARCH rule 19: attack >= 60 CSS px, others >= 48, gaps >= 8, controls in the letterbox bars where they exist.
 import { view, disc, ring, bake, W, H } from './gfx.js';
-import { text, FONT7, measure } from './font.js';
+import { text, FONT5, FONT7, measure } from './font.js';
 
 const ICONS = {
   attack: ['......##.', '.....##..', '....##...', '#..##....', '.###.....', '.##......', '#..#.....'],
@@ -29,7 +29,7 @@ export function touchLayout() {
     btn('potion', 'potion', right - o - gap - o / 2 - (A - o) / 2, ay - A / 2 - gap - o / 2 + Math.round(o * 0.15), o),
     btn('swap', 'swap', right - o / 2, ay - A / 2 - gap - o - gap - o / 2, o),
     // with no letterbox bar on the right the menu button drops below the HUD slots instead of covering them
-    btn('menu', 'menu', right - o / 2, v.safe.t + m + o / 2 + ((v.sw - v.gx - W) < o + m ? 28 : 0), o),
+    btn('menu', 'menu', right - o / 2, v.safe.t + m + o / 2 + ((v.sw - v.gx - W) < o + m && v.gy < v.safe.t + o + m ? 28 : 0), o),
   ];
   const stickR = Math.max(16, px(46));
   const L = { buttons, stickR, knobR: Math.max(8, Math.round(stickR * 0.45)),
@@ -38,11 +38,16 @@ export function touchLayout() {
   return L;
 }
 
+/** UI mode shows OK and BACK only: no BACK where it does nothing, no OK where it would cover the dialogue text. */
+function uiShows(b, o) {
+  if (b.id === 'dash') return !o.noBack;
+  return b.id === 'attack' && !(o.tapOnly && b.cx - b.r < view.gx + W && b.cy + b.r > view.gy && b.cy - b.r < view.gy + H);
+}
 /** Which button (if any) is under a screen-buffer point. In UI mode only OK / BACK exist. */
-export function hitButton(L, sx, sy, uiMode) {
+export function hitButton(L, sx, sy, uiMode, o = {}) {
   let best = null, bd = 1e9;
   for (const b of L.buttons) {
-    if (uiMode && b.id !== 'attack' && b.id !== 'dash') continue;
+    if (uiMode && !uiShows(b, o)) continue;
     const d = Math.hypot(sx - b.cx, sy - b.cy);
     if (d <= b.r + 3 && d < bd) { best = b; bd = d; }
   }
@@ -62,7 +67,7 @@ export function drawTouch(ctx, st) {
   const L = touchLayout(), inp = st.input;
   const ART = { attack: 'btn_attack', skill: 'btn_skill', dash: 'btn_dash', menu: 'btn_menu' };
   for (const b of L.buttons) {
-    if (st.uiMode && b.id !== 'attack' && b.id !== 'dash') continue;
+    if (st.uiMode && !uiShows(b, inp)) continue;
     if (!st.uiMode && b.id === 'swap' && !st.canSwap) continue;
     const down = !!inp.pressedBtn[b.id];
     const dim = !st.uiMode && ((b.id === 'skill' && !st.hasSkill) || (b.id === 'potion' && !st.potions));
@@ -81,7 +86,7 @@ export function drawTouch(ctx, st) {
     ctx.globalAlpha = down ? 1 : dim ? 0.35 : 0.85;
     ring(ctx, b.cx, b.cy, r, r, down ? '#fff39a' : '#a6aec2');
     const col = down ? '#1a1528' : '#fdfbf0';
-    if (st.uiMode) text(ctx, b.label, b.cx + 1, b.cy - 3, { color: col, align: 'center' });
+    if (st.uiMode) { const small = measure(b.label) > r * 2 - 4; text(ctx, b.label, b.cx + 1, b.cy - (small ? 2 : 3), { color: col, align: 'center', font: small ? FONT5 : FONT7 }); }
     else if (b.id === 'potion' && st.quickIcon) st.quickIcon(ctx, b.cx - 8, b.cy - 8);
     else icon(ctx, ICONS[b.id], b.cx, b.cy, col);
     ctx.globalAlpha = 1;

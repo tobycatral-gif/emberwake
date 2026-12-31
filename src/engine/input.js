@@ -21,7 +21,8 @@ const st = {};
 for (const n of NAMES) st[n] = { down: 0, fresh: false, at: -1e9, used: false, rep: 0 };
 
 export const input = {
-  taps: [], holdMs: 0, pointers: 0, any: false, touchSeen: false, uiMode: false, now: 0,
+  taps: [], holdMs: 0, pointers: 0, any: false, touchSeen: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, touchAt: -1e9, uiMode: false, now: 0,
+  noBack: false, tapOnly: false,   // set by main.js: BACK does nothing here / the whole screen is one button (dialogue, cards)
   stick: { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
   pressedBtn: {},            // touch button id -> true while held (for drawing)
   onFirstInput: null,
@@ -97,21 +98,21 @@ export function initInput(canvas) {
     for (const k in want) if (want[k] !== stickDirs[k]) { stickDirs[k] = want[k]; if (want[k]) press(k); else release(k); }
   };
   canvas.addEventListener('touchstart', e => {
-    e.preventDefault(); input.touchSeen = true;
+    e.preventDefault(); input.touchSeen = true; input.touchAt = performance.now();
     const L = touchLayout();
     for (const t of e.changedTouches) {
       const p = clientToScreen(t.clientX, t.clientY);
-      const b = hitButton(L, p.sx, p.sy, input.uiMode);
+      const b = hitButton(L, p.sx, p.sy, input.uiMode, input);
       if (b) { touches.set(t.identifier, { kind: 'btn', btn: b }); input.pressedBtn[b.id] = true; press(b.action); continue; }
       const inGame = p.gx >= 0 && p.gx < W && p.gy >= 0 && p.gy < H;
       const leftSide = p.sx < view.sw * 0.4;
-      if ((!input.uiMode && leftSide || input.uiMode && !inGame && leftSide) && !input.stick.active) {
+      if ((!input.uiMode && leftSide || input.uiMode && !input.tapOnly && !inGame && leftSide) && !input.stick.active) {
         touches.set(t.identifier, { kind: 'stick' });
         Object.assign(input.stick, { active: true, id: t.identifier, ox: p.sx, oy: p.sy, x: p.sx, y: p.sy, dx: 0, dy: 0 });
         first(); continue;
       }
       touches.set(t.identifier, { kind: 'tap' });
-      if (inGame) input.taps.push({ x: p.gx, y: p.gy });
+      if (inGame || input.tapOnly) input.taps.push({ x: p.gx, y: p.gy });
       first();
     }
     input.pointers = touches.size;
@@ -130,7 +131,8 @@ export function initInput(canvas) {
     }
   }, opts);
   const end = e => {
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();     // a touchcancel cannot be prevented
+    input.touchAt = performance.now();
     for (const t of e.changedTouches) {
       const rec = touches.get(t.identifier); if (!rec) continue;
       touches.delete(t.identifier);
@@ -143,12 +145,13 @@ export function initInput(canvas) {
   canvas.addEventListener('touchcancel', end, opts);
   // ---- mouse (desktop menus)
   canvas.addEventListener('mousedown', e => {
-    if (input.touchSeen) return;
+    if (performance.now() - input.touchAt < 800) return;   // a mouse event emulated from a touch
+    input.touchSeen = false;
     const p = clientToScreen(e.clientX, e.clientY); input.pointers = 1;
     if (p.gx >= 0 && p.gx < W && p.gy >= 0 && p.gy < H) input.taps.push({ x: p.gx, y: p.gy });
     first();
   });
-  addEventListener('mouseup', () => { if (!input.touchSeen) input.pointers = 0; });
+  addEventListener('mouseup', () => { if (!touches.size) input.pointers = 0; });
   for (const ev of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart'])
     document.addEventListener(ev, e => e.preventDefault(), opts);
   document.addEventListener('touchmove', e => e.preventDefault(), opts);

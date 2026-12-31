@@ -6,7 +6,7 @@ import { W, H, bake, nine, drawSprite, rect, frame, disc } from '../engine/gfx.j
 import { text, measure, wrap, fit, FONT5, FONT7 } from '../engine/font.js';
 import { input } from '../engine/input.js';
 
-export const C = { ink: '#1a1528', slate: '#2d2a45', mid: '#747b96', light: '#a6aec2', pale: '#d5dde6', white: '#fdfbf0', gold: '#f7c42e', glint: '#fff39a',
+export const C = { ink: '#1a1528', slate: '#2d2a45', mid: '#747b96', haze: '#8b8faa', light: '#a6aec2', pale: '#d5dde6', white: '#fdfbf0', gold: '#f7c42e', glint: '#fff39a',
   bronze: '#c2861c', bronzeD: '#6e4416', navy: '#171d4a', blue: '#24337a', blueL: '#4c8ae6', frost: '#93d4ff', red: '#ea4a3c', redD: '#b3202e',
   green: '#62c04a', orange: '#f39038', paper: '#f4e0b4', paperD: '#d8ae76', teal: '#27a69a', pink: '#ffb3b8', plum: '#a03478', violet: '#cfb0f7' };
 export const RARITY_COL = { plain: C.white, fine: '#78e2c6', rare: '#4c8ae6', bellcast: C.gold };
@@ -226,9 +226,9 @@ export function row(ctx, x, y, w, label, o = {}) {
   let lx = x + 7;
   if (o.icon) { itemIcon(ctx, o.icon, x + 5, y + ((h - 16) >> 1)); lx += 17; }
   if (o.skill) { skillIcon(ctx, o.skill, x + 5, y + ((h - 16) >> 1)); lx += 19; }
-  text(ctx, fit(label, w - (lx - x) - (o.right ? measure(String(o.right)) + 10 : 4)), lx, y + ((h - 7) >> 1), { color: o.dim ? (o.sel ? C.pale : C.mid) : (o.sel && o.color === C.white ? C.white : (o.color || C.white)) });
-  if (o.right != null) text(ctx, String(o.right), x + w - 5, y + ((h - 7) >> 1), { color: o.sel && o.dim ? C.pale : (o.rightColor || (o.dim ? C.mid : C.glint)), align: 'right' });
-  if (o.onTap) hot(x, y, w, h, o.onTap);
+  text(ctx, fit(label, w - (lx - x) - (o.right ? measure(String(o.right)) + 10 : 4)), lx, y + ((h - 7) >> 1), { color: o.dim ? (o.sel ? C.pale : C.haze) : (o.sel ? C.white : (o.color || C.white)) });
+  if (o.right != null) text(ctx, String(o.right), x + w - 5, y + ((h - 7) >> 1), { color: o.sel && o.dim ? C.pale : (o.rightColor || (o.dim ? C.haze : C.glint)), align: 'right' });
+  if (o.onTap) hot(x, y, w, Math.max(h, o.hit || 0), o.onTap);   // hit = taller tap area than the drawn row
 }
 /** Footer hint line that adapts to keyboard or touch. */
 export function hint(ctx, kb, touch, y = H - 13) { text(ctx, input.touchSeen ? touch : kb, W / 2, y, { color: C.light, align: 'center' }); }

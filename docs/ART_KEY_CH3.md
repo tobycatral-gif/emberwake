@@ -64,3 +64,7 @@ Slate-grey octopus clerk: frosted dome, green eyeshade, collar and tie, a quill 
 | `hurt` | 1 | Squashed sideways, eyes shut, visor knocked up. |
 | `phase` | 2, 220 ms | Visor yanked down, eyes burning through the shade, arms flung wide, ink boiling up. |
 | `dead` | 2, 900 ms | Thawed: coral, visor pushed up like a cap, pens dropped on the floor, a slow blink and a smile. |
+
+## Terrain redesign (binding for the current maps)
+Maps use recipes `ch3` / `ch3_boss` in `src/art/terrain.js`, which paint the ground. Changed chars: `s` steps, `T` ledge (solid), `F` frost; shelf_scrolls moved to `r`.
+Set pieces (`tools/artgen/ch3_set.mjs`): `c3_shelf_tower c3_shelf_wide c3_great_scale c3_tally c3_ink_bottle c3_book_gate c3_booth`. Small: `c3_low_shelf c3_ledgers c3_scrolls c3_trolley c3_globe c3_candles c3_hourglass c3_post c3_page_heap`; on ink: `c3_boat_float c3_page_float`.

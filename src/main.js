@@ -39,6 +39,7 @@ let last = performance.now(), acc = 0, frames = 0, fpsT = 0;
 function tick(dt) {
   const top = G.top(); if (!top) return;
   input.uiMode = top.name !== 'play';
+  input.tapOnly = top.name === 'dialogue' || top.name === 'card' || top.name === 'ending'; input.noBack = input.tapOnly || top.name === 'title' || top.name === 'wake';
   G.time += dt;
   // states below an overlay keep their idle animation
   if (top.overlay) for (let i = G.stack.length - 2; i >= 0; i--) { const s = G.stack[i]; if (s.idleTick) s.idleTick(dt); if (!s.overlay) break; }
@@ -62,7 +63,7 @@ function frame(now) {
   if (portraitPhone) { presentCard(132, 150, (c, w, h) => drawRotateHint(c, w, h, now)); return; }
   draw();
   present((sg) => {
-    if (input.touchSeen || navigator.maxTouchPoints > 0) {
+    if (input.touchSeen) {
       const pl = G.player, pd = G.pd, top = G.top();
       drawTouch(sg, { input, uiMode: input.uiMode, hasSkill: !!(pd && pd.skill), potions: pd ? itemCount(pd.quick) : 0, canSwap: !!(pd && pd.skills.length > 1), state: top && top.name, art: A.sprites,
         quickIcon: pd && pd.quick ? (c, x, y) => itemIcon(c, pd.quick, x, y) : null });
